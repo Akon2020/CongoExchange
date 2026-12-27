@@ -1,0 +1,28 @@
+# Fichiers envoyés à EAS Build : seulement le code de l'application mobile.
+# Motifs sans barre finale : EAS ne reconnaît pas les autres.
+# Ce fichier remplace .gitignore pour EAS, il doit donc aussi exclure les secrets.
+/*
+!/apps
+/apps/*
+!/apps/mobile
+
+node_modules
+/apps/mobile/.*
+/apps/mobile/dist
+/apps/mobile/coverage
+/apps/mobile/android
+/apps/mobile/ios
+/apps/mobile/tests
+*.md
+*.log
+
+.env*
+*.jks
+*.keystore
+*.p8
+*.p12
+*.pem
+*.mobileprovision
+credentials.json
+google-services.json
+GoogleService-Info.plist

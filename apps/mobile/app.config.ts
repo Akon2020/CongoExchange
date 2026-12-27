@@ -19,6 +19,7 @@ const NUIT_CONGO = '#0E1B3D';
 const config: ExpoConfig = {
   name: nom,
   slug: 'congo-exchange',
+  owner: 'akon1703',
   version: '1.0.0',
   scheme: 'congoexchange',
   orientation: 'portrait',
@@ -52,6 +53,7 @@ const config: ExpoConfig = {
     ],
   ],
   experiments: { typedRoutes: true, reactCompiler: true },
+  extra: { eas: { projectId: '3e8eda49-7aa8-4794-a303-53f3613c4651' } },
 };
 
 export default config;
