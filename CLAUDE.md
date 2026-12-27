@@ -1,0 +1,817 @@
+# CLAUDE.md : Congo Exchange
+
+Document de référence technique et plan directeur du projet Congo Exchange. Il s'applique aux trois applications du dépôt (`apps/api`, `apps/web`, `apps/mobile`) et doit être lu avant toute intervention. Il évolue avec le projet : chaque décision est reportée dans l'annexe B, « Journal des décisions », et chaque intervention significative dans `walkthrough.md`.
+
+Dernière mise à jour : 27 décembre 2026 · Design v1.0 · Base de données v1.0
+
+---
+
+## Règles impératives
+
+Ces règles s'appliquent à chaque tâche, dans les trois applications, sans exception.
+
+### Identité neutre du projet
+
+- Aucune mention de Claude, d'Anthropic, d'un assistant ou de l'identité d'un agent dans le code, les noms de fichiers et de dossiers, les commentaires, les noms de variables et de fonctions, les messages de commit, les branches, la documentation (y compris Swagger), les messages d'erreur, les métadonnées des applications et les contenus visibles par les utilisateurs. Seul le nom de ce fichier, exigé par l'outillage, fait exception.
+- Pas de ligne « Co-Authored-By », pas de signature générée, pas de lien vers un outil d'assistance.
+- Pas de tirets cadratins dans les textes, commentaires, documents et contenus. Utiliser la virgule, les deux-points ou les parenthèses.
+- Pas de caractères spéciaux inutiles ni d'emojis dans le code, les commentaires et les commits.
+
+### Git
+
+- Développer uniquement sur `develop`. Ne jamais modifier `main`, ne jamais fusionner vers `main` : le propriétaire fusionne et publie lui-même.
+- Avant toute intervention : vérifier la branche active (`git branch --show-current`), l'état du working tree (`git status`), identifier les modifications déjà présentes et préserver celles qui ne viennent pas de l'intervention en cours.
+- Auteur unique des commits :
+  ```bash
+  git config user.name "Akon2020"
+  git config user.email "akonkwaushindi@gmail.com"
+  ```
+- Ne jamais versionner de secret : fichiers `.env`, mots de passe, clés API, certificats, clés de signature mobile.
+
+### Qualité
+
+- Ne jamais désactiver un test, une règle ESLint, une vérification TypeScript ou une étape de CI pour faire passer le pipeline. Corriger la cause.
+- Pas de `@ts-ignore`, `eslint-disable` ni `any` sans justification écrite et validée.
+- Avant chaque commit, dans l'application modifiée : `npm run lint`, `npm run typecheck`, `npm test` (et `npm run build` quand il existe) doivent passer.
+- Ne jamais déclarer une vérification réussie sans avoir exécuté la commande. Ne jamais présenter une fonctionnalité comme terminée si elle n'est pas implémentée et vérifiée.
+- Ne jamais inventer une règle métier, un frais, un taux ou un texte légal. Une valeur inconnue devient un paramètre (section 8.6) avec une valeur par défaut signalée dans l'annexe A.
+
+---
+
+## 1. Présentation générale du projet
+
+Congo Exchange (congo-exchange.com) est une plateforme africaine d'achat et de vente de cryptomonnaies payées par Mobile Money. Elle est opérée par Fold Company SARL (République démocratique du Congo) et ouverte dans 17 pays.
+
+Le projet est une refonte complète de l'application existante. Il remplace le site actuel par trois applications neuves : une API, une application web (site public, espace client, back-office) et une application mobile Android et iOS.
+
+Les opérations sont en partie manuelles : le client paie par Mobile Money ou envoie ses cryptos, déclare sa transaction, puis l'équipe vérifie et finalise depuis le back-office. L'interface rend chaque étape, chaque frais et chaque statut parfaitement compréhensibles.
+
+Publics : des débutants qui achètent leurs premiers USDT, des habitués qui vendent régulièrement, et l'équipe interne (validation, support, finance, conformité, marketing, technique).
+
+---
+
+## 2. Objectifs et périmètre fonctionnel
+
+### 2.1 Objectifs
+
+- Rendre l'achat et la vente de cryptos par Mobile Money simples, transparents et rassurants.
+- Donner à l'équipe un back-office complet, avec des règles métier entièrement réglables sans toucher au code.
+- Garantir la traçabilité : registre comptable en partie double, journal d'audit inviolable, règle des quatre yeux.
+- Servir les 17 pays avec leurs devises et opérateurs Mobile Money.
+
+### 2.2 Périmètre client (web et mobile)
+
+| Domaine | Fonctionnalités |
+| --- | --- |
+| Compte | Inscription, vérification de l'email, connexion, mot de passe oublié, sessions et appareils, validation en deux étapes, codes de secours, déconnexion automatique |
+| Marchés | Cours en direct, favoris, détail d'une crypto avec graphique |
+| Échanger | Acheter (paiement Mobile Money), vendre (envoi de cryptos, paiement Mobile Money), convertir, envoyer à un client |
+| Portefeuille | Soldes, dépôt (adresse personnelle, QR code), retrait (code, double validation), activité, détail d'opération, reçu |
+| Identité | Vérification KYC (document et selfie), niveaux et plafonds |
+| Profil | Informations, comptes Mobile Money, sécurité, préférences, notifications, données et compte (export, suppression), documents légaux |
+| Parrainage | Lien et code, filleuls, gains, retrait des gains |
+| Assistance | Questions fréquentes, tickets, WhatsApp |
+| Site public | Accueil, tarifs, pays et opérateurs, à propos, contact, partenariat, pages légales, consentement cookies |
+| États système | Maintenance, mise à jour obligatoire ou facultative, hors connexion, session expirée, erreurs |
+
+### 2.3 Périmètre back-office (web, `/admin`)
+
+Pilotage, opérations (file de validation, achats, ventes, dépôts, retraits, envois, litiges et remboursements), clients (fiche, KYC, support), finance (moyens de paiement, rapprochement, rapports), croissance (parrainage, annonces, contenus), configuration (taux et frais, règles et limites, pays et opérateurs, cryptos et réseaux, paramètres généraux, modèles de messages, modifications et historique), supervision (santé, métriques, journaux, traces, erreurs, alertes et incidents, tâches et files, sécurité, analytique, versions), administration (équipe et rôles, journal d'audit, mon profil).
+
+### 2.4 Hors périmètre actuel
+
+- Paiement Mobile Money automatique par API d'opérateur (les paiements restent vérifiés par l'équipe).
+- Échange entre clients (carnet d'ordres), trading à effet de levier, cartes bancaires.
+- Application mobile pour l'équipe (le back-office est web, responsive).
+
+---
+
+## 3. Architecture globale
+
+```text
+  Navigateur (site, espace client, back-office)         Application mobile (Android, iOS)
+                 |  HTTPS, cookies httpOnly                       |  HTTPS, jeton Bearer
+                 v                                                v
+        apps/web (Next.js, rendu serveur)  ----HTTPS---->  apps/api (Express, /v1)
+                                                                  |
+                       +------------------+-------------------+---+---------------+
+                       |                  |                   |                   |
+                    MySQL 8      Stockage des fichiers   Tâches planifiées   Services externes
+                 (congoExchange)  (KYC, preuves, exports)   et file de tâches  (cours crypto, réseau Tron,
+                                                                                email, SMS, Expo Push)
+```
+
+- L'API est le seul point d'accès aux données et aux règles métier. Le web et le mobile ne se connectent jamais à MySQL.
+- Le web appelle l'API depuis le serveur Next.js (Server Components, actions) ou depuis le navigateur ; dans les deux cas, l'API applique les permissions.
+- Les règles métier sont des paramètres lus par l'API (section 8.6) et exposés au web et au mobile par `GET /v1/config/public`.
+- Domaines proposés (à valider, annexe A) : `congo-exchange.com` pour le web, `api.congo-exchange.com` pour l'API, et des sous-domaines de préproduction.
+
+---
+
+## 4. Organisation des trois applications
+
+| Application | Responsabilités | Ne fait jamais |
+| --- | --- | --- |
+| `apps/api` | Données, règles métier, calculs de frais et de montants, machine à états des opérations, registre, permissions, audit, notifications, tâches planifiées, documentation OpenAPI | Rendre des pages, stocker un état d'interface |
+| `apps/web` | Site public (SEO), espace client responsive, back-office responsive, gestion de session par cookies, affichage des permissions | Calculer un frais ou un solde, accéder à MySQL, décider d'une autorisation |
+| `apps/mobile` | Application client native (Android, iOS), stockage sécurisé des jetons, notifications push, caméra KYC, gestion hors connexion | Contenir le back-office, calculer un frais ou un solde, embarquer un secret |
+
+### Indépendance stricte
+
+- Chaque application a son `package.json`, son `package-lock.json`, ses dépendances, ses scripts, son `tsconfig.json`, ses variables d'environnement, ses outils, sa CI et son déploiement.
+- Aucun dossier partagé entre `apps/api`, `apps/web` et `apps/mobile`, aucun workspace npm, aucun import de fichier d'une application vers une autre.
+- Le contrat entre applications est la spécification OpenAPI publiée par l'API (`/api/openapi.json`). Le web et le mobile génèrent leurs types localement depuis ce contrat (`npm run api:types`) et définissent leurs propres validations de formulaire.
+- Les tokens de design ont une source documentaire unique (`docs/design/02-design-system/tokens/tokens.json`) ; chaque application en garde sa propre copie générée (`npm run tokens`), sans import entre dossiers.
+
+---
+
+## 5. Stack technique
+
+### 5.1 API (`apps/api`)
+
+| Domaine | Choix |
+| --- | --- |
+| Exécution | Node.js LTS (version alignée sur celle disponible sur cPanel), TypeScript `strict: true` |
+| Serveur | Express |
+| Base de données | MySQL 8, InnoDB, `utf8mb4`, fuseau UTC |
+| ORM | Sequelize, modèles typés ; sequelize-cli pour migrations et seeders |
+| Validation | zod (corps, paramètres, requêtes, variables d'environnement) |
+| Documentation | OpenAPI 3.1, swagger-ui-express sur `/api/docs` |
+| Authentification | Jetons d'accès courts, jetons de rafraîchissement hachés en rotation, TOTP, argon2id |
+| Sécurité HTTP | helmet, cors (liste blanche), express-rate-limit |
+| Journaux | pino (JSON), données personnelles masquées |
+| Supervision | OpenTelemetry et métriques (outil cible à valider, annexe A) |
+| Calcul monétaire | decimal.js, jamais de nombre flottant |
+| Tests | Jest, Supertest, base MySQL de test |
+
+### 5.2 Web (`apps/web`)
+
+| Domaine | Choix |
+| --- | --- |
+| Framework | Next.js (App Router), React, TypeScript `strict: true`, sortie `standalone` |
+| Styles | Tailwind CSS alimenté par les tokens en variables CSS (proposé, à confirmer) |
+| Thèmes | next-themes (Système, Clair, Sombre) |
+| Données | Server Components par défaut, @tanstack/react-query côté client |
+| Formulaires | react-hook-form et zod |
+| Internationalisation | next-intl (français par défaut, anglais) |
+| Icônes | @phosphor-icons/react |
+| Police | Figtree via `next/font` |
+| Graphiques | Recharts |
+| Tests | Vitest, Testing Library, Playwright |
+
+### 5.3 Mobile (`apps/mobile`)
+
+| Domaine | Choix |
+| --- | --- |
+| Framework | Expo (dernier SDK stable), React Native, TypeScript `strict: true` |
+| Navigation | expo-router |
+| Build et publication | EAS Build, EAS Submit, mises à jour EAS Update ; génération native (dossiers `android/` et `ios/` non versionnés) |
+| Animations | react-native-reanimated, react-native-gesture-handler |
+| Feuilles du bas | @gorhom/bottom-sheet |
+| Icônes | phosphor-react-native |
+| Police | @expo-google-fonts/figtree |
+| Données | @tanstack/react-query, persistance hors connexion |
+| État local | zustand |
+| Formulaires | react-hook-form et zod |
+| Stockage sécurisé | expo-secure-store |
+| Réseau | @react-native-community/netinfo |
+| Internationalisation | i18next, react-i18next |
+| Natif | expo-camera (KYC), expo-notifications, expo-haptics, expo-local-authentication (biométrie) |
+| QR codes | react-native-qrcode-svg |
+| Tests | jest-expo, @testing-library/react-native, Maestro pour les parcours |
+
+---
+
+## 6. Structure des dossiers
+
+### 6.1 Dépôt
+
+```text
+CongoExchange/
+  apps/
+    api/                 API (non initialisée)
+    web/                 Application web (non initialisée)
+    mobile/              Application mobile (non initialisée)
+  docs/
+    README.md            Organisation de la documentation
+    design/              Branding, design system, maquettes (PNG hors Git), index
+    base-de-donnees/     Schéma MySQL de référence et sa documentation Word
+    references/          Captures du site actuel, inspirations (hors Git)
+  CLAUDE.md              Ce document
+  walkthrough.md         État du projet et journal de progression
+  README.md              Présentation du dépôt
+  .gitignore  .gitattributes  .editorconfig
+```
+
+Dossiers créés au moment où ils servent : `scripts/` (automatisation du dépôt, par exemple contrôle des tirets et des mentions interdites), `infrastructure/` (modèles de configuration cPanel, `.htaccess`, scripts de déploiement, sauvegardes), `.github/workflows/` (une CI par application, déclenchée par chemin).
+
+### 6.2 API
+
+```text
+apps/api/
+  src/
+    app.ts  server.ts            server.ts sert de point d'entrée Passenger
+    config/                      env.ts (zod), constantes techniques
+    db/
+      models/                    un modèle Sequelize par table
+      migrations/                migrations réversibles, la première reproduit le schéma de référence
+      seeders/                   données de référence (pays, cryptos, rôles, permissions, paramètres)
+    modules/
+      auth/ utilisateurs/ equipe/ kyc/ operations/ registre/ portefeuille/ cours/
+      parrainage/ litiges/ rapprochement/ support/ notifications/ contenus/
+      configuration/ audit/ supervision/ donnees/
+        *.routes.ts *.controller.ts *.service.ts *.schema.ts *.docs.ts *.test.ts
+    middlewares/                 requeteId, authentification, permissions, limitation, idempotence, erreurs
+    jobs/                        tâches planifiées, lancées par cron
+    lib/                         argent.ts, journal.ts, erreurs.ts, chiffrement.ts, file.ts
+  tests/                         tests d'intégration
+  .env.example  package.json  tsconfig.json  .sequelizerc
+```
+
+Les contrôleurs valident, appellent un service et formatent la réponse. Les services portent la logique métier et ne connaissent pas Express.
+
+### 6.3 Web
+
+```text
+apps/web/
+  src/
+    app/
+      (public)/        accueil, tarifs, pays, a-propos, contact, partenaire, legal/[slug]
+      (auth)/          connexion, inscription, verification, mot-de-passe-oublie, reinitialisation
+      (client)/        tableau-de-bord, marches, acheter, vendre, convertir, envoyer, portefeuille,
+                       activite, deposer, retirer, parrainage, notifications, assistance, profil/...
+      admin/           back-office : connexion et 2FA, puis les sections de la section 2.3
+    components/
+      ui/              composants génériques issus du design system
+      public/ client/ admin/   composants métier
+    hooks/  lib/api/ (client généré)  lib/auth/  lib/format/  lib/permissions/  styles/tokens.css
+    messages/          fr.json, en.json
+  public/  .env.example  next.config.ts  package.json  tsconfig.json
+```
+
+### 6.4 Mobile
+
+```text
+apps/mobile/
+  app/
+    (auth)/          présentation, connexion, inscription, code, mot de passe
+    (tabs)/          accueil, marches, portefeuille, profil
+    echanger/        achat, vente, conversion, envoi (plein écran)
+    portefeuille/    activité, détail, dépôt, retrait, actif
+    profil/          sécurité, identité, parrainage, aide, données et compte, légal
+    etats/           maintenance, mise à jour, hors connexion
+  src/
+    theme/  components/ui/  components/metier/  features/  services/api/  hooks/  i18n/  utils/
+  assets/  app.config.ts  eas.json  .env.example  package.json  tsconfig.json
+```
+
+---
+
+## 7. Conventions de développement
+
+### 7.1 L'interface avant le code
+
+- Aucune fonctionnalité n'est codée sans maquette validée. Les maquettes (section 7.4) sont la référence : on les reproduit fidèlement, dans les deux thèmes et sur tous les formats.
+- Une fonctionnalité sans maquette : s'arrêter et le signaler. Un écart nécessaire avec une maquette : le signaler avant de coder.
+- Les maquettes sont une base de travail à exploiter, pas à remplacer. Pas de nouveau design system sans justification validée.
+
+### 7.2 Tout est configurable depuis le back-office
+
+- Aucune règle métier dans le code : frais, minimums, plafonds, délais, seuils, pays, opérateurs, cryptos, réseaux, textes, horaires, versions minimales sont des données (section 8.6).
+- Ordre pour une nouvelle règle : écran d'administration maquetté, paramètre créé (migration et seeder), puis code qui le lit.
+- Modifications sensibles soumises à la règle des quatre yeux, versionnées, restaurables, auditées. Jamais d'effet rétroactif : une opération garde les frais et le cours de sa création.
+
+### 7.3 Identité visuelle et design system
+
+Sources : `docs/design/00-branding/` (planches 01 à 05, symbole simplifié SVG), `docs/design/02-design-system/` (planches 06 à 08), `docs/design/02-design-system/tokens/tokens.json` et `theme.ts`.
+
+| Élément | Règle |
+| --- | --- |
+| Couleur principale | Jaune Kivu `#FFC700` (pressé `#E6B000`, doux `#FFF4C2`), réservé aux actions principales ; un seul bouton principal par écran |
+| Couleur de marque | Nuit Congo `#0E1B3D` (profond `#070D1D`), pour la marque, la carte de solde, la barre latérale du back-office |
+| Vague tricolore | Jaune `#F7C600`, rouge `#C8102E`, bleu `#1E6FD9` ; motif de marque, jamais en fond de texte |
+| Thème clair | Fond `#F4F6FA`, surface `#FFFFFF`, texte `#0E1B3D`, `#4E5B78`, `#646E88` |
+| Sémantique (clair) | Succès `#087A45`, danger `#C9353B`, alerte `#A35A00`, information `#1A5FCC` ; vert et rouge réservés au sens des montants et aux statuts |
+| Thème sombre | Fond `#070D1D`, surface `#0F1830`, valeurs complètes dans `tokens.json` |
+| Typographie | Figtree, 11 styles (display 40/44 à overline 11/14), chiffres tabulaires pour les montants |
+| Espacements | Grille de 4 px (4, 8, 12, 16, 20, 24, 32, 40, 48), marge d'écran 20 |
+| Rayons | 6, 10, 14, 20, 28 et cercle |
+| Tailles | Bouton 54, champ 56, ligne de liste 64, zone tactile 48 minimum, barre de navigation 72 |
+| Mouvement | 120, 200, 280 ms ; pression à 0,97 ; réduction des animations respectée |
+| Icônes | Phosphor : `regular` par défaut, `fill` pour l'élément actif et les statuts |
+| Logo | Symbole simplifié (cercle or, vague tricolore) ; ne pas le déformer, ne pas le recolorer, garder une marge égale à un quart de sa taille |
+| Accessibilité | Contraste AA (4,5:1) dans les deux thèmes, statuts toujours avec icône et texte |
+
+Responsive web (points de rupture 768 et 1024 px) : moins de 768 px, barre du bas identique au mobile (client) et menu à ouvrir (back-office), tableaux remplacés par des listes de cartes ; de 768 à 1023 px, barre latérale réduite aux icônes ; 1024 px et plus, barre latérale complète, formulaire et récapitulatif côte à côte.
+
+Mobile : barre du bas flottante (Accueil, Marchés, action centrale « Échanger », Portefeuille, Profil) ; « Échanger » ouvre une feuille de 6 actions ; parcours financiers en plein écran avec indicateur d'étapes. Sur iOS, respecter les zones sûres, le geste de retour et les feuilles natives, sans changer l'identité visuelle.
+
+Format des nombres : espace fine pour les milliers, virgule décimale, symbole après le montant (`44 822,00 $`, `240 000 FC`) ; 2 décimales pour les monnaies fiat, jusqu'à 6 pour une crypto ; codes lisibles (`USDT · TRC20`). Une seule fonction de formatage par application, testée.
+
+### 7.4 Maquettes de référence
+
+| Application | Dossier | Contenu |
+| --- | --- | --- |
+| Mobile | `docs/design/03-ecrans-mobile/{clair,sombre}/` | 107 écrans Android, index `docs/design/INDEX.md` |
+| Web public | `docs/design/04-ecrans-web/{clair,sombre}/{bureau,tablette,mobile}/01-landing/` | 11 écrans |
+| Web client | `.../02-clients/` | 49 écrans |
+| Back-office | `.../03-backoffice/` | 56 écrans, index `docs/design/04-ecrans-web/INDEX.md` |
+
+Les PNG ne sont pas dans Git (voir `docs/README.md`) ; les planches de contrôle `_planches-contact` le sont.
+
+### 7.5 États obligatoires
+
+Chaque écran qui charge des données prévoit : normal, chargement (squelette), vide (explication et une action), hors connexion (bandeau daté, actions financières désactivées), erreur (cause en clair, ce qui n'a pas été débité, Réessayer), succès (après confirmation serveur seulement), en attente (statut, étape suivante, délai), désactivé (raison affichée), lecture seule (back-office).
+
+### 7.6 Textes et langues
+
+Français par défaut, anglais disponible. Aucun texte en dur dans les composants. Côté client, on dit « Frais », jamais « Profit ». Les contenus légaux et éditoriaux viennent de l'API (module contenus).
+
+---
+
+## 8. Architecture de la base de données
+
+### 8.1 Référence
+
+- Schéma : `docs/base-de-donnees/congo-exchange-base-de-donnees.sql` (MySQL 8, InnoDB, `utf8mb4_unicode_ci`, base `congoExchange`).
+- Description table par table : `docs/base-de-donnees/congo-exchange-base-de-donnees.docx`.
+- Contenu : 82 tables, 17 domaines, 771 colonnes, 150 clés étrangères, 6 déclencheurs d'ajout seul, 2 vues, données de référence.
+- La première migration Sequelize doit reproduire exactement ce schéma ; les évolutions suivantes passent par des migrations réversibles, et ce document SQL est mis à jour en même temps.
+
+### 8.2 Domaines
+
+| Domaine | Tables principales |
+| --- | --- |
+| Référentiels | devises, pays, tauxChange, operateursMobileMoney, operateursPays, comptesMarchands |
+| Cryptos | cryptomonnaies, reseaux, cryptoReseaux, adressesReserve, coursCrypto |
+| Clients et sécurité | utilisateurs, niveauxVerification, comptesMobileMoney, adressesEnregistrees, adressesDepotClients, favoris, appareils, sessions, tentativesConnexion, codesVerification, codesSecours, preferencesNotifications, consentements |
+| KYC | fichiers, verificationsIdentite, documentsVerification |
+| Opérations | operations, detailsAchats, detailsVentes, detailsConversions, detailsEnvois, detailsDepots, detailsRetraits, etapesOperations, controlesOperations |
+| Registre | comptesRegistre, transactionsRegistre, ecrituresRegistre, soldesComptes |
+| Parrainage | parrainages |
+| Litiges | litiges, piecesLitiges, remboursements, ajustementsSolde |
+| Rapprochement | relevesOperateurs, lignesReleves |
+| Support | tickets, messagesTickets, piecesJointesTickets, reponsesTypes, demandesContact |
+| Notifications | notifications, modelesMessages, envoisMessages, annonces |
+| Contenus | pagesContenu, versionsPages, questionsFaq |
+| Configuration | parametres, modificationsParametres |
+| Équipe | roles, permissions, rolesPermissions, membresEquipe, invitationsEquipe, preferencesNotificationsEquipe, notesInternes |
+| Audit | evenementsAudit |
+| Supervision | reglesAlerte, incidents, etapesIncidents, tachesPlanifiees, executionsTaches, groupesErreurs, evenementsSecurite, adressesIpBloquees, versionsApplications, statistiquesJournalieres |
+| Données personnelles | exportsDonnees, demandesSuppression, exportsRapports |
+
+### 8.3 Types et argent
+
+- Identifiants `BIGINT UNSIGNED` auto-incrémentés, jamais affichés ; références publiques `VARCHAR(20)` (`CE-48213`, `L-0231`, `T-1042`, `INC-014`).
+- Montants crypto `DECIMAL(36,18)`, fiat `DECIMAL(18,2)`, pourcentages `DECIMAL(6,3)`, dates `DATETIME(3)` en UTC.
+- Côté API, les montants circulent en chaînes décimales et se calculent avec decimal.js.
+
+### 8.4 Opérations et registre
+
+- Chaque opération a une ligne dans `operations` (référence, statut, montants, frais et cours figés) et une ligne de détail selon son type. `etapesOperations` garde la frise des statuts.
+- Statuts (valeurs en base) : `initie`, `enAttentePaiement`, `paiementDeclare`, `enVerification`, `enTraitement`, `termine`, `confirme`, `echoue`, `annule`. Les transitions autorisées sont contrôlées par l'API.
+- Les soldes découlent du registre en partie double : une transaction équilibrée regroupe des écritures sur les comptes du registre. `ecrituresRegistre`, `transactionsRegistre` et `evenementsAudit` sont en ajout seul (déclencheurs). `soldesComptes` est une copie tenue à jour dans la même transaction, contrôlée chaque nuit par `vueSoldesRecalcules`.
+- Toute opération financière se fait dans une transaction avec verrouillage (`SELECT ... FOR UPDATE`). Les `POST` financiers exigent un en-tête `Idempotency-Key` (unicité `idUtilisateur` et `cleIdempotence`).
+
+### 8.5 Contraintes de sécurité dans la base
+
+Contraintes CHECK : deux validations d'un retrait par deux membres différents ; approbateur différent du demandeur (paramètres, ajustements, remboursements) ; montants d'écriture strictement positifs ; une session, un code ou un code de secours appartient soit à un client, soit à un membre.
+
+### 8.6 Paramètres et valeurs par défaut
+
+Les règles métier sont dans `parametres` (clé, portée globale ou pays, valeur JSON, sensible, public) et leurs changements dans `modificationsParametres`. Le code lit `ConfigService.get('frais.achat.pourcentage', { pays })`, avec un cache invalidé à chaque approbation. Les paramètres « publics » sont servis par `GET /v1/config/public`.
+
+| Clé | Valeur par défaut | Approbation | Public |
+| --- | --- | --- | --- |
+| `frais.achat.pourcentage` | 5 % | Quatre yeux | Oui |
+| `frais.vente.pourcentage` | 3 % | Quatre yeux | Oui |
+| `frais.conversion.pourcentage` | 1 % | Quatre yeux | Oui |
+| `frais.envoi.pourcentage` | 2 % | Quatre yeux | Oui |
+| `frais.retrait.pourcentage` | 1 % | Quatre yeux | Oui |
+| `frais.retrait.minimum` | 1 USDT | Quatre yeux | Oui |
+| `limites.achat.minimum` | 10 USD | Quatre yeux | Oui |
+| `limites.achat.maximum` | 1 000 USD | Quatre yeux | Oui |
+| `limites.vente.minimum` | 5 USDT | Quatre yeux | Oui |
+| `limites.retrait.minimum` | 2 USDT | Quatre yeux | Oui |
+| `retraits.identiteObligatoire` | vrai | Quatre yeux | Oui |
+| `retraits.codeConfirmation` | vrai | Quatre yeux | Oui |
+| `retraits.seuilSuperAdmin` | 1 000 USDT | Quatre yeux | Non |
+| `envois.seuilControle` | 300 USDT | Quatre yeux | Non |
+| `ordres.delaiPaiementMinutes` | 15 min | Quatre yeux | Oui |
+| `cours.dureeValiditeMinutes` | 15 min | Quatre yeux | Oui |
+| `ordres.delaiCibleMinutes` | 30 min | Simple | Non |
+| `retraits.delaiAnnonce` | 24 à 48 h | Simple | Oui |
+| `parrainage.actif` | vrai | Quatre yeux | Oui |
+| `parrainage.gainParInscription` | 0,05 USD | Quatre yeux | Oui |
+| `parrainage.minimumRetrait` | 0,10 USD | Quatre yeux | Oui |
+| `sessions.inactiviteClientMinutes` | 15 min | Simple | Oui |
+| `sessions.inactiviteEquipeMinutes` | 30 min | Simple | Non |
+| `connexion.essaisMaximum` | 3 | Simple | Non |
+| `connexion.dureeBlocageMinutes` | 15 min | Simple | Non |
+| `equipe.doubleAuthentificationObligatoire` | vrai | Quatre yeux | Non |
+| `assistance.whatsapp` | à renseigner | Simple | Oui |
+| `assistance.horaires` | 8 h à 20 h | Simple | Oui |
+| `assistance.email` | support@congo-exchange.com | Simple | Oui |
+| `maintenance.active` | faux | Simple | Oui |
+| `maintenance.message` | à renseigner | Simple | Oui |
+| `maintenance.debut` | à renseigner | Simple | Oui |
+| `maintenance.fin` | à renseigner | Simple | Oui |
+| `mobile.versionMinimale` | 1.0.0 | Simple | Oui |
+| `mobile.miseAJourForcee` | faux | Simple | Oui |
+| `mobile.messageMiseAJour` | Une nouvelle version est disponible. | Simple | Oui |
+| `affichage.langueDefaut` | fr | Simple | Oui |
+| `affichage.deviseDefaut` | USD | Simple | Oui |
+| `affichage.themeDefaut` | systeme | Simple | Oui |
+| `fichiers.tailleMaxKycMo` | 5 Mo | Simple | Oui |
+| `exports.dureeValiditeJours` | 7 j | Simple | Oui |
+| `invitations.dureeValiditeHeures` | 48 h | Simple | Non |
+| Réseaux (`cryptoReseaux`) | USDT TRC20 actif, 19 confirmations, minimum 10, frais 1 USDT ; USDT BEP20 inactif | Quatre yeux | Oui |
+| Taux (`tauxChange`) | 2 400 FC, 600 XAF, 600 XOF pour 1 USD | Quatre yeux | Oui |
+| Plafonds (`niveauxVerification`) | niveau 0 : 100 USD, sans retrait ; niveau 1 : 2 000 USD et 1 000 USDT ; niveau 2 : 10 000 USD et 5 000 USDT | Quatre yeux | Oui |
+
+Pays, opérateurs Mobile Money (numéros marchands, minimums, maximums, instructions de paiement), cryptos et adresses de réserve sont des données gérées par leurs écrans.
+
+### 8.7 Améliorations du schéma déjà repérées
+
+- Ajouter une table de file de tâches si la file MySQL est retenue (annexe A, décision D3).
+- Relier `operations.codeDevise`, `comptesRegistre.codeDevise` et `utilisateurs.codeDeviseAffichage` à `devises.code`, et `utilisateurs.niveauVerification` à `niveauxVerification.niveau`, par des clés étrangères.
+
+---
+
+## 9. Communication entre les applications
+
+- Contrat : spécification OpenAPI 3.1 générée par l'API (`/api/openapi.json`), affichée par Swagger UI (`/api/docs`, réservée à l'équipe en production). Une route non documentée n'est pas terminée (`npm run docs:check`).
+- Version : préfixe `/v1`. Une rupture de contrat crée `/v2` ; `/v1` reste servie tant que des versions mobiles l'utilisent.
+- Types : le web et le mobile génèrent leurs types depuis le contrat (`npm run api:types`) ; jamais d'import de code de l'API.
+- Format : JSON en UTF-8, champs en camelCase français identiques aux colonnes (`montantFrais`, `dateCreation`), montants en chaînes décimales, dates ISO 8601 en UTC.
+- Liste paginée par curseur : `?curseur=&limite=` (100 au maximum), réponse `{ "donnees": [], "curseurSuivant": null }`.
+- Chaque requête porte `X-Request-Id` (créé par l'API s'il manque), renvoyé dans les réponses et les erreurs.
+- CORS : liste blanche des domaines du web (production et préproduction) ; le mobile n'est pas concerné par CORS.
+- Le mobile envoie aussi `X-App-Version` et `X-Platform` pour le contrôle de version minimale.
+
+---
+
+## 10. Authentification et autorisations
+
+### 10.1 Clients
+
+- Mot de passe haché avec argon2id ; email vérifié par code ; blocage après les essais configurés (`connexion.essaisMaximum`).
+- Jeton d'accès court et jeton de rafraîchissement en rotation, haché dans `sessions`, révocable, lié à un appareil.
+- Web : l'API dépose les jetons en cookies `httpOnly`, `Secure`, `SameSite=Lax`, sur le domaine parent ; jamais de jeton dans `localStorage`. Protection CSRF pour les requêtes qui modifient des données.
+- Mobile : jetons dans `expo-secure-store`, envoyés en `Authorization: Bearer` ; biométrie facultative pour déverrouiller.
+- Code par email sur nouvel appareil, application d'authentification facultative avec codes de secours, déconnexion après inactivité (`sessions.inactiviteClientMinutes`).
+
+### 10.2 Équipe
+
+- Comptes distincts des clients (`membresEquipe`), créés uniquement par invitation ; validation en deux étapes (TOTP) obligatoire ; déconnexion après `sessions.inactiviteEquipeMinutes`.
+- 7 rôles : Super administrateur, Agent de validation, Support et conformité, Finance, Auditeur (lecture seule), Marketing et contenu, Technique (supervision, aucun accès aux fonds).
+- 41 permissions fines (`rolesPermissions`, accès complet ou lecture), vérifiées par l'API sur chaque route ; l'interface masque ce qui n'est pas autorisé mais ne décide de rien. La matrice de référence est la maquette `03-backoffice/19-equipe-et-roles` et l'annexe B du document de la base.
+- Quatre yeux : retraits (deux validations), remboursements, ajustements de solde, modifications de paramètres sensibles.
+- Toute action de l'équipe est écrite dans `evenementsAudit`, chaînée par empreinte SHA-256.
+
+---
+
+## 11. Conventions de nommage
+
+| Élément | Convention | Exemple |
+| --- | --- | --- |
+| Tables | Français, camelCase, pluriel | `operations`, `comptesMobileMoney` |
+| Colonnes | Français, camelCase, sans accent | `dateInscription`, `montantFrais` |
+| Clés primaires | `id` et entité au singulier | `idUtilisateur`, `idOperation` |
+| Valeurs d'énumération | camelCase sans accent | `enAttentePaiement` |
+| Paramètres | Domaine, objet, propriété, en français | `frais.achat.pourcentage` |
+| Routes d'API | Français, kebab-case, pluriel | `/v1/operations`, `/v1/comptes-mobile-money` |
+| Champs JSON | Identiques aux colonnes | `montantTotal` |
+| Codes d'erreur | MAJUSCULES, anglais technique proscrit, français sans accent | `OPERATION_EXPIREE`, `SOLDE_INSUFFISANT` |
+| Fichiers TypeScript | camelCase, suffixe de rôle | `operations.service.ts`, `argent.ts` |
+| Composants React | PascalCase | `CarteSolde.tsx`, `LigneOperation.tsx` |
+| Hooks | `use` et camelCase | `useSolde` |
+| Variables d'environnement | MAJUSCULES et soulignés | `DATABASE_URL`, `EXPO_PUBLIC_API_URL` |
+| Dossiers de routes web | Français, kebab-case | `mot-de-passe-oublie` |
+| Sequelize | `tableName` explicite, `freezeTableName: true`, `createdAt: 'dateCreation'`, `updatedAt: 'dateModification'` (`dateInscription` pour utilisateurs) | |
+
+---
+
+## 12. Gestion des erreurs et validation
+
+### 12.1 API
+
+- Validation zod de chaque entrée (corps, paramètres, requête, en-têtes utiles) avant le contrôleur ; rejet en 422 avec le détail par champ.
+- Erreurs métier typées levées par les services, traduites par un gestionnaire central unique :
+  ```json
+  { "erreur": { "code": "OPERATION_EXPIREE", "message": "Le délai de paiement est dépassé.", "details": {}, "idRequete": "req_8f2c41" } }
+  ```
+- Codes HTTP : 400 requête invalide, 401 non authentifié, 403 non autorisé, 404 introuvable, 409 conflit (idempotence, transition interdite), 422 validation, 429 limitation, 503 maintenance, 500 erreur interne (message générique, détail seulement dans les journaux).
+- Jamais de donnée sensible dans une erreur ni dans un journal.
+
+### 12.2 Web et mobile
+
+- Validation des formulaires avec zod côté client pour le confort ; l'API reste la seule autorité.
+- Correspondance code d'erreur vers message en français dans un fichier de messages par application.
+- Erreur réseau : nouvel essai automatique pour les lectures, jamais pour une opération financière sans la même clé d'idempotence.
+- Mobile : détection de la perte de réseau, bandeau hors connexion, données en cache datées, actions financières désactivées.
+
+---
+
+## 13. Stratégie de tests
+
+| Niveau | API | Web | Mobile |
+| --- | --- | --- | --- |
+| Unitaire | Jest : services, calculs d'argent, machine à états, permissions | Vitest : formatage, hooks, composants | jest-expo : formatage, hooks, composants |
+| Intégration | Supertest sur une base MySQL de test créée par les migrations | Testing Library avec API simulée selon le contrat | Testing Library avec API simulée |
+| Contrat | Validation des réponses contre la spécification OpenAPI | Types générés à jour (`npm run api:types` sans écart) | Idem |
+| Parcours | Scénarios d'achat, vente, retrait, litige de bout en bout | Playwright aux formats 390, 768 et 1440, thèmes clair et sombre | Maestro sur Android et iOS |
+| Base | Migrations montantes puis descendantes ; schéma identique au SQL de référence | | |
+
+Seuils : 100 % des fonctions d'argent, de registre et de transition de statut ; 80 % des services de l'API. Aucun test désactivé pour faire passer la CI.
+
+---
+
+## 14. Gestion des environnements
+
+| Environnement | Usage | Base | Domaines (à valider) |
+| --- | --- | --- | --- |
+| Local | Développement | MySQL local | `localhost:4000` (API), `localhost:3000` (web), Expo |
+| Préproduction | Recette | Base dédiée, données fictives | `api-preprod.congo-exchange.com`, `preprod.congo-exchange.com` |
+| Production | Clients | Base de production | `api.congo-exchange.com`, `congo-exchange.com` |
+
+- Chaque application a son `.env.example` versionné et ses fichiers `.env` non versionnés.
+- API : `NODE_ENV`, `PORT`, `DATABASE_URL` (ou hôte, base, utilisateur, mot de passe), `JWT_SECRET_ACCES`, `JWT_SECRET_RAFRAICHISSEMENT`, `CLE_CHIFFREMENT`, `CORS_ORIGINES`, `URL_WEB`, `STOCKAGE_*`, `SMTP_*`, `SMS_*`, `COURS_*`, `TRON_*`, `EXPO_PUSH_*`. Variables validées au démarrage ; l'API refuse de démarrer si l'une manque.
+- Web : `API_URL` (serveur), `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_URL_SITE`.
+- Mobile : `EXPO_PUBLIC_API_URL`, `EXPO_PUBLIC_ENVIRONNEMENT` ; profils EAS `development`, `preview`, `production`. Aucun secret dans l'application.
+- Sur cPanel, les variables de production se saisissent dans « Setup Node.js App », jamais dans un fichier du dossier public.
+
+---
+
+## 15. Stratégie de déploiement
+
+### 15.1 Contraintes de l'hébergement cPanel
+
+- Les applications Node.js tournent sous Phusion Passenger via « Setup Node.js App » : pas de processus permanent libre, pas de choix de port, redémarrage par l'interface ou par `tmp/restart.txt`, arrêt possible après inactivité.
+- Mémoire et processus limités par compte (souvent CloudLinux) : compiler hors du serveur, n'envoyer que le résultat.
+- Pas de Redis ni de processus de fond garantis : les tâches planifiées passent par les cron jobs de cPanel, qui lancent un script Node de l'API (`node dist/jobs/lancer.js <tache>`), et la file de tâches est une table MySQL (décision D3).
+- Pas d'outil de supervision hébergeable sur place (Prometheus, Loki) : journaux Passenger et envoi vers un service externe (décision D4).
+- Points à vérifier chez l'hébergeur avant la phase 1 : versions Node.js proposées, accès SSH, limites mémoire, nombre d'applications Node, accès cron, AutoSSL, sauvegardes.
+
+### 15.2 API
+
+1. La CI construit `apps/api` (compilation TypeScript) et exécute lint, types et tests.
+2. Envoi du dossier compilé, de `package.json` et de `package-lock.json` sur le serveur (SSH ou déploiement Git de cPanel), installation des dépendances de production.
+3. `npm run db:migrate` sur la base de production, après une sauvegarde.
+4. Redémarrage de l'application Passenger, contrôle de `/health/ready`.
+
+### 15.3 Web
+
+1. `next build` avec la sortie `standalone` dans la CI.
+2. Copie de `.next/standalone`, `.next/static` et `public` dans le dossier de l'application ; point d'entrée `server.js` déclaré dans « Setup Node.js App ».
+3. Redémarrage, contrôle des pages principales.
+
+### 15.4 Base de données
+
+- Comptes MySQL séparés : un compte d'administration pour les migrations, un compte applicatif limité à `SELECT`, `INSERT`, `UPDATE`, `DELETE` sur `congoExchange`.
+- Sauvegarde complète quotidienne (cron `mysqldump` et sauvegardes cPanel), conservée hors du serveur ; test de restauration chaque mois.
+- Une migration de production est toujours précédée d'une sauvegarde et testée en préproduction.
+
+### 15.5 Mobile
+
+- Identifiants d'application, comptes Google Play Console et Apple Developer au nom de Fold Company SARL (décision D7).
+- EAS Build pour les binaires signés (clés gérées par EAS, jamais dans Git) ; EAS Submit vers les tests internes Google Play et TestFlight, puis la production.
+- EAS Update pour les correctifs JavaScript compatibles ; une mise à jour native passe par les stores, et la version minimale se règle dans le back-office.
+- Exigences des stores : politique de confidentialité en ligne, suppression de compte depuis l'application (déjà maquettée), déclaration des données collectées, et, pour une application d'échange de cryptomonnaies, preuve des autorisations réglementaires dans chaque pays de diffusion (à vérifier avec le service juridique).
+
+---
+
+## 16. Conventions Git et workflow
+
+- Dépôt : https://github.com/Akon2020/CongoExchange.git. Une seule branche de travail : `develop`. `main` est créée et alimentée par le propriétaire.
+- Avant de commencer : `git switch develop`, `git pull origin develop`, `git status`.
+- Commits au format Conventional Commits, en français, à l'impératif, une portée par application si utile :
+
+| Type | Usage |
+| --- | --- |
+| `feat` | Nouvelle fonctionnalité, écran, route |
+| `fix` | Correction de bug |
+| `update` | Évolution d'une fonctionnalité existante |
+| `refactor` | Restructuration sans changement de comportement |
+| `style` | Mise en forme visuelle sans changement de logique |
+| `docs` | Documentation, CLAUDE.md, walkthrough.md, Swagger |
+| `test` | Tests |
+| `perf` | Performances |
+| `chore` | Dépendances, configuration, outillage |
+| `ci` | Intégration continue |
+
+```text
+feat(api/operations): ajoute la création d'un achat avec clé d'idempotence
+feat(web/admin): ajoute l'écran Règles et limites
+fix(mobile): corrige l'arrondi des montants USDT
+docs: met à jour la feuille de route
+```
+
+- Un commit par ensemble cohérent ; pas de changements sans rapport dans un même commit ; pas plus d'une application par commit, sauf changement de contrat qui l'exige (le dire dans le message).
+- À chaque intervention significative : mettre à jour `walkthrough.md`, et `CLAUDE.md` si une règle ou une décision change.
+
+---
+
+## 17. État actuel du développement
+
+Au 27 décembre 2026, la conception est terminée et aucune application n'est initialisée.
+
+| Élément | État | Emplacement |
+| --- | --- | --- |
+| Audit du site actuel | Fait | `docs/references/audit-site-actuel` (hors Git) |
+| Identité visuelle v1.0 | Validée | `docs/design/00-branding` |
+| Design system et tokens | Fait (tokens pour React Native seulement) | `docs/design/02-design-system` |
+| Maquettes mobiles | 107 écrans, clair et sombre | `docs/design/03-ecrans-mobile` |
+| Maquettes web | 116 écrans, 3 formats, 2 thèmes | `docs/design/04-ecrans-web` |
+| Base de données v1.0 | Schéma chargé et testé sur MySQL 8.0 dans un environnement de test, pas encore en production | `docs/base-de-donnees` |
+| `apps/api`, `apps/web`, `apps/mobile` | Dossiers vides avec README, aucune ligne de code | `apps/` |
+| CI, déploiement, configuration cPanel | Non commencés | |
+
+Incohérences repérées, à traiter en phase 0 :
+
+- Les clés de statut de `tokens.json` sont en anglais (`awaitingPayment`) alors que la base utilise `enAttentePaiement` : aligner les tokens sur les valeurs de la base.
+- Les tokens n'existent qu'au format React Native : produire la version web (variables CSS et configuration Tailwind).
+- Les maquettes mobiles sont au format Android : définir les adaptations iOS (zones sûres, retour par geste, feuilles natives) sans nouvelles maquettes complètes.
+- Les écrans de la refonte ne couvrent pas les adaptations propres aux stores (captures, icônes adaptatives, écran de démarrage exportés).
+
+---
+
+## 18. Fonctionnalités déjà implémentées
+
+Aucune fonctionnalité n'est implémentée dans le code. Les livrables existants sont des livrables de conception :
+
+- maquettes validées de toutes les fonctionnalités des sections 2.2 et 2.3 ;
+- schéma MySQL complet avec contraintes, déclencheurs, vues et données de référence, et sa documentation ;
+- règles d'architecture, de sécurité et de configuration décrites dans ce document.
+
+---
+
+## 19. Fonctionnalités restantes
+
+Tout reste à développer, dans les trois applications. Le détail, l'ordre et les dépendances sont dans la section 20.
+
+| Module | API | Web client | Back-office | Mobile |
+| --- | --- | --- | --- | --- |
+| Socle (structure, configuration, erreurs, journaux, CI) | À faire | À faire | À faire | À faire |
+| Authentification et sessions | À faire | À faire | À faire | À faire |
+| Équipe, rôles, permissions, audit | À faire | | À faire | |
+| Configuration et référentiels | À faire | | À faire | Lecture seule |
+| Cours et marchés | À faire | À faire | | À faire |
+| Registre et portefeuille | À faire | À faire | À faire | À faire |
+| KYC et fichiers | À faire | À faire | À faire | À faire |
+| Achat et vente | À faire | À faire | À faire | À faire |
+| Conversion et envoi | À faire | À faire | À faire | À faire |
+| Dépôt et retrait | À faire | À faire | À faire | À faire |
+| Notifications | À faire | À faire | À faire | À faire |
+| Parrainage | À faire | À faire | À faire | À faire |
+| Support, litiges, remboursements | À faire | À faire | À faire | À faire |
+| Rapprochement et rapports | À faire | | À faire | |
+| Contenus, annonces, site public | À faire | À faire | À faire | À faire |
+| Supervision | À faire | | À faire | |
+| Données personnelles | À faire | À faire | À faire | À faire |
+| Déploiement et publication | À faire | À faire | À faire | À faire |
+
+---
+
+## 20. Feuille de route globale
+
+Chaque phase indique l'application concernée, ses dépendances et ses critères de fin. Une phase est terminée quand tous ses critères sont vérifiés par des commandes exécutées, pas seulement quand le code est écrit. Les phases 1 à 3 posent les fondations ; ensuite, chaque module se livre verticalement (API, puis web, puis mobile) écran par écran, à partir des maquettes.
+
+### Phase 0 : décisions et préparation (documentation)
+
+- Objectif : lever les décisions de l'annexe A et préparer les entrées des phases suivantes.
+- Tâches : valider D1 à D13 ; aligner les clés de statut des tokens sur la base ; produire les tokens web ; exporter les icônes (Android adaptative, iOS, favicon, image de partage) ; vérifier l'hébergement cPanel (version Node.js, SSH, cron, mémoire).
+- Dépend de : rien.
+- Fini quand : chaque décision est inscrite dans l'annexe B, les tokens web existent et sont relus, la fiche de l'hébergement est remplie.
+
+### Phase 1 : socles techniques (les trois applications, en parallèle)
+
+1.1 API
+- Tâches : initialiser Express et TypeScript ; variables d'environnement validées ; connexion Sequelize ; première migration reproduisant le SQL de référence ; seeders des données de référence ; requêtes identifiées, journaux, gestionnaire d'erreurs, helmet, CORS, limitation ; `/health/live` et `/health/ready` ; Swagger UI et `docs:check` ; Jest et Supertest ; CI.
+- Dépend de : phase 0 (D1, D3).
+- Fini quand : lint, types, tests et build passent en CI ; migrations montantes et descendantes passent ; le schéma obtenu est identique au SQL de référence (comparaison des structures) ; `/api/docs` s'affiche.
+
+1.2 Web
+- Tâches : initialiser Next.js (App Router, `standalone`) ; tokens en variables CSS et Tailwind ; Figtree ; thèmes ; next-intl ; composants de base du design system ; gabarits public, authentification, client et back-office (barres latérales, navigation mobile) ; client d'API généré ; Vitest, Playwright ; CI.
+- Dépend de : phase 0 (tokens web), 1.1 pour le client d'API.
+- Fini quand : les gabarits correspondent aux maquettes aux formats 390, 768 et 1440 dans les deux thèmes ; lint, types, tests et build passent.
+
+1.3 Mobile
+- Tâches : initialiser Expo (expo-router, TypeScript) ; thème depuis les tokens ; police ; barre du bas et feuille « Échanger » ; composants de base ; client d'API généré ; gestion réseau ; profils EAS ; identifiants d'application ; jest-expo ; CI.
+- Dépend de : phase 0 (D7), 1.1 pour le client d'API.
+- Fini quand : l'application démarre sur un émulateur Android et un simulateur iOS ; un build EAS `preview` réussit sur les deux plateformes ; lint, types et tests passent.
+
+### Phase 2 : identité, accès et équipe
+
+- API : inscription, vérification d'email, connexion, rafraîchissement, déconnexion, mot de passe oublié, sessions et appareils, tentatives et blocage, TOTP et codes de secours ; équipe : invitation, première connexion, 2FA obligatoire, rôles et permissions, middleware de permissions ; service d'audit chaîné.
+- Web : écrans d'authentification client ; connexion et 2FA du back-office ; équipe et rôles ; mon profil ; journal d'audit en lecture.
+- Mobile : présentation, inscription, connexion, code, mot de passe oublié, sécurité, biométrie.
+- Dépend de : phase 1.
+- Fini quand : parcours testés de bout en bout ; une route sans permission renvoie 403 ; les jetons ne sont jamais lisibles par le JavaScript du navigateur ; les entrées d'audit sont chaînées et vérifiables.
+
+### Phase 3 : configuration et référentiels
+
+- API : service de configuration avec cache ; `GET /v1/config/public` ; demandes de modification, approbation, restauration ; pays, devises, taux, opérateurs, comptes marchands, cryptos, réseaux, adresses de réserve ; maintenance et version minimale.
+- Web : écrans Configuration du back-office ; bandeaux de maintenance.
+- Mobile : lecture de la configuration au démarrage ; écrans maintenance et mise à jour.
+- Dépend de : phase 2.
+- Fini quand : aucune valeur métier n'est écrite dans le code (contrôle par recherche) ; une modification sensible ne s'applique qu'après approbation par une autre personne ; le mobile bloque bien une version inférieure à la version minimale.
+
+### Phase 4 : cours, marchés, registre et portefeuille
+
+- API : tâche d'actualisation des cours ; marchés et favoris ; service de registre en partie double ; comptes et soldes ; adresses de dépôt ; contrôle nocturne des soldes.
+- Web et mobile : tableau de bord, marchés, détail crypto, portefeuille, activité, détail d'opération.
+- Dépend de : phase 3 (D6 pour le fournisseur de cours).
+- Fini quand : chaque transaction du registre est équilibrée (test) ; `soldesComptes` égale `vueSoldesRecalcules` ; les écrans affichent les états chargement, vide et erreur.
+
+### Phase 5 : vérification d'identité et fichiers
+
+- API : stockage des fichiers chiffrés (D5), demandes de vérification, décisions, niveaux et plafonds.
+- Web : vérification d'identité client ; file et examen KYC du back-office ; fiche client.
+- Mobile : capture des documents et du selfie avec la caméra.
+- Dépend de : phase 2, D5.
+- Fini quand : aucun fichier n'est accessible par une URL publique ; une décision change le niveau et les plafonds ; tout est audité.
+
+### Phase 6 : opérations
+
+- API : achat (paiement Mobile Money déclaré, preuve, validation), vente (adresse d'envoi, confirmations, paiement), conversion, envoi entre clients (seuil de contrôle), dépôt (détection sur le réseau Tron), retrait (code, double validation, diffusion) ; machine à états ; idempotence ; notifications des étapes.
+- Web : parcours client complets ; file de validation, détail d'ordre, validation de vente, dépôts, retraits, transferts.
+- Mobile : parcours Échanger et Portefeuille complets.
+- Dépend de : phases 4 et 5, D3, D6.
+- Fini quand : chaque parcours passe en test de bout en bout ; une double soumission ne crée qu'une opération ; une même personne ne peut pas donner les deux validations ; les frais appliqués sont ceux de la création de l'opération.
+
+### Phase 7 : notifications, support, litiges et rapprochement
+
+- API : envois email, SMS et push via `envoisMessages` et `modelesMessages` ; tickets ; litiges, remboursements, ajustements ; import des relevés et rapprochement.
+- Web : notifications, assistance ; support, litiges, rapprochement, ajustement de solde, rapports.
+- Mobile : notifications push et centre de notifications, assistance.
+- Dépend de : phase 6.
+- Fini quand : un remboursement n'est exécuté qu'après validation par Finance ; une journée de relevé ne se clôture qu'avec tous les écarts expliqués ; les échecs d'envoi sont relancés et visibles.
+
+### Phase 8 : croissance et site public
+
+- API : parrainage (gains, contrôles), annonces, contenus versionnés, FAQ, demandes de contact.
+- Web : site public complet (SEO, sitemap, Open Graph), consentement cookies, parrainage, annonces et contenus du back-office.
+- Mobile : parrainage, annonces.
+- Dépend de : phase 3 (peut avancer en parallèle des phases 4 à 7 pour le site public).
+- Fini quand : les pages publiques passent un audit d'accessibilité et de performance ; aucun cookie non essentiel avant consentement.
+
+### Phase 9 : supervision et sécurité
+
+- API : santé détaillée, métriques, envoi des journaux et traces vers l'outil retenu (D4), règles d'alerte, incidents, suivi des tâches, événements de sécurité, blocage d'adresses, statistiques journalières, versions.
+- Web : écrans Supervision du back-office.
+- Dépend de : phases 1 à 7, D4.
+- Fini quand : une alerte de test se déclenche et crée un incident ; les journaux ne contiennent aucune donnée personnelle en clair.
+
+### Phase 10 : données personnelles
+
+- API : export des données, suppression de compte avec conditions, effacement selon la durée de conservation.
+- Web et mobile : écrans Données et compte.
+- Dépend de : phase 6.
+- Fini quand : un export contient toutes les catégories annoncées ; une suppression anonymise les données sans casser le registre.
+
+### Phase 11 : mise en production
+
+- Tâches : préproduction cPanel complète ; tests de charge raisonnables ; revue de sécurité ; sauvegardes et restauration testées ; déploiement de production de l'API et du web ; publication sur Google Play (tests internes, puis production) et l'App Store (TestFlight, puis production).
+- Dépend de : toutes les phases précédentes, D1, D2, D7, contenus légaux définitifs.
+- Fini quand : production accessible en HTTPS ; restauration testée ; applications acceptées par les deux stores ; `walkthrough.md` à jour.
+
+---
+
+## Annexe A : décisions à valider
+
+| N° | Décision | Proposition | Bloque |
+| --- | --- | --- | --- |
+| D1 | Hébergement cPanel : version Node.js, SSH, mémoire, cron, nombre d'applications Node | Vérifier chez l'hébergeur avant la phase 1 | Phase 1 |
+| D2 | Domaines et back-office | Web sur `congo-exchange.com`, API sur `api.congo-exchange.com`, back-office sous `/admin` ou sur `admin.congo-exchange.com` | Phases 1 et 11 |
+| D3 | File de tâches et tâches planifiées | File en table MySQL et cron cPanel, faute de Redis | Phases 1 et 6 |
+| D4 | Outil de supervision | Service externe pour journaux, traces et erreurs | Phase 9 |
+| D5 | Stockage des fichiers (KYC, preuves) | Stockage objet compatible S3, chiffré, ou dossier privé hors du site sur cPanel | Phase 5 |
+| D6 | Fournisseurs externes | Cours crypto, accès au réseau Tron, SMS, email, Expo Push | Phases 4, 6, 7 |
+| D7 | Publication mobile | Identifiants d'application, nom affiché, comptes développeurs au nom de Fold Company SARL, autorisations réglementaires par pays | Phases 1.3 et 11 |
+| D8 | Styles du web | Tailwind CSS alimenté par les tokens | Phase 1.2 |
+| D9 | Adaptations iOS | Appliquer les maquettes Android avec les conventions iOS, sans nouvelles maquettes complètes | Phase 1.3 |
+| D10 | Statuts dans les tokens | Remplacer les clés anglaises par les valeurs de la base | Phase 0 |
+| D11 | Langue des commits | Français (règle actuelle), même si la convention Conventional Commits est souvent illustrée en anglais | Toutes |
+| D12 | Valeurs par défaut estimées | Confirmer les frais de conversion et d'envoi, les taux XAF et XOF, les plafonds, les seuils, les réglages BEP20 | Phases 3 et 6 |
+| D13 | Visibilité du dépôt GitHub | Le dépôt répond sans authentification ; le passer en privé s'il ne doit pas être public | Immédiat |
+
+---
+
+## Annexe B : journal des décisions
+
+| Date | Décision |
+| --- | --- |
+| 18/12/2026 | Identité visuelle v1.0 validée : jaune Kivu, Nuit Congo, Figtree, vague tricolore. |
+| 18/12/2026 | Mobile : 4 onglets et action centrale « Échanger » ; les transactions forment le Portefeuille. |
+| 18/12/2026 | Trois applications indépendantes : `apps/api` (Node.js, Express, TypeScript), `apps/web` (Next.js), `apps/mobile` (React Native, Expo). |
+| 18/12/2026 | L'API sert le web et le mobile ; ORM Sequelize, base MySQL ; documentation Swagger UI. |
+| 18/12/2026 | Toutes les règles métier sont configurables depuis le back-office. |
+| 18/12/2026 | Méthode : l'interface avant le code. |
+| 18/12/2026 | Back-office : 7 rôles, règle des quatre yeux, supervision intégrée. |
+| 18/12/2026 | Litiges et remboursements, rapprochement, suppression de compte et export des données ajoutés. |
+| 26/12/2026 | Base de données v1.0 : tables en français, camelCase au pluriel, clés `idEntite`, références publiques, clés de paramètres en français. |
+| 27/12/2026 | Application mobile publiée sur Google Play et sur l'App Store. |
+| 27/12/2026 | API et web hébergés sur un serveur cPanel. |
+| 27/12/2026 | Dépôt unique `Akon2020/CongoExchange` ; racine réorganisée en `apps/` et `docs/`. |
+| 27/12/2026 | Maquettes PNG, captures d'audit et inspirations conservées hors Git ; index, planches de contrôle, branding, tokens et base de données versionnés. |
