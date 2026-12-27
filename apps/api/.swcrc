@@ -1,0 +1,5 @@
+{
+  "jsc": { "parser": { "syntax": "typescript" }, "target": "es2023" },
+  "module": { "type": "commonjs" },
+  "sourceMaps": "inline"
+}
