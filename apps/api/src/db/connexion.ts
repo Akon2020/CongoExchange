@@ -1,4 +1,4 @@
-import { Sequelize } from 'sequelize';
+import { Sequelize, Transaction } from 'sequelize';
 import type { Env } from '../config/env';
 
 interface ConnexionMysql {
@@ -22,6 +22,9 @@ export function creerConnexion(env: Env): Sequelize {
     port: env.BD_PORT,
     timezone: '+00:00',
     logging: false,
+    // Au niveau par défaut, une mise à jour qui ne trouve aucune ligne verrouille un intervalle : deux clients
+    // qui s'inscrivent ensemble s'interbloquent. Les lignes à protéger sont verrouillées explicitement.
+    isolationLevel: Transaction.ISOLATION_LEVELS.READ_COMMITTED,
     dialectOptions: { supportBigNumbers: true, bigNumberStrings: true },
     define: {
       freezeTableName: true,
