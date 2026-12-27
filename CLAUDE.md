@@ -149,7 +149,7 @@ Pilotage, opérations (file de validation, achats, ventes, dépôts, retraits, e
 | Domaine | Choix |
 | --- | --- |
 | Framework | Next.js (App Router), React, TypeScript `strict: true`, sortie `standalone` |
-| Styles | Tailwind CSS alimenté par les tokens en variables CSS (proposé, à confirmer) |
+| Styles | Tailwind CSS alimenté par les tokens en variables CSS |
 | Thèmes | next-themes (Système, Clair, Sombre) |
 | Données | Server Components par défaut, @tanstack/react-query côté client |
 | Formulaires | react-hook-form et zod |
@@ -190,7 +190,7 @@ Pilotage, opérations (file de validation, achats, ventes, dépôts, retraits, e
 CongoExchange/
   apps/
     api/                 API (socle en place)
-    web/                 Application web (modèle par défaut, à construire)
+    web/                 Application web (socle en place)
     mobile/              Application mobile (modèle par défaut, à construire)
   docs/
     README.md            Organisation de la documentation
@@ -235,17 +235,21 @@ Les contrôleurs valident, appellent un service et formatent la réponse. Les se
 ```text
 apps/web/
   src/
-    app/
+    app/[locale]/      français sans préfixe, anglais sous /en
       (public)/        accueil, tarifs, pays, a-propos, contact, partenaire, legal/[slug]
       (auth)/          connexion, inscription, verification, mot-de-passe-oublie, reinitialisation
       (client)/        tableau-de-bord, marches, acheter, vendre, convertir, envoyer, portefeuille,
                        activite, deposer, retirer, parrainage, notifications, assistance, profil/...
-      admin/           back-office : connexion et 2FA, puis les sections de la section 2.3
+      admin/           back-office : connexion et 2FA, puis (espace)/ avec les sections de la section 2.3
+      composants/      galerie interne des composants, absente en production
     components/
       ui/              composants génériques issus du design system
+      marque/ commun/  logo, éléments partagés entre les espaces
       public/ client/ admin/   composants métier
-    hooks/  lib/api/ (client généré)  lib/auth/  lib/format/  lib/permissions/  styles/tokens.css
+    hooks/  i18n/  config/  lib/api/ (types générés)  lib/auth/  lib/format/  lib/permissions/  styles/tokens.css
     messages/          fr.json, en.json
+    proxy.ts           langue selon l'adresse
+  tests/               unitaires (Vitest), parcours (Playwright)
   public/  .env.example  next.config.ts  package.json  tsconfig.json
 ```
 
@@ -537,7 +541,7 @@ Seuils : 100 % des fonctions d'argent, de registre et de transition de statut ; 
 
 - Chaque application a son `.env.example` versionné et ses fichiers `.env` non versionnés.
 - API : en place : `NODE_ENV`, `PORT`, `BD_HOTE`, `BD_PORT`, `BD_NOM`, `BD_UTILISATEUR`, `BD_MOT_DE_PASSE`, `BD_MIGRATION_*` (compte des migrations, facultatif), `CORS_ORIGINES`, `PROXYS_DE_CONFIANCE`, `LIMITE_REQUETES_PAR_MINUTE`, `NIVEAU_JOURNAL` ; ajoutées avec leur module : `JWT_SECRET_ACCES`, `JWT_SECRET_RAFRAICHISSEMENT`, `CLE_CHIFFREMENT`, `URL_WEB`, `STOCKAGE_*`, `SMTP_*`, `SMS_*`, `COURS_*`, `TRON_*`, `EXPO_PUSH_*`. Variables validées au démarrage ; l'API refuse de démarrer si l'une manque.
-- Web : `API_URL` (serveur), `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_URL_SITE`.
+- Web : en place : `API_URL` (serveur), `NEXT_PUBLIC_URL_SITE`, `NEXT_PUBLIC_ENVIRONNEMENT`, `GALERIE_COMPOSANTS` (hors production) ; `NEXT_PUBLIC_API_URL` sera ajoutée avec le premier appel depuis le navigateur.
 - Mobile : `EXPO_PUBLIC_API_URL`, `EXPO_PUBLIC_ENVIRONNEMENT` ; profils EAS `development`, `preview`, `production`. Aucun secret dans l'application.
 - Sur cPanel, les variables de production se saisissent dans « Setup Node.js App », jamais dans un fichier du dossier public.
 
@@ -614,24 +618,25 @@ docs: met à jour la feuille de route
 
 ## 17. État actuel du développement
 
-Au 27 décembre 2026, la conception est terminée et le socle de l'API est en place. Le web et le mobile n'ont que les modèles par défaut de leurs outils.
+Au 27 décembre 2026, la conception est terminée, les socles de l'API et du web sont en place. Le mobile n'a que le modèle par défaut de son outil.
 
 | Élément | État | Emplacement |
 | --- | --- | --- |
 | Audit du site actuel | Fait | `docs/references/audit-site-actuel` (hors Git) |
 | Identité visuelle v1.0 | Validée | `docs/design/00-branding` |
-| Design system et tokens | Fait (tokens pour React Native seulement) | `docs/design/02-design-system` |
+| Design system et tokens | Fait (React Native ; version web générée dans `apps/web`) | `docs/design/02-design-system` |
 | Maquettes mobiles | 107 écrans, clair et sombre | `docs/design/03-ecrans-mobile` |
 | Maquettes web | 116 écrans, 3 formats, 2 thèmes | `docs/design/04-ecrans-web` |
 | Base de données v1.0 | Schéma chargé et testé sur MySQL 8.0 dans un environnement de test, pas encore en production | `docs/base-de-donnees` |
-| `apps/api` | Socle de la phase 1.1, vérifié en local ; CI écrite, pas encore exécutée sur GitHub | `apps/api` |
-| `apps/web`, `apps/mobile` | Modèles par défaut (Next.js, Expo), non versionnés | `apps/` |
-| CI du web et du mobile, déploiement, configuration cPanel | Non commencés | |
+| `apps/api` | Socle de la phase 1.1, CI réussie sur Node.js 22 et 24 | `apps/api` |
+| `apps/web` | Socle de la phase 1.2, vérifié en local ; CI écrite, pas encore exécutée sur GitHub | `apps/web` |
+| `apps/mobile` | Modèle par défaut (Expo), non versionné | `apps/mobile` |
+| CI du mobile, déploiement, configuration cPanel | Non commencés | |
 
 Incohérences repérées, à traiter en phase 0 :
 
-- Les clés de statut de `tokens.json` sont en anglais (`awaitingPayment`) alors que la base utilise `enAttentePaiement` : aligner les tokens sur les valeurs de la base.
-- Les tokens n'existent qu'au format React Native : produire la version web (variables CSS et configuration Tailwind).
+- Dans les tokens clairs, `text3` sur `surface2` donne un contraste de 4,497 pour 4,5 exigé : assombrir légèrement `text3` à la prochaine révision du design system.
+- Le menu mobile ouvert du site public n'a pas de maquette : celui du socle reprend le style du menu du back-office, à valider.
 - Les maquettes mobiles sont au format Android : définir les adaptations iOS (zones sûres, retour par geste, feuilles natives) sans nouvelles maquettes complètes.
 - Les écrans de la refonte ne couvrent pas les adaptations propres aux stores (captures, icônes adaptatives, écran de démarrage exportés).
 
@@ -639,7 +644,9 @@ Incohérences repérées, à traiter en phase 0 :
 
 ## 18. Fonctionnalités déjà implémentées
 
-Aucune fonctionnalité métier n'est implémentée. Le code se limite au socle de l'API : configuration validée au démarrage, connexion MySQL, migration et données de référence identiques au SQL de référence, erreurs, journaux masqués, CORS, limitation, `/health/live`, `/health/ready`, contrat OpenAPI et Swagger UI (hors production).
+Aucune fonctionnalité métier n'est implémentée. Côté API, le socle comprend : configuration validée au démarrage, connexion MySQL, migration et données de référence identiques au SQL de référence, erreurs, journaux masqués, CORS, limitation, `/health/live`, `/health/ready`, contrat OpenAPI et Swagger UI (hors production).
+
+Côté web, le socle comprend : tokens et thèmes, français et anglais, composants de base, gabarits public, authentification, client et back-office, page 404, client d'API typé. Les pages existantes (accueil, connexion, tableau de bord, back-office) ne montrent que le gabarit ; les liens vers les écrans à venir mènent à la page 404. Aucune session n'existe : l'espace client et le back-office ne sont pas protégés et ne contiennent aucune donnée.
 
 Les autres livrables sont des livrables de conception :
 
@@ -655,7 +662,7 @@ Tout reste à développer, dans les trois applications. Le détail, l'ordre et l
 
 | Module | API | Web client | Back-office | Mobile |
 | --- | --- | --- | --- | --- |
-| Socle (structure, configuration, erreurs, journaux, CI) | Fait (CI à confirmer sur GitHub) | À faire | À faire | À faire |
+| Socle (structure, configuration, erreurs, journaux, CI) | Fait | Fait (CI à confirmer) | Fait (CI à confirmer) | À faire |
 | Authentification et sessions | À faire | À faire | À faire | À faire |
 | Équipe, rôles, permissions, audit | À faire | | À faire | |
 | Configuration et référentiels | À faire | | À faire | Lecture seule |
@@ -683,7 +690,7 @@ Chaque phase indique l'application concernée, ses dépendances et ses critères
 ### Phase 0 : décisions et préparation (documentation)
 
 - Objectif : lever les décisions de l'annexe A et préparer les entrées des phases suivantes.
-- Tâches : valider D1 à D13 ; aligner les clés de statut des tokens sur la base ; produire les tokens web ; exporter les icônes (Android adaptative, iOS, favicon, image de partage) ; vérifier l'hébergement cPanel (version Node.js, SSH, cron, mémoire).
+- Tâches : valider les décisions restantes de l'annexe A ; exporter les icônes (Android adaptative, iOS, favicon, image de partage) ; vérifier l'hébergement cPanel (version Node.js, SSH, cron, mémoire).
 - Dépend de : rien.
 - Fini quand : chaque décision est inscrite dans l'annexe B, les tokens web existent et sont relus, la fiche de l'hébergement est remplie.
 
@@ -792,9 +799,7 @@ Chaque phase indique l'application concernée, ses dépendances et ses critères
 | D5 | Stockage des fichiers (KYC, preuves) | Stockage objet compatible S3, chiffré, ou dossier privé hors du site sur cPanel | Phase 5 |
 | D6 | Fournisseurs externes | Cours crypto, accès au réseau Tron, SMS, email, Expo Push | Phases 4, 6, 7 |
 | D7 | Publication mobile | Identifiants d'application, nom affiché, comptes développeurs au nom de Fold Company SARL, autorisations réglementaires par pays | Phases 1.3 et 11 |
-| D8 | Styles du web | Tailwind CSS alimenté par les tokens | Phase 1.2 |
 | D9 | Adaptations iOS | Appliquer les maquettes Android avec les conventions iOS, sans nouvelles maquettes complètes | Phase 1.3 |
-| D10 | Statuts dans les tokens | Remplacer les clés anglaises par les valeurs de la base | Phase 0 |
 | D11 | Langue des commits | Français (règle actuelle), même si la convention Conventional Commits est souvent illustrée en anglais | Toutes |
 | D12 | Valeurs par défaut estimées | Confirmer les frais de conversion et d'envoi, les taux XAF et XOF, les plafonds, les seuils, les réglages BEP20 | Phases 3 et 6 |
 | D13 | Visibilité du dépôt GitHub | Le dépôt répond sans authentification ; le passer en privé s'il ne doit pas être public | Immédiat |
@@ -821,3 +826,6 @@ Chaque phase indique l'application concernée, ses dépendances et ses critères
 | 27/12/2026 | Maquettes PNG, captures d'audit et inspirations conservées hors Git ; index, planches de contrôle, branding, tokens et base de données versionnés. |
 | 27/12/2026 | API : TypeScript 6.0 compilé en CommonJS (compatible Passenger), migrations en TypeScript qui exécutent des fichiers SQL figés, lancées depuis `dist/`. |
 | 27/12/2026 | Contrat OpenAPI et Swagger UI fermés en production jusqu'à l'authentification de l'équipe (phase 2). |
+| 27/12/2026 | Web : Tailwind CSS alimenté par les tokens générés (D8) ; valeurs par défaut de Tailwind désactivées. |
+| 27/12/2026 | Tokens : clés de statut alignées sur les valeurs de la base (D10). |
+| 27/12/2026 | Web : adresses en français sans préfixe, anglais sous `/en`, sans détection automatique ni cookie de langue ; pages rendues en statique. |

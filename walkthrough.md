@@ -32,13 +32,25 @@ Conception (livrables documentaires, aucun code) :
 | Données de référence | Identiques au SQL de référence |
 | API compilée | `/health/ready` et `/api/docs` contrôlés sur l'API démarrée |
 
-Ces vérifications ont utilisé une instance MySQL 8.0.43 temporaire. La base locale `congoexchange` (MySQL 8.0.43) a ensuite été migrée et remplie avec les données de référence ; `/health/ready` répond sur cette base. La CI (`.github/workflows/api.yml`) n'a pas encore tourné sur GitHub.
+Ces vérifications ont utilisé une instance MySQL 8.0.43 temporaire. La base locale `congoexchange` (MySQL 8.0.43) a ensuite été migrée et remplie avec les données de référence ; `/health/ready` répond sur cette base. La CI (`.github/workflows/api.yml`) réussit sur GitHub avec Node.js 22 et 24.
+
+### Socle du web (phase 1.2)
+
+| Élément | Vérification exécutée le 27 décembre 2026 |
+| --- | --- |
+| Lint, types, build autonome | Réussis (Node.js 26 en local) |
+| Tests unitaires | 23 réussis |
+| Parcours et accessibilité (WCAG AA) | 56 réussis sur 390, 768 et 1440 px, en clair et en sombre ; 1 ignoré (bouton de thème, absent de la barre mobile) |
+| Gabarits | Comparés visuellement aux maquettes, 3 formats et 2 thèmes |
+| Types de l'API | Générés depuis l'API démarrée |
+
+Écarts assumés avec les maquettes, faute de données réelles : pas de pastille de notification ni de compteur, pas de sélecteur de devise, pas d'initiales ni de carte de profil, pas de nombre de pays ni de bouton WhatsApp. Le bandeau d'accueil n'a pas encore l'image du téléphone (phase 8). L'étiquette « Annulé » utilise `text2` pour respecter le contraste AA.
 
 ### Éléments techniques configurés
 
 - Dépôt Git initialisé, branche `develop`, distant `https://github.com/Akon2020/CongoExchange.git`.
 - `.gitignore` (dépendances, builds, secrets, maquettes PNG, références), `.gitattributes` (fins de ligne LF), `.editorconfig`.
-- `apps/web` (Next.js) et `apps/mobile` (Expo) : modèles par défaut créés, non versionnés, à adapter en phases 1.2 et 1.3.
+- `apps/mobile` (Expo) : modèle par défaut créé, non versionné, à adapter en phase 1.3.
 
 ### Réorganisé le 27 décembre 2026
 
@@ -63,19 +75,18 @@ Les chemins cités dans `docs/design/INDEX.md`, `docs/design/04-ecrans-web/INDEX
 
 ### Problèmes encore présents
 
-- Clés de statut des tokens en anglais, différentes des valeurs de la base (décision D10).
-- Tokens absents pour le web (Tailwind et variables CSS).
 - Maquettes au format Android uniquement ; adaptations iOS à définir (D9).
 - `npm audit` signale 7 vulnérabilités modérées dans les dépendances de Sequelize 6 et sequelize-cli (`uuid`, `minimatch`) ; la seule correction proposée est un retour à d'anciennes versions.
-- Les fichiers `AGENTS.md` et `apps/mobile/.claude/`, générés par les outils, contredisent la règle d'identité neutre : à trancher avant de versionner le web et le mobile.
-- Décisions D1 à D14 de `CLAUDE.md` (annexe A) en attente, dont la visibilité du dépôt GitHub (D13).
+- Des fichiers générés par les outils dans `apps/mobile` contredisent la règle d'identité neutre : à retirer avant de versionner le mobile. Côté web, leur génération est désactivée dans `next.config.ts`.
+- La page 404 du web s'affiche après le chargement du JavaScript ; le statut HTTP 404 est correct.
+- Décisions restantes de `CLAUDE.md` (annexe A) en attente, dont la visibilité du dépôt GitHub (D13).
 - Les PNG des maquettes ne sont pas dans Git : un espace de partage pour l'équipe reste à choisir.
 
 ---
 
 ## B. Travail en cours
 
-Phase 1.1 (API) : reste à confirmer la CI sur GitHub. La phase 0 reste ouverte : elle attend les validations de l'annexe A de `CLAUDE.md`.
+Phase 1.2 (web) : reste à confirmer la CI sur GitHub. La phase 0 reste ouverte : elle attend les validations de l'annexe A de `CLAUDE.md`.
 
 ---
 
@@ -85,15 +96,13 @@ Phase 1.1 (API) : reste à confirmer la CI sur GitHub. La phase 0 reste ouverte 
 
 | Tâche | Prérequis | Résultat attendu |
 | --- | --- | --- |
-| Valider les décisions D1 à D14 | Retour du propriétaire, informations de l'hébergeur | Décisions inscrites dans l'annexe B de `CLAUDE.md` |
+| Valider les décisions restantes | Retour du propriétaire, informations de l'hébergeur | Décisions inscrites dans l'annexe B de `CLAUDE.md` |
 | Vérifier l'hébergement cPanel | Accès cPanel | Fiche : version Node.js, SSH, cron, mémoire, AutoSSL, sauvegardes |
-| Aligner les statuts des tokens sur la base | D10 | `tokens.json` et `theme.ts` cohérents avec `operations.statut` |
-| Produire les tokens web | D8 | `tokens.css` et configuration Tailwind relus |
 | Exporter les icônes et l'écran de démarrage | Identité v1.0 | Icônes Android et iOS, favicon, image de partage |
 
 ### Phase 1 : socles techniques
 
-API en place. Restent le web (1.2) et le mobile (1.3), initialisés selon `CLAUDE.md` section 20, avec CI, lint, types, tests et builds qui passent.
+API et web en place. Reste le mobile (1.3), initialisé selon `CLAUDE.md` section 20, avec CI, lint, types, tests et builds qui passent.
 
 ---
 
@@ -111,3 +120,4 @@ API en place. Restent le web (1.2) et le mobile (1.3), initialisés selon `CLAUD
 | 26/12/2026 | Base de données MySQL v1.0 testée sur MySQL 8.0 et sa documentation Word. |
 | 27/12/2026 | Audit du dossier, réorganisation de la racine (`apps/`, `docs/`), suppression des archives en double, initialisation du dépôt Git sur `develop`, réécriture de `CLAUDE.md` en référence technique et plan directeur, création de ce document. |
 | 27/12/2026 | Socle de l'API : Express, configuration, migration et données de référence, erreurs, journaux, santé, contrat OpenAPI, tests et CI. |
+| 27/12/2026 | Socle du web : Next.js, tokens et thèmes, deux langues, composants de base, quatre gabarits, client d'API typé, tests, accessibilité et CI ; statuts des tokens alignés sur la base. |
