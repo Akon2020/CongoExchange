@@ -116,8 +116,10 @@ Non vérifié : aucun build iOS, aucun démarrage sur un iPhone ou un simulateur
 | JavaScript d'Android et d'iOS | Compilé (`npm run bundle`) |
 | Parcours réels, dans un navigateur, avec l'API et une base MySQL 8.0.43 temporaire | Réussi en clair et en sombre : inscription, code, profil, mot de passe, application d'authentification, code de secours, mot de passe oublié, blocage |
 | Interface | Comparée aux maquettes dans un navigateur, 412 x 915, clair et sombre |
+| Build EAS `development` Android | Réussi en 19 minutes (APK, version 1.0.0, build 1) |
+| Essai sur un téléphone Android, avec l'API locale | Réussi, confirmé par le propriétaire |
 
-Non vérifié : aucun essai sur un téléphone. Le stockage sécurisé, la biométrie, le clavier et l'ouverture de l'application d'authentification sont des fonctions natives, à contrôler avec un nouveau build Android, puis sur iOS.
+Non vérifié : aucun build ni essai sur iOS. La CI (`.github/workflows/mobile.yml`) réussit sur GitHub.
 
 Défaut trouvé et corrigé dans l'API pendant ces essais : deux clients qui s'inscrivaient au même moment pouvaient recevoir une erreur 500 (interblocage MySQL, 9 inscriptions sur 12 dans le test). Les transactions sont en `READ COMMITTED` et un test simultané le contrôle.
 
@@ -172,7 +174,7 @@ Les chemins cités dans `docs/design/INDEX.md`, `docs/design/04-ecrans-web/INDEX
 
 ## B. Travail en cours
 
-Phase 2 (identité, accès et équipe) : l'API, le web et le mobile sont écrits et testés ; reste l'essai des nouveaux écrans sur téléphone.
+Phase 2 (identité, accès et équipe) : l'API, le web et le mobile sont écrits et testés, et le mobile est essayé sur un téléphone Android ; restent l'essai iOS et la validation des écarts avec les maquettes.
 
 Phase 1.3 (mobile) : le code du socle est écrit et testé ; validé sur Android ; restent le build et l'essai iOS. Les phases 1.1 (API) et 1.2 (web) sont terminées. La phase 0 reste ouverte : elle attend les validations de l'annexe A de `CLAUDE.md`.
 
@@ -204,7 +206,7 @@ API et web en place. Pour terminer le mobile (1.3) :
 | --- | --- | --- |
 | Valider les écarts du web avec les maquettes | Retour du propriétaire | Écarts confirmés ou corrigés |
 | Valider les écarts du mobile avec les maquettes | Retour du propriétaire | Écarts confirmés ou corrigés |
-| Essayer les comptes sur un téléphone Android | Nouveau build EAS `preview` ; API joignable depuis le téléphone | Stockage sécurisé, biométrie, clavier et parcours contrôlés |
+| Essayer les comptes sur un iPhone | Compte Apple Developer, build iOS | Stockage sécurisé, Face ID, clavier et parcours contrôlés |
 
 ---
 
@@ -229,3 +231,4 @@ API et web en place. Pour terminer le mobile (1.3) :
 | 27/12/2026 | Web de la phase 2 : comptes clients, sécurité, connexion de l'équipe, menu selon les permissions, équipe et rôles, mon profil, journal d'audit ; parcours testés contre la véritable API. |
 | 27/12/2026 | Mobile de la phase 2 : présentation, inscription, connexion, mot de passe oublié, profil, sécurité, biométrie et verrouillage ; parcours joués contre la véritable API. |
 | 27/12/2026 | API : interblocages entre clients simultanés corrigés. |
+| 27/12/2026 | Build Android de développement et essai des comptes sur téléphone réussis. |

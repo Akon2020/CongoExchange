@@ -641,7 +641,7 @@ Au 27 décembre 2026, la conception est terminée, les socles de l'API, du web e
 | Base de données v1.0 | Schéma chargé et testé sur MySQL 8.0 dans un environnement de test, pas encore en production | `docs/base-de-donnees` |
 | `apps/api` | Socle de la phase 1.1 et phase 2, CI réussie sur Node.js 22 et 24 | `apps/api` |
 | `apps/web` | Socle de la phase 1.2 et écrans de la phase 2, CI réussie sur Node.js 22 et 24 | `apps/web` |
-| `apps/mobile` | Socle de la phase 1.3 et écrans de la phase 2 ; socle essayé sur un téléphone Android ; restent l'essai des écrans de la phase 2 sur téléphone, le build et l'essai iOS | `apps/mobile` |
+| `apps/mobile` | Socle de la phase 1.3 et écrans de la phase 2, CI réussie sur Node.js 24, essayés sur un téléphone Android ; restent le build et l'essai iOS | `apps/mobile` |
 | Déploiement, configuration cPanel | Non commencés | |
 
 Incohérences repérées, à traiter en phase 0 :
@@ -682,7 +682,7 @@ Le détail, l'ordre et les dépendances sont dans la section 20.
 | Module | API | Web client | Back-office | Mobile |
 | --- | --- | --- | --- | --- |
 | Socle (structure, configuration, erreurs, journaux, CI) | Fait | Fait | Fait | Fait sur Android, à valider sur iOS |
-| Authentification et sessions | Fait | Fait | Fait | Fait, à essayer sur téléphone |
+| Authentification et sessions | Fait | Fait | Fait | Fait sur Android, à valider sur iOS |
 | Équipe, rôles, permissions, audit | Fait | | Fait (export du journal à faire) | |
 | Configuration et référentiels | Lecture des paramètres publics et des pays | | À faire | Lecture seule |
 | Cours et marchés | À faire | À faire | | À faire |
