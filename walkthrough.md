@@ -39,7 +39,7 @@ Ces vérifications ont utilisé une instance MySQL 8.0.43 temporaire. La base lo
 | Élément | Vérification exécutée le 27 décembre 2026 |
 | --- | --- |
 | Lint, types, `docs:check`, build | Réussis |
-| Tests | 58 unitaires et 61 d'intégration réussis, sur MySQL 8.0.43 temporaire |
+| Tests | 58 unitaires et 62 d'intégration réussis, sur MySQL 8.0.43 temporaire |
 | Parcours client | Inscription, code, connexion, nouvel appareil, blocage, mot de passe oublié (web et mobile), sessions, application d'authentification, codes de secours |
 | Équipe | Invitation, première connexion, validation en deux étapes, rôles, suspension, dernier Super administrateur protégé |
 | Accès | Chaque route privée refuse une requête sans session (401) ; sans permission, réponse 403 |
@@ -49,7 +49,7 @@ Ces vérifications ont utilisé une instance MySQL 8.0.43 temporaire. La base lo
 
 Écarts à signaler avec les maquettes :
 
-- L'inscription mobile n'a pas de champs prénom et nom, que la base et le web exigent.
+- L'inscription mobile n'a pas de champs prénom et nom, que la base et le web exigent (ajoutés depuis).
 - « Recevoir le code par SMS » attend le choix d'un fournisseur (D6).
 - Le message d'erreur de connexion montre 4 essais restants alors que le paramètre en autorise 3.
 - La ville d'une session n'est pas connue, faute de géolocalisation.
@@ -107,6 +107,29 @@ Non vérifié : aucun build iOS, aucun démarrage sur un iPhone ou un simulateur
 
 Écarts assumés avec les maquettes : les onglets ont un titre à la place de leur contenu à venir ; l'écran Profil ne propose que « Apparence et langue », sans la partie « Affichage » ni la mention de l'enregistrement dans le compte.
 
+### Comptes clients, côté mobile (phase 2)
+
+| Élément | Vérification exécutée le 27 décembre 2026 |
+| --- | --- |
+| Lint, types, tokens | Réussis |
+| Tests | 55 réussis : sessions et jetons, inactivité, biométrie, inscription, connexion, profil, sécurité, navigation |
+| JavaScript d'Android et d'iOS | Compilé (`npm run bundle`) |
+| Parcours réels, dans un navigateur, avec l'API et une base MySQL 8.0.43 temporaire | Réussi en clair et en sombre : inscription, code, profil, mot de passe, application d'authentification, code de secours, mot de passe oublié, blocage |
+| Interface | Comparée aux maquettes dans un navigateur, 412 x 915, clair et sombre |
+
+Non vérifié : aucun essai sur un téléphone. Le stockage sécurisé, la biométrie, le clavier et l'ouverture de l'application d'authentification sont des fonctions natives, à contrôler avec un nouveau build Android, puis sur iOS.
+
+Défaut trouvé et corrigé dans l'API pendant ces essais : deux clients qui s'inscrivaient au même moment pouvaient recevoir une erreur 500 (interblocage MySQL, 9 inscriptions sur 12 dans le test). Les transactions sont en `READ COMMITTED` et un test simultané le contrôle.
+
+Écarts avec les maquettes, à valider :
+
+- Inscription : champs prénom et nom ajoutés ; « Conditions générales » et « Politique de confidentialité » ne sont pas encore des liens (contenus de la phase 8).
+- Connexion : « Se souvenir de moi » garde seulement l'adresse email. Étapes du code de l'application et du code de secours ajoutées.
+- Pas de code par SMS (D6).
+- Sécurité : lignes « Application d'authentification », « Codes de secours » et « Déverrouillage biométrique » ajoutées. Pas de QR code, qu'un téléphone ne peut pas scanner sur son propre écran : un bouton ouvre l'application et la clé se copie.
+- Profil : les rubriques des modules à venir sont absentes, et les informations sont en lecture seule.
+- Les noms de pays viennent de l'API, en français seulement.
+
 ### Éléments techniques configurés
 
 - Dépôt Git initialisé, branche `develop`, distant `https://github.com/Akon2020/CongoExchange.git`.
@@ -149,7 +172,7 @@ Les chemins cités dans `docs/design/INDEX.md`, `docs/design/04-ecrans-web/INDEX
 
 ## B. Travail en cours
 
-Phase 2 (identité, accès et équipe) : l'API et le web sont écrits et testés ; restent les écrans du mobile.
+Phase 2 (identité, accès et équipe) : l'API, le web et le mobile sont écrits et testés ; reste l'essai des nouveaux écrans sur téléphone.
 
 Phase 1.3 (mobile) : le code du socle est écrit et testé ; validé sur Android ; restent le build et l'essai iOS. Les phases 1.1 (API) et 1.2 (web) sont terminées. La phase 0 reste ouverte : elle attend les validations de l'annexe A de `CLAUDE.md`.
 
@@ -180,7 +203,8 @@ API et web en place. Pour terminer le mobile (1.3) :
 | Tâche | Prérequis | Résultat attendu |
 | --- | --- | --- |
 | Valider les écarts du web avec les maquettes | Retour du propriétaire | Écarts confirmés ou corrigés |
-| Mobile : présentation, inscription, connexion, code, sécurité, biométrie | API de la phase 2 ; réponse sur les champs prénom et nom | Écrans conformes aux maquettes, parcours testés, essai sur téléphone |
+| Valider les écarts du mobile avec les maquettes | Retour du propriétaire | Écarts confirmés ou corrigés |
+| Essayer les comptes sur un téléphone Android | Nouveau build EAS `preview` ; API joignable depuis le téléphone | Stockage sécurisé, biométrie, clavier et parcours contrôlés |
 
 ---
 
@@ -203,3 +227,5 @@ API et web en place. Pour terminer le mobile (1.3) :
 | 27/12/2026 | Projet EAS créé et premier build Android de test réussi. |
 | 27/12/2026 | API de la phase 2 : comptes clients, sessions, validation en deux étapes, équipe, permissions, journal d'audit chaîné. |
 | 27/12/2026 | Web de la phase 2 : comptes clients, sécurité, connexion de l'équipe, menu selon les permissions, équipe et rôles, mon profil, journal d'audit ; parcours testés contre la véritable API. |
+| 27/12/2026 | Mobile de la phase 2 : présentation, inscription, connexion, mot de passe oublié, profil, sécurité, biométrie et verrouillage ; parcours joués contre la véritable API. |
+| 27/12/2026 | API : interblocages entre clients simultanés corrigés. |
