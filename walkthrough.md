@@ -44,6 +44,8 @@ Ces vérifications ont utilisé une instance MySQL 8.0.43 temporaire. La base lo
 | Gabarits | Comparés visuellement aux maquettes, 3 formats et 2 thèmes |
 | Types de l'API | Générés depuis l'API démarrée |
 
+La CI (`.github/workflows/web.yml`) réussit sur GitHub : contrôles sur Node.js 22 et 24, parcours dans le navigateur sur Node.js 24.
+
 Écarts assumés avec les maquettes, faute de données réelles : pas de pastille de notification ni de compteur, pas de sélecteur de devise, pas d'initiales ni de carte de profil, pas de nombre de pays ni de bouton WhatsApp. Le bandeau d'accueil n'a pas encore l'image du téléphone (phase 8). L'étiquette « Annulé » utilise `text2` pour respecter le contraste AA.
 
 ### Éléments techniques configurés
@@ -86,7 +88,7 @@ Les chemins cités dans `docs/design/INDEX.md`, `docs/design/04-ecrans-web/INDEX
 
 ## B. Travail en cours
 
-Phase 1.2 (web) : reste à confirmer la CI sur GitHub. La phase 0 reste ouverte : elle attend les validations de l'annexe A de `CLAUDE.md`.
+Aucun développement en cours : les phases 1.1 (API) et 1.2 (web) sont terminées, la phase 1.3 (mobile) est la suivante. La phase 0 reste ouverte : elle attend les validations de l'annexe A de `CLAUDE.md`.
 
 ---
 
