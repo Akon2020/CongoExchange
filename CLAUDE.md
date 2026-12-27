@@ -340,7 +340,7 @@ Français par défaut, anglais disponible. Aucun texte en dur dans les composant
 
 - Schéma : `docs/base-de-donnees/congo-exchange-base-de-donnees.sql` (MySQL 8, InnoDB, `utf8mb4_unicode_ci`, base `congoExchange`).
 - Description table par table : `docs/base-de-donnees/congo-exchange-base-de-donnees.docx`.
-- Contenu : 82 tables, 17 domaines, 771 colonnes, 150 clés étrangères, 6 déclencheurs d'ajout seul, 2 vues, données de référence.
+- Contenu : 83 tables, 17 domaines, 784 colonnes, 150 clés étrangères, 6 déclencheurs d'ajout seul, 2 vues, données de référence.
 - La première migration Sequelize doit reproduire exactement ce schéma ; les évolutions suivantes passent par des migrations réversibles, et ce document SQL est mis à jour en même temps.
 
 ### 8.2 Domaines
@@ -361,7 +361,7 @@ Français par défaut, anglais disponible. Aucun texte en dur dans les composant
 | Contenus | pagesContenu, versionsPages, questionsFaq |
 | Configuration | parametres, modificationsParametres |
 | Équipe | roles, permissions, rolesPermissions, membresEquipe, invitationsEquipe, preferencesNotificationsEquipe, notesInternes |
-| Audit | evenementsAudit |
+| Audit | evenementsAudit, verrous |
 | Supervision | reglesAlerte, incidents, etapesIncidents, tachesPlanifiees, executionsTaches, groupesErreurs, evenementsSecurite, adressesIpBloquees, versionsApplications, statistiquesJournalieres |
 | Données personnelles | exportsDonnees, demandesSuppression, exportsRapports |
 
@@ -414,6 +414,14 @@ Les règles métier sont dans `parametres` (clé, portée globale ou pays, valeu
 | `connexion.essaisMaximum` | 3 | Simple | Non |
 | `connexion.dureeBlocageMinutes` | 15 min | Simple | Non |
 | `equipe.doubleAuthentificationObligatoire` | vrai | Quatre yeux | Non |
+| `sessions.dureeMaximaleJours` | 30 j | Simple | Non |
+| `codes.dureeValiditeMinutes` | 10 min | Simple | Oui |
+| `codes.delaiRenvoiSecondes` | 60 s | Simple | Oui |
+| `codes.essaisMaximum` | 5 | Simple | Non |
+| `codes.envoisMaximumParHeure` | 5 | Simple | Non |
+| `motDePasse.longueurMinimaleClient` | 8 | Simple | Oui |
+| `motDePasse.longueurMinimaleEquipe` | 12 | Simple | Oui |
+| `motDePasse.lienValiditeMinutes` | 30 min | Simple | Oui |
 | `assistance.whatsapp` | à renseigner | Simple | Oui |
 | `assistance.horaires` | 8 h à 20 h | Simple | Oui |
 | `assistance.email` | support@congo-exchange.com | Simple | Oui |
@@ -541,7 +549,7 @@ Seuils : 100 % des fonctions d'argent, de registre et de transition de statut ; 
 | Production | Clients | Base de production | `api.congo-exchange.com`, `congo-exchange.com` |
 
 - Chaque application a son `.env.example` versionné et ses fichiers `.env` non versionnés.
-- API : en place : `NODE_ENV`, `PORT`, `BD_HOTE`, `BD_PORT`, `BD_NOM`, `BD_UTILISATEUR`, `BD_MOT_DE_PASSE`, `BD_MIGRATION_*` (compte des migrations, facultatif), `CORS_ORIGINES`, `PROXYS_DE_CONFIANCE`, `LIMITE_REQUETES_PAR_MINUTE`, `NIVEAU_JOURNAL` ; ajoutées avec leur module : `JWT_SECRET_ACCES`, `JWT_SECRET_RAFRAICHISSEMENT`, `CLE_CHIFFREMENT`, `URL_WEB`, `STOCKAGE_*`, `SMTP_*`, `SMS_*`, `COURS_*`, `TRON_*`, `EXPO_PUSH_*`. Variables validées au démarrage ; l'API refuse de démarrer si l'une manque.
+- API : en place : `NODE_ENV`, `PORT`, `BD_HOTE`, `BD_PORT`, `BD_NOM`, `BD_UTILISATEUR`, `BD_MOT_DE_PASSE`, `BD_MIGRATION_*` (compte des migrations, facultatif), `CORS_ORIGINES`, `PROXYS_DE_CONFIANCE`, `LIMITE_REQUETES_PAR_MINUTE`, `LIMITE_AUTHENTIFICATION_PAR_MINUTE`, `JWT_SECRET_ACCES`, `JWT_SECRET_RAFRAICHISSEMENT`, `CLE_CHIFFREMENT`, `URL_WEB`, `COOKIES_DOMAINE`, `SMTP_*` (obligatoires en production), `NIVEAU_JOURNAL` ; ajoutées avec leur module : `STOCKAGE_*`, `SMS_*`, `COURS_*`, `TRON_*`, `EXPO_PUSH_*`. Variables validées au démarrage ; l'API refuse de démarrer si l'une manque.
 - Web : en place : `API_URL` (serveur), `NEXT_PUBLIC_URL_SITE`, `NEXT_PUBLIC_ENVIRONNEMENT`, `GALERIE_COMPOSANTS` (hors production) ; `NEXT_PUBLIC_API_URL` sera ajoutée avec le premier appel depuis le navigateur.
 - Mobile : `EXPO_PUBLIC_API_URL`, `EXPO_PUBLIC_ENVIRONNEMENT` (`local`, `preproduction`, `production`) ; profils EAS `development`, `preview`, `production`. Aucun secret dans l'application.
 - Sur cPanel, les variables de production se saisissent dans « Setup Node.js App », jamais dans un fichier du dossier public.
@@ -619,7 +627,7 @@ docs: met à jour la feuille de route
 
 ## 17. État actuel du développement
 
-Au 27 décembre 2026, la conception est terminée et les socles de l'API, du web et du mobile sont en place. Le mobile a été essayé sur un téléphone Android, pas encore sur iOS.
+Au 27 décembre 2026, la conception est terminée, les socles de l'API, du web et du mobile sont en place, et la partie API de la phase 2 (comptes, équipe, permissions, audit) est écrite. Le mobile a été essayé sur un téléphone Android, pas encore sur iOS.
 
 | Élément | État | Emplacement |
 | --- | --- | --- |
@@ -629,7 +637,7 @@ Au 27 décembre 2026, la conception est terminée et les socles de l'API, du web
 | Maquettes mobiles | 107 écrans, clair et sombre | `docs/design/03-ecrans-mobile` |
 | Maquettes web | 116 écrans, 3 formats, 2 thèmes | `docs/design/04-ecrans-web` |
 | Base de données v1.0 | Schéma chargé et testé sur MySQL 8.0 dans un environnement de test, pas encore en production | `docs/base-de-donnees` |
-| `apps/api` | Socle de la phase 1.1, CI réussie sur Node.js 22 et 24 | `apps/api` |
+| `apps/api` | Socle de la phase 1.1, CI réussie sur Node.js 22 et 24 ; phase 2 testée en local | `apps/api` |
 | `apps/web` | Socle de la phase 1.2, CI réussie sur Node.js 22 et 24 | `apps/web` |
 | `apps/mobile` | Socle de la phase 1.3 écrit, CI réussie sur Node.js 24 ; build EAS `preview` et essai sur téléphone Android réussis ; restent le build et l'essai iOS | `apps/mobile` |
 | Déploiement, configuration cPanel | Non commencés | |
@@ -645,7 +653,9 @@ Incohérences repérées, à traiter en phase 0 :
 
 ## 18. Fonctionnalités déjà implémentées
 
-Aucune fonctionnalité métier n'est implémentée. Côté API, le socle comprend : configuration validée au démarrage, connexion MySQL, migration et données de référence identiques au SQL de référence, erreurs, journaux masqués, CORS, limitation, `/health/live`, `/health/ready`, contrat OpenAPI et Swagger UI (hors production).
+Côté API, la phase 2 est implémentée et testée : inscription, vérification de l'email, connexion, code sur nouvel appareil, sessions et appareils, mot de passe oublié, blocage, application d'authentification et codes de secours ; équipe (invitation, première connexion, rôles, suspension), permissions sur chaque route, journal d'audit chaîné et vérifiable, « Mon profil » ; lecture des pays et des paramètres publics. Aucun écran du web ni du mobile ne l'utilise encore.
+
+Le socle de l'API comprend : configuration validée au démarrage, connexion MySQL, migration et données de référence identiques au SQL de référence, erreurs, journaux masqués, CORS, limitation, `/health/live`, `/health/ready`, contrat OpenAPI et Swagger UI (réservés à l'équipe connectée en production).
 
 Côté web, le socle comprend : tokens et thèmes, français et anglais, composants de base, gabarits public, authentification, client et back-office, page 404, client d'API typé. Les pages existantes (accueil, connexion, tableau de bord, back-office) ne montrent que le gabarit ; les liens vers les écrans à venir mènent à la page 404. Aucune session n'existe : l'espace client et le back-office ne sont pas protégés et ne contiennent aucune donnée.
 
@@ -661,14 +671,14 @@ Les autres livrables sont des livrables de conception :
 
 ## 19. Fonctionnalités restantes
 
-Tout reste à développer, dans les trois applications. Le détail, l'ordre et les dépendances sont dans la section 20.
+Le détail, l'ordre et les dépendances sont dans la section 20.
 
 | Module | API | Web client | Back-office | Mobile |
 | --- | --- | --- | --- | --- |
 | Socle (structure, configuration, erreurs, journaux, CI) | Fait | Fait | Fait | Fait sur Android, à valider sur iOS |
-| Authentification et sessions | À faire | À faire | À faire | À faire |
-| Équipe, rôles, permissions, audit | À faire | | À faire | |
-| Configuration et référentiels | À faire | | À faire | Lecture seule |
+| Authentification et sessions | Fait | À faire | À faire | À faire |
+| Équipe, rôles, permissions, audit | Fait | | À faire | |
+| Configuration et référentiels | Lecture des paramètres publics et des pays | | À faire | Lecture seule |
 | Cours et marchés | À faire | À faire | | À faire |
 | Registre et portefeuille | À faire | À faire | À faire | À faire |
 | KYC et fichiers | À faire | À faire | À faire | À faire |
@@ -806,7 +816,9 @@ Chaque phase indique l'application concernée, ses dépendances et ses critères
 | D11 | Langue des commits | Français (règle actuelle), même si la convention Conventional Commits est souvent illustrée en anglais | Toutes |
 | D12 | Valeurs par défaut estimées | Confirmer les frais de conversion et d'envoi, les taux XAF et XOF, les plafonds, les seuils, les réglages BEP20 | Phases 3 et 6 |
 | D13 | Visibilité du dépôt GitHub | Le dépôt répond sans authentification ; le passer en privé s'il ne doit pas être public | Immédiat |
-| D14 | Limite de requêtes de l'API | 300 par minute et par adresse IP (`LIMITE_REQUETES_PAR_MINUTE`), valeur estimée | Phase 11 |
+| D14 | Limites de requêtes de l'API | Par minute et par adresse IP : 300 (`LIMITE_REQUETES_PAR_MINUTE`) et 20 pour la connexion et les codes (`LIMITE_AUTHENTIFICATION_PAR_MINUTE`), valeurs estimées | Phase 11 |
+| D15 | Règles des comptes | Confirmer les valeurs estimées : session de 30 jours au maximum, 5 essais par code, 5 codes par heure | Phase 11 |
+| D16 | Envoi des emails | Serveur SMTP et adresse d'expédition | Phase 11 |
 
 ---
 
@@ -834,4 +846,9 @@ Chaque phase indique l'application concernée, ses dépendances et ses critères
 | 27/12/2026 | Web : adresses en français sans préfixe, anglais sous `/en`, sans détection automatique ni cookie de langue ; pages rendues en statique. |
 | 27/12/2026 | Mobile : un identifiant et un nom par environnement (suffixes `.dev` et `.preprod`), pour installer les trois versions côte à côte. |
 | 27/12/2026 | Mobile : hors connexion, une opération échoue aussitôt et n'est jamais mise en attente ni renvoyée automatiquement. |
+| 27/12/2026 | API : session relue en base à chaque requête ; jeton d'accès de 5 minutes, jeton de rafraîchissement renouvelé à chaque usage. |
+| 27/12/2026 | API : l'inactivité ferme les sessions du web et du back-office ; l'application mobile se verrouille elle-même. |
+| 27/12/2026 | API : le contrat OpenAPI et Swagger UI sont ouverts à l'équipe connectée en production. |
+| 27/12/2026 | API : le premier Super administrateur est créé par une commande, sur le serveur ; les suivants par invitation. |
+| 27/12/2026 | Base : colonnes de sécurité des comptes et des sessions, table `verrous` (ordre des écritures du journal d'audit), 8 paramètres de comptes. |
 | 27/12/2026 | Mobile : projet EAS `congo-exchange` créé dans le compte Expo `akon1703` ; clé de signature Android gérée par EAS ; seul `apps/mobile` est envoyé (`.easignore`). |

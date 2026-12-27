@@ -34,6 +34,27 @@ Conception (livrables documentaires, aucun code) :
 
 Ces vérifications ont utilisé une instance MySQL 8.0.43 temporaire. La base locale `congoexchange` (MySQL 8.0.43) a ensuite été migrée et remplie avec les données de référence ; `/health/ready` répond sur cette base. La CI (`.github/workflows/api.yml`) réussit sur GitHub avec Node.js 22 et 24.
 
+### Comptes, équipe et audit, côté API (phase 2, en cours)
+
+| Élément | Vérification exécutée le 27 décembre 2026 |
+| --- | --- |
+| Lint, types, `docs:check`, build | Réussis |
+| Tests | 58 unitaires et 61 d'intégration réussis, sur MySQL 8.0.43 temporaire |
+| Parcours client | Inscription, code, connexion, nouvel appareil, blocage, mot de passe oublié (web et mobile), sessions, application d'authentification, codes de secours |
+| Équipe | Invitation, première connexion, validation en deux étapes, rôles, suspension, dernier Super administrateur protégé |
+| Accès | Chaque route privée refuse une requête sans session (401) ; sans permission, réponse 403 |
+| Jetons | Absents des réponses au navigateur, cookies `httpOnly` ; ancien jeton réutilisé : session fermée |
+| Audit | Chaîne vérifiée après 10 écritures simultanées ; une entrée falsifiée est détectée |
+| API compilée | Migrations, création du premier Super administrateur et réponses contrôlées sur une base temporaire |
+
+Écarts à signaler avec les maquettes :
+
+- L'inscription mobile n'a pas de champs prénom et nom, que la base et le web exigent.
+- « Recevoir le code par SMS » attend le choix d'un fournisseur (D6).
+- Le message d'erreur de connexion montre 4 essais restants alors que le paramètre en autorise 3.
+- La ville d'une session n'est pas connue, faute de géolocalisation.
+- L'export du journal d'audit n'est pas développé.
+
 ### Socle du web (phase 1.2)
 
 | Élément | Vérification exécutée le 27 décembre 2026 |
@@ -91,6 +112,8 @@ Les chemins cités dans `docs/design/INDEX.md`, `docs/design/04-ecrans-web/INDEX
 
 ### Problèmes encore présents
 
+- La documentation Word de la base ne décrit pas encore les ajouts de la phase 2 (table `verrous`, colonnes de sécurité, 8 paramètres) ; le schéma SQL est à jour.
+- Aucun serveur d'envoi d'emails n'est choisi (D16) : en développement, les emails sont écrits dans `apps/api/tmp/courriels`.
 - Maquettes au format Android uniquement ; adaptations iOS à définir (D9).
 - `npm audit` signale 7 vulnérabilités modérées dans les dépendances de Sequelize 6 et sequelize-cli (`uuid`, `minimatch`) ; la seule correction proposée est un retour à d'anciennes versions.
 - Mobile : `npm audit` signale 24 vulnérabilités (22 modérées, 2 élevées) dans les outils de test et de build et dans l'analyse CSS de `react-native-svg`, que l'application n'utilise pas ; la seule correction proposée est un retour à d'anciennes versions majeures.
@@ -102,6 +125,8 @@ Les chemins cités dans `docs/design/INDEX.md`, `docs/design/04-ecrans-web/INDEX
 ---
 
 ## B. Travail en cours
+
+Phase 2 (identité, accès et équipe) : l'API est écrite et testée ; restent les écrans du web, puis du mobile.
 
 Phase 1.3 (mobile) : le code du socle est écrit et testé ; validé sur Android ; restent le build et l'essai iOS. Les phases 1.1 (API) et 1.2 (web) sont terminées. La phase 0 reste ouverte : elle attend les validations de l'annexe A de `CLAUDE.md`.
 
@@ -127,6 +152,14 @@ API et web en place. Pour terminer le mobile (1.3) :
 | Lancer le build `preview` iOS | Compte Apple Developer | Build réussi |
 | Essayer l'application sur iOS | Build iOS, appareil ou simulateur | Navigation, feuille, thème et mode hors connexion contrôlés |
 
+### Phase 2 : identité, accès et équipe
+
+| Tâche | Prérequis | Résultat attendu |
+| --- | --- | --- |
+| Web : inscription, connexion, mot de passe oublié, sécurité du compte | API de la phase 2 | Écrans conformes aux maquettes, parcours testés |
+| Back-office : connexion, équipe et rôles, mon profil, journal d'audit | API de la phase 2 | Idem, avec affichage selon les permissions |
+| Mobile : présentation, inscription, connexion, code, sécurité, biométrie | API de la phase 2 ; réponse sur les champs prénom et nom | Idem, essai sur téléphone |
+
 ---
 
 ## D. Historique de progression
@@ -146,3 +179,4 @@ API et web en place. Pour terminer le mobile (1.3) :
 | 27/12/2026 | Socle du web : Next.js, tokens et thèmes, deux langues, composants de base, quatre gabarits, client d'API typé, tests, accessibilité et CI ; statuts des tokens alignés sur la base. |
 | 27/12/2026 | Socle du mobile : Expo, tokens et thèmes, deux langues, composants de base, barre du bas et feuille « Échanger », hors connexion, client d'API typé, icônes, profils EAS, tests et CI ; reste à essayer sur appareil. |
 | 27/12/2026 | Projet EAS créé et premier build Android de test réussi. |
+| 27/12/2026 | API de la phase 2 : comptes clients, sessions, validation en deux étapes, équipe, permissions, journal d'audit chaîné. |
