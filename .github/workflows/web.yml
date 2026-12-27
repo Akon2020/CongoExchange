@@ -64,3 +64,60 @@ jobs:
           name: traces-parcours
           path: apps/web/test-results
           retention-days: 7
+
+  bout-en-bout:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ALLOW_EMPTY_PASSWORD: 'yes'
+          MYSQL_DATABASE: congoexchange_web
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd "mysqladmin ping -h 127.0.0.1"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      NEXT_PUBLIC_API_URL: http://localhost:4000
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            apps/web/package-lock.json
+            apps/api/package-lock.json
+      - name: API et base vide
+        working-directory: apps/api
+        env:
+          NODE_ENV: development
+          BD_HOTE: 127.0.0.1
+          BD_NOM: congoexchange_web
+          BD_UTILISATEUR: root
+          BD_MOT_DE_PASSE: ''
+          CORS_ORIGINES: http://localhost:3100
+          URL_WEB: http://localhost:3100
+          LIMITE_REQUETES_PAR_MINUTE: 5000
+          LIMITE_AUTHENTIFICATION_PAR_MINUTE: 500
+        run: |
+          npm ci
+          npm run build
+          node scripts/genererSecrets.mjs > "$RUNNER_TEMP/secrets"
+          set -a; . "$RUNNER_TEMP/secrets"; set +a
+          npm run db:migrate
+          npm run db:seed
+          lien=$(node dist/commandes/creerSuperAdmin.js --email=admin@exemple.com --nom="Jonas Ka" | grep '^http')
+          echo "LIEN_SUPER_ADMIN=$lien" >> "$GITHUB_ENV"
+          nohup node dist/server.js > "$RUNNER_TEMP/api.log" 2>&1 &
+          curl --silent --show-error --fail --retry 20 --retry-delay 1 --retry-all-errors http://localhost:4000/health/ready
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium-headless-shell
+      - run: npm run build
+      - run: npm run test:bout-en-bout
+      - name: Journal de l'API
+        if: failure()
+        run: cat "$RUNNER_TEMP/api.log"

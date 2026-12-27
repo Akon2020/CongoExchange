@@ -1,17 +1,31 @@
 import type { Icon } from '@phosphor-icons/react';
-import { CheckCircleIcon, LockSimpleIcon, WarningCircleIcon } from '@phosphor-icons/react/ssr';
+import { CaretDownIcon, CheckCircleIcon, LockSimpleIcon, WarningCircleIcon } from '@phosphor-icons/react/ssr';
 import clsx from 'clsx';
-import { useId, type ComponentProps } from 'react';
+import { useId, type ComponentProps, type ReactNode } from 'react';
 
-type Props = Omit<ComponentProps<'input'>, 'id' | 'className'> & {
+interface Apparence {
   libelle: string;
   icone?: Icon;
+  /** Remplace l'icône, par exemple un drapeau et un indicatif. */
+  avant?: ReactNode;
+  /** Action à droite de la saisie. */
+  apres?: ReactNode;
   aide?: string;
   erreur?: string;
   valide?: boolean;
-};
+}
 
-export function Champ({ libelle, icone: Icone, aide, erreur, valide = false, ...props }: Props) {
+interface PropsCadre extends Apparence {
+  desactive?: boolean;
+  children: (attributs: {
+    id: string;
+    className: string;
+    'aria-invalid'?: true;
+    'aria-describedby'?: string;
+  }) => ReactNode;
+}
+
+function Cadre({ libelle, icone: Icone, avant, apres, aide, erreur, valide, desactive, children }: PropsCadre) {
   const id = useId();
   const idMessage = `${id}-message`;
   const message = erreur ?? aide;
@@ -25,19 +39,20 @@ export function Champ({ libelle, icone: Icone, aide, erreur, valide = false, ...
         className={clsx(
           'flex h-14 items-center gap-3 rounded-md border bg-surface-2 px-4 transition',
           'focus-within:border-primary focus-within:bg-bg-elevated focus-within:ring-3 focus-within:ring-primary/25',
-          'has-disabled:opacity-60',
+          desactive && 'opacity-60',
           erreur ? 'border-danger' : valide ? 'border-success' : 'border-transparent',
         )}
       >
         {Icone && <Icone className="size-5 shrink-0 text-text-2" aria-hidden />}
-        <input
-          {...props}
-          id={id}
-          aria-invalid={erreur ? true : undefined}
-          aria-describedby={message ? idMessage : undefined}
-          className="h-full min-w-0 flex-1 bg-transparent text-body outline-none placeholder:text-text-3"
-        />
-        {props.disabled ? (
+        {avant}
+        {children({
+          id,
+          'aria-invalid': erreur ? true : undefined,
+          'aria-describedby': message ? idMessage : undefined,
+          className: 'h-full min-w-0 flex-1 bg-transparent text-body outline-none placeholder:text-text-3',
+        })}
+        {apres}
+        {desactive ? (
           <LockSimpleIcon className="size-5 shrink-0 text-text-3" aria-hidden />
         ) : (
           valide && <CheckCircleIcon className="size-5 shrink-0 text-success" weight="fill" aria-hidden />
@@ -53,5 +68,36 @@ export function Champ({ libelle, icone: Icone, aide, erreur, valide = false, ...
         </p>
       )}
     </div>
+  );
+}
+
+type PropsChamp = Omit<ComponentProps<'input'>, 'id' | 'className'> & Apparence;
+
+export function Champ({ libelle, icone, avant, apres, aide, erreur, valide, ...props }: PropsChamp) {
+  return (
+    <Cadre {...{ libelle, icone, avant, apres, aide, erreur, valide }} desactive={props.disabled}>
+      {(attributs) => <input {...props} {...attributs} />}
+    </Cadre>
+  );
+}
+
+type PropsSelection = Omit<ComponentProps<'select'>, 'id' | 'className'> & Omit<Apparence, 'apres'>;
+
+export function ChampSelection({ libelle, icone, avant, aide, erreur, valide, ...props }: PropsSelection) {
+  const fleche = <CaretDownIcon className="pointer-events-none size-4 shrink-0 text-text-2" weight="bold" aria-hidden />;
+  return (
+    <Cadre
+      {...{ libelle, icone, avant, aide, erreur, valide }}
+      apres={props.disabled ? undefined : fleche}
+      desactive={props.disabled}
+    >
+      {({ className, ...attributs }) => (
+        <select
+          {...props}
+          {...attributs}
+          className={clsx(className, '-mr-8 cursor-pointer appearance-none truncate pr-8 *:bg-bg-elevated *:text-text')}
+        />
+      )}
+    </Cadre>
   );
 }

@@ -13,6 +13,21 @@
     "enConstruction": {
       "titre": "Écran en cours de construction",
       "texte": "Le contenu de cette page n'est pas encore disponible."
+    },
+    "annuler": "Annuler",
+    "enregistrer": "Enregistrer",
+    "continuer": "Continuer",
+    "enregistre": "Modifications enregistrées.",
+    "reessayer": "Réessayer",
+    "copier": "Copier",
+    "copie": "Copié",
+    "chargement": "Chargement",
+    "seDeconnecter": "Se déconnecter",
+    "erreurChargement": {
+      "titre": "Chargement impossible",
+      "reseau": "Le service ne répond pas. Vérifiez votre connexion. Aucune action n'a été enregistrée.",
+      "reference": "Référence {reference} · {heure}",
+      "copierReference": "Copier la référence"
     }
   },
   "metadonnees": {
@@ -82,11 +97,96 @@
       "frais": "Frais affichés",
       "suivi": "Suivi pas à pas",
       "exempleTitre": "Achat de 50 USDT",
-      "exempleTotal": "Total payé 52,50 USD"
+      "exempleTotal": "Total payé 52,50 USD",
+      "inscription": {
+        "titre": "Votre compte, en trois étapes",
+        "texte": "Informations, mot de passe, puis code de vérification envoyé par email."
+      },
+      "verification": {
+        "titre": "Plus qu'une étape",
+        "texte": "Ce code protège votre compte : ne le communiquez à personne, même à notre équipe."
+      },
+      "oubli": {
+        "titre": "Récupérez l'accès à votre compte",
+        "texte": "Le lien reçu par email est valable {minutes} minutes et ne fonctionne qu'une fois."
+      },
+      "reinitialisation": {
+        "texte": "Votre nouveau mot de passe protège vos fonds : ne le communiquez à personne."
+      }
     },
     "connexion": {
       "titre": "Bon retour",
-      "texte": "Connectez-vous pour suivre vos opérations."
+      "texte": "Connectez-vous pour suivre vos opérations.",
+      "motDePasseOublie": "Mot de passe oublié ?",
+      "verifiezMotDePasse": "Vérifiez votre mot de passe.",
+      "pasDeCompte": "Pas encore de compte ? <lien>Créer un compte</lien>",
+      "garantie": "Connexion chiffrée · session fermée après {minutes} min d'inactivité"
+    },
+    "email": "Adresse email",
+    "emailExemple": "vous@exemple.com",
+    "retourConnexion": "Retour à la connexion",
+    "inscription": {
+      "titre": "Créer votre compte",
+      "texte": "Gratuit, en deux minutes.",
+      "etape": "Étape {etape} sur {total}",
+      "etapes": {
+        "informations": "Vos informations",
+        "motDePasse": "Mot de passe",
+        "verification": "Vérification"
+      },
+      "titreMotDePasse": "Choisissez un mot de passe",
+      "texteMotDePasse": "Choisissez un mot de passe que vous n'utilisez nulle part ailleurs.",
+      "prenom": "Prénom",
+      "nom": "Nom",
+      "pays": "Pays",
+      "choisirPays": "Choisir un pays",
+      "telephone": "Téléphone Mobile Money",
+      "aideTelephone": "Le numéro utilisé pour vos paiements.",
+      "codeParrainage": "Code de parrainage (facultatif)",
+      "exempleParrainage": "Ex. CE-7Q4K",
+      "conditions": "En continuant, vous acceptez les <conditions>Conditions générales</conditions> et la <confidentialite>Politique de confidentialité</confidentialite>.",
+      "dejaCompte": "Déjà un compte ? <lien>Se connecter</lien>",
+      "retour": "Modifier mes informations",
+      "creer": "Créer mon compte",
+      "paysFerme": "Les inscriptions ne sont pas ouvertes dans ce pays."
+    },
+    "verification": {
+      "titreEmail": "Vérifiez votre email",
+      "titreConnexion": "Confirmez votre connexion",
+      "texteEmail": "Saisissez le code à 6 chiffres envoyé à <fort>{destination}</fort>.",
+      "texteConnexion": "Cet appareil est nouveau. Saisissez le code à 6 chiffres envoyé à <fort>{destination}</fort>.",
+      "code": "Code à 6 chiffres",
+      "verifier": "Vérifier",
+      "renvoyerDans": "Renvoyer le code dans {temps}",
+      "renvoyer": "Renvoyer le code",
+      "modifierEmail": "Modifier l'adresse email",
+      "nouvelEmail": "Nouvelle adresse email",
+      "envoyerCode": "Envoyer le code"
+    },
+    "deuxEtapes": {
+      "titre": "Validation en deux étapes",
+      "texte": "Saisissez le code à 6 chiffres de votre application d'authentification.",
+      "texteSecours": "Saisissez un de vos codes de secours. Chaque code ne fonctionne qu'une fois.",
+      "codeSecours": "Code de secours",
+      "utiliserSecours": "Utiliser un code de secours",
+      "utiliserApplication": "Utiliser l'application"
+    },
+    "oubli": {
+      "titre": "Mot de passe oublié",
+      "texte": "Indiquez l'email de votre compte : nous vous enverrons un lien pour choisir un nouveau mot de passe.",
+      "envoyer": "Envoyer le lien",
+      "titreEnvoye": "Vérifiez vos emails",
+      "texteEnvoye": "Si un compte existe pour <fort>{email}</fort>, vous recevrez un lien dans quelques minutes. Pensez à regarder dans les courriers indésirables.",
+      "renvoyerDans": "Renvoyer le lien dans {temps}",
+      "renvoyer": "Renvoyer le lien"
+    },
+    "reinitialisation": {
+      "titre": "Nouveau mot de passe",
+      "note": "Vous serez déconnecté de tous vos appareils.",
+      "lienInvalide": "Ce lien ne fonctionne plus",
+      "demanderLien": "Demander un nouveau lien",
+      "titreSucces": "Mot de passe modifié",
+      "texteSucces": "Vous pouvez vous connecter avec votre nouveau mot de passe."
     }
   },
   "client": {
@@ -129,6 +229,56 @@
       "retirer": {
         "titre": "Retirer",
         "texte": "Vers Mobile Money ou crypto"
+      }
+    },
+    "profil": {
+      "sections": {
+        "libelle": "Rubriques du profil",
+        "informations": "Informations",
+        "securite": "Sécurité",
+        "identite": "Vérification d'identité",
+        "notifications": "Notifications",
+        "preferences": "Préférences",
+        "donnees": "Données et compte",
+        "legal": "Documents légaux"
+      },
+      "identite": {
+        "verifiee": "Identité vérifiée",
+        "nonVerifiee": "Identité non vérifiée"
+      },
+      "informations": {
+        "titre": "Informations personnelles",
+        "telephone": "Téléphone",
+        "dateInscription": "Date d'inscription",
+        "emailVerifie": "Adresse vérifiée.",
+        "nonRenseigne": "Non renseigné",
+        "note": "Pour corriger une information, contactez l'assistance."
+      },
+      "securite": {
+        "titre": "Sécurité du compte",
+        "codeEmail": "Code par email à la connexion",
+        "codeEmailDetail": "Envoyé à chaque nouvel appareil",
+        "application": "Application d'authentification",
+        "applicationInactive": "Désactivée · recommandée",
+        "applicationActive": "Activée",
+        "activer": "Activer",
+        "desactiver": "Désactiver",
+        "titreDesactiver": "Désactiver l'application",
+        "texteDesactiver": "Votre compte sera moins protégé. Vos codes de secours ne fonctionneront plus.",
+        "applicationDesactivee": "Application d'authentification désactivée.",
+        "codesSecours": "Codes de secours",
+        "codesRestants": "{restants} codes restants sur {total}",
+        "regenerer": "Régénérer",
+        "biometrie": "Déverrouillage biométrique",
+        "biometrieDetail": "Se règle dans l'application mobile",
+        "deconnexion": "Déconnexion automatique",
+        "deconnexionDetail": "Après {minutes} min d'inactivité",
+        "minutes": "{minutes} min",
+        "appareils": "Appareils connectés",
+        "toutFermerTexte": "Tous vos autres appareils seront déconnectés. Cette session reste ouverte."
+      },
+      "totp": {
+        "titre": "Activer l'application d'authentification"
       }
     }
   },
@@ -183,7 +333,333 @@
       "versions": "Versions des apps",
       "administration": "Administration",
       "equipe": "Équipe et rôles",
-      "audit": "Journal d'audit"
+      "audit": "Journal d'audit",
+      "monProfil": "Mon profil"
+    },
+    "acces": {
+      "etiquette": "Back-office",
+      "titre": "Connexion de l'équipe",
+      "texte": "Utilisez votre adresse professionnelle.",
+      "email": "Email professionnel",
+      "emailExemple": "prenom.nom@congo-exchange.com",
+      "note": "Accès réservé à l'équipe. Toutes les actions sont enregistrées dans le journal d'audit.",
+      "panneauTitre": "Back-office Congo Exchange",
+      "panneauTexte": "Validez les ordres, vérifiez les identités et pilotez la plateforme.",
+      "panneauAudit": "Toutes les actions de l'équipe sont enregistrées dans le journal d'audit.",
+      "texteOubli": "Indiquez votre adresse professionnelle. Le lien reçu est valable {minutes} minutes ; votre code de validation en deux étapes sera ensuite demandé.",
+      "noteOubli": "Téléphone perdu ? Un Super administrateur peut réinitialiser votre validation en deux étapes."
+    },
+    "rejoindre": {
+      "invitation": "Invitation de {nom}",
+      "titre": "Rejoindre l'équipe",
+      "texte": "Vous êtes invité en tant que <fort>{role}</fort>. Choisissez votre mot de passe.",
+      "suite": "Étape suivante : activation de la validation en deux étapes.",
+      "invalide": "Cette invitation ne fonctionne plus",
+      "invalideTexte": "Elle a expiré ou a déjà été utilisée. Demandez une nouvelle invitation à un Super administrateur.",
+      "etape": "Étape 2 sur 2",
+      "titreActivation": "Activez la validation en deux étapes",
+      "texteActivation": "Obligatoire pour toute l'équipe. Scannez ce QR code avec votre application d'authentification.",
+      "activer": "Activer et accéder au back-office",
+      "acceder": "Accéder au back-office"
+    },
+    "refus": {
+      "titre": "Accès non autorisé",
+      "texte": "Votre rôle ({role}) ne donne pas accès à cette page. Demandez à un Super administrateur si vous en avez besoin.",
+      "retour": "Retour au tableau de bord"
+    },
+    "lectureSeule": "Lecture seule : votre rôle permet de consulter cette page, sans la modifier.",
+    "equipe": {
+      "membres": "Membres · {nombre}",
+      "inviter": "Inviter",
+      "colonnes": {
+        "membre": "Membre",
+        "role": "Rôle",
+        "totp": "Double authentification",
+        "activite": "Dernière activité",
+        "actions": "Actions"
+      },
+      "totpActive": "Active",
+      "totpInactive": "Inactive",
+      "jamais": "Jamais connecté",
+      "vous": "Vous",
+      "statuts": {
+        "invite": "Invité",
+        "actif": "Actif",
+        "suspendu": "Suspendu",
+        "desactive": "Désactivé"
+      },
+      "gerer": "Gérer {nom}",
+      "actions": {
+        "role": "Changer le rôle",
+        "suspendre": "Suspendre",
+        "reactiver": "Réactiver",
+        "reinitialiserTotp": "Réinitialiser la double authentification",
+        "desactiver": "Désactiver le compte"
+      },
+      "consequences": {
+        "role": "Le nouveau rôle s'applique immédiatement.",
+        "suspendre": "Ses sessions seront fermées. Le compte pourra être réactivé.",
+        "reactiver": "Ce membre pourra de nouveau se connecter.",
+        "reinitialiserTotp": "Ses sessions seront fermées. Une nouvelle application sera demandée à la prochaine connexion.",
+        "desactiver": "Ses sessions seront fermées. Cette action ne peut pas être annulée depuis le back-office."
+      },
+      "motif": "Motif",
+      "motifExemple": "Enregistré dans le journal d'audit",
+      "confirmer": "Confirmer",
+      "modifie": "Le compte de {nom} a été modifié.",
+      "invitations": "Invitations en attente · {nombre}",
+      "expireLe": "Expire le {date}",
+      "expiree": "Expirée",
+      "renvoyer": "Renvoyer",
+      "annulerInvitation": "Annuler l'invitation",
+      "renvoyee": "Invitation renvoyée à {email}.",
+      "invitationAnnulee": "Invitation annulée.",
+      "envoyee": "Invitation envoyée à {email}.",
+      "emailEchoue": "L'invitation est créée, mais l'email n'est pas parti. Renvoyez-la dans un instant.",
+      "titreInvitation": "Inviter un membre",
+      "nomComplet": "Nom complet",
+      "roleChoix": "Rôle",
+      "noteInvitation": "L'invitation expire après un délai limité. La validation en deux étapes sera exigée à la première connexion.",
+      "envoyerInvitation": "Envoyer l'invitation",
+      "matrice": "Matrice des rôles",
+      "matriceNote": "Auditeur : lecture seule. Technique : supervision sans accès aux fonds.",
+      "permission": "Permission",
+      "acces": {
+        "complet": "Accès complet",
+        "lecture": "Lecture",
+        "aucun": "Aucun accès"
+      }
+    },
+    "profil": {
+      "membreDepuis": "{email} · membre depuis {date}",
+      "totpActive": "2FA active",
+      "informations": "Informations",
+      "telephone": "Téléphone",
+      "langue": "Langue",
+      "theme": "Thème",
+      "langues": {
+        "fr": "Français",
+        "en": "Anglais"
+      },
+      "themes": {
+        "systeme": "Système",
+        "clair": "Clair",
+        "sombre": "Sombre"
+      },
+      "note": "Le rôle et l'email professionnel sont gérés par un Super administrateur.",
+      "notifications": "Mes notifications",
+      "types": {
+        "nouvelOrdre": "Nouvel ordre dans ma file",
+        "ordreEnRetard": "Ordre en retard",
+        "resumeQuotidien": "Résumé quotidien"
+      },
+      "canaux": {
+        "parApplication": "Back-office",
+        "parEmail": "Email",
+        "parWhatsapp": "WhatsApp"
+      },
+      "canalType": "{type} par {canal}",
+      "securite": "Sécurité",
+      "remplacer": "Remplacer",
+      "activeDepuis": "Activée {quand}",
+      "sessions": "Sessions",
+      "titreTotp": "Remplacer l'application d'authentification"
+    },
+    "audit": {
+      "periode": "Période",
+      "periodes": {
+        "jour": "Aujourd'hui",
+        "semaine": "7 derniers jours",
+        "tout": "Toute la période"
+      },
+      "membre": "Membre",
+      "tousMembres": "Tous les membres",
+      "action": "Action",
+      "invitation": "Invitation",
+      "toutesActions": "Toutes les actions",
+      "colonnes": {
+        "heure": "Heure",
+        "membre": "Auteur",
+        "action": "Action",
+        "detail": "Détail",
+        "ip": "Adresse IP"
+      },
+      "systeme": "Système",
+      "client": "Client",
+      "supprime": "Compte supprimé",
+      "vide": "Aucune action sur cette période",
+      "videTexte": "Changez la période ou les filtres.",
+      "plus": "Afficher plus",
+      "protection": "Le journal est en lecture seule et ne peut pas être modifié ni supprimé, y compris par un Super administrateur.",
+      "verifier": "Vérifier l'intégrité",
+      "intact": "Journal intact : {nombre, plural, one {# entrée vérifiée} other {# entrées vérifiées}}.",
+      "rompu": "Le journal a été altéré à partir de l'entrée AUD-{id}. Prévenez l'équipe technique.",
+      "evenement": "Événement AUD-{id} · {date}",
+      "titreDetail": "Détail de l'événement",
+      "retour": "Retour au journal",
+      "avant": "Avant",
+      "apres": "Après",
+      "sansValeur": "Cette action n'a pas modifié de valeur.",
+      "contexte": "Contexte",
+      "demandePar": "Demandé par",
+      "approuvePar": "Approuvé par",
+      "motif": "Motif",
+      "appareil": "Appareil",
+      "requete": "Requête",
+      "element": "Élément",
+      "empreinte": "Empreinte",
+      "precedente": "Empreinte précédente",
+      "aucun": "Aucun",
+      "chaine": "Chaque entrée est chaînée à la précédente par son empreinte : une modification du journal serait détectée.",
+      "actions": {
+        "client": {
+          "inscription": "Inscription",
+          "motDePasseModifie": "Mot de passe modifié",
+          "motDePasseReinitialise": "Mot de passe réinitialisé",
+          "totpActive": "Application d'authentification activée",
+          "totpDesactive": "Application d'authentification désactivée",
+          "codesSecoursRegeneres": "Codes de secours régénérés"
+        },
+        "membre": {
+          "connexion": "Connexion",
+          "profilModifie": "Profil modifié",
+          "motDePasseModifie": "Mot de passe modifié",
+          "motDePasseReinitialise": "Mot de passe réinitialisé",
+          "totpActive": "Application d'authentification activée",
+          "codesSecoursRegeneres": "Codes de secours régénérés",
+          "roleModifie": "Rôle modifié",
+          "suspendu": "Membre suspendu",
+          "reactive": "Membre réactivé",
+          "desactive": "Membre désactivé",
+          "totpReinitialise": "Double authentification réinitialisée"
+        },
+        "invitation": {
+          "envoyee": "Invitation envoyée",
+          "renvoyee": "Invitation renvoyée",
+          "annulee": "Invitation annulée",
+          "acceptee": "Invitation acceptée",
+          "premierSuperAdministrateur": "Premier Super administrateur invité"
+        }
+      }
+    }
+  },
+  "erreursApi": {
+    "INCONNUE": "Une erreur est survenue. Réessayez dans un instant.",
+    "RESEAU": "Le service ne répond pas. Vérifiez votre connexion et réessayez.",
+    "SERVICE_INDISPONIBLE": "Le service est momentanément indisponible.",
+    "VALIDATION_ECHOUEE": "Certaines informations sont invalides.",
+    "TROP_DE_REQUETES": "Trop de demandes. Réessayez dans une minute.",
+    "IDENTIFIANTS_INVALIDES": "Email ou mot de passe incorrect.",
+    "IDENTIFIANTS_INVALIDES_ESSAIS": "Email ou mot de passe incorrect. {essais, plural, one {Il vous reste # essai} other {Il vous reste # essais}} avant un blocage de {minutes} minutes.",
+    "COMPTE_BLOQUE": "Trop d'essais. Réessayez dans {minutes} min.",
+    "COMPTE_SUSPENDU": "Votre compte est suspendu. Contactez l'assistance.",
+    "EMAIL_DEJA_UTILISE": "Un compte existe déjà avec cet email.",
+    "EMAIL_NON_ENVOYE": "L'email n'a pas pu être envoyé. Réessayez dans une minute.",
+    "CODE_INVALIDE": "Code incorrect.",
+    "CODE_INVALIDE_ESSAIS": "Code incorrect. {essais, plural, one {Il vous reste # essai} other {Il vous reste # essais}}.",
+    "CODE_EXPIRE": "Ce code a expiré. Demandez un nouveau code.",
+    "CODE_REQUIS": "Saisissez le code de votre application d'authentification.",
+    "CODE_DEJA_ENVOYE": "Un code vient de partir. Attendez {secondes} secondes avant une nouvelle demande.",
+    "TROP_DE_CODES": "Trop de codes demandés. Réessayez dans une heure.",
+    "ETAPE_EXPIREE": "Le délai est dépassé. Recommencez.",
+    "LIEN_EXPIRE": "Ce lien a expiré ou a déjà été utilisé.",
+    "INVITATION_EXPIREE": "Cette invitation a expiré ou a déjà été utilisée.",
+    "MOT_DE_PASSE_TROP_FAIBLE": "Ce mot de passe ne respecte pas tous les critères.",
+    "MOT_DE_PASSE_INCORRECT": "Mot de passe incorrect.",
+    "MOT_DE_PASSE_INCORRECT_ESSAIS": "Mot de passe incorrect. {essais, plural, one {Il vous reste # essai} other {Il vous reste # essais}} avant un blocage de {minutes} minutes.",
+    "PERMISSION_REFUSEE": "Votre rôle ne permet pas cette action.",
+    "ACTION_SUR_SOI": "Un autre Super administrateur doit faire cette action.",
+    "DERNIER_SUPER_ADMINISTRATEUR": "Il doit rester un Super administrateur actif.",
+    "STATUT_INCOMPATIBLE": "Le statut de ce membre a changé. Actualisez la liste.",
+    "RESSOURCE_INTROUVABLE": "Cet élément n'existe plus.",
+    "TOTP_INACTIF": "L'application d'authentification n'est pas active.",
+    "ACCES_REFUSE": "Accès refusé depuis cette connexion.",
+    "SESSION_EXPIREE": "Votre session est terminée."
+  },
+  "validation": {
+    "invalide": "Vérifiez cette information.",
+    "requis": "Ce champ est obligatoire.",
+    "nom": "Lettres, espaces, apostrophes et tirets seulement.",
+    "email": "Adresse email incomplète.",
+    "telephone": "Numéro incomplet.",
+    "codeParrainage": "Code au format CE-7Q4K.",
+    "motDePasseDifferent": "Les deux mots de passe sont différents.",
+    "motDePasseFaible": "Respectez tous les critères.",
+    "codeSecours": "Code de secours au format 4F7K-2M9Q."
+  },
+  "motDePasse": {
+    "libelle": "Mot de passe",
+    "actuel": "Mot de passe actuel",
+    "nouveau": "Nouveau mot de passe",
+    "confirmer": "Confirmer le mot de passe",
+    "confirmerExemple": "Saisissez-le à nouveau",
+    "afficher": "Afficher le mot de passe",
+    "masquer": "Masquer le mot de passe",
+    "robustesse": "Robustesse",
+    "force": {
+      "faible": "Faible",
+      "moyen": "Moyen",
+      "fort": "Fort"
+    },
+    "criteres": {
+      "longueur": "{nombre} caractères minimum",
+      "casse": "Une majuscule et une minuscule",
+      "chiffre": "Un chiffre",
+      "special": "Un caractère spécial",
+      "specialConseille": "Un caractère spécial (conseillé)"
+    },
+    "respecte": "Critère respecté",
+    "nonRespecte": "Critère non respecté"
+  },
+  "session": {
+    "titre": "Session expirée",
+    "inactivite": "Pour votre sécurité, vous avez été déconnecté après {minutes} minutes d'inactivité.",
+    "expiree": "Votre session est terminée. Reconnectez-vous pour continuer.",
+    "seReconnecter": "Se reconnecter",
+    "retourAccueil": "Retour à l'accueil"
+  },
+  "securite": {
+    "motDePasse": "Mot de passe",
+    "modifieLe": "Modifié {quand}",
+    "jamaisModifie": "Inchangé depuis la création du compte",
+    "modifier": "Modifier",
+    "titreMotDePasse": "Modifier le mot de passe",
+    "noteMotDePasse": "Vos autres appareils seront déconnectés.",
+    "motDePasseModifie": "Mot de passe modifié. Vos autres appareils ont été déconnectés.",
+    "confirmez": "Confirmez avec votre mot de passe pour continuer.",
+    "codeApplication": "Code de l'application",
+    "etapesTotp": {
+      "confirmation": "Confirmer votre identité",
+      "liaison": "Lier votre application",
+      "codes": "Codes de secours"
+    },
+    "liaison": {
+      "ouvrir": "Ouvrez votre application",
+      "ouvrirDetail": "Google Authenticator, Microsoft Authenticator ou équivalente.",
+      "scanner": "Scannez le QR code",
+      "cle": "Ou saisissez la clé",
+      "saisir": "Saisissez le code à 6 chiffres affiché",
+      "qr": "QR code à scanner avec l'application d'authentification",
+      "activer": "Vérifier et activer"
+    },
+    "codes": {
+      "succes": "Application d'authentification activée",
+      "nouveaux": "Nouveaux codes de secours",
+      "texte": "Gardez ces codes en lieu sûr : ils remplacent votre application si vous perdez votre téléphone.",
+      "avertissement": "Ces codes ne seront plus affichés. Chaque code ne fonctionne qu'une seule fois.",
+      "telecharger": "Télécharger",
+      "enregistres": "J'ai enregistré mes codes de secours",
+      "terminer": "Terminer",
+      "fichier": "codes-de-secours"
+    },
+    "sessions": {
+      "courante": "Cette session",
+      "active": "Active",
+      "fermer": "Déconnecter",
+      "fermerNom": "Déconnecter {appareil}",
+      "toutFermer": "Tout déconnecter",
+      "maintenant": "À l'instant",
+      "vide": "Aucune autre session ouverte."
     }
   },
   "statuts": {

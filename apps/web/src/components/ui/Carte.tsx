@@ -14,9 +14,9 @@ export function Carte({ className, ...props }: ComponentProps<'section'>) {
 }
 
 interface PropsLigne {
-  visuel: ReactNode;
+  visuel?: ReactNode;
   titre: string;
-  detail?: string;
+  detail?: ReactNode;
   fin?: ReactNode;
 }
 

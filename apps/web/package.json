@@ -10,19 +10,26 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "npm run tokens:check && vitest run",
     "test:parcours": "playwright test",
+    "test:bout-en-bout": "playwright test --config playwright.reel.config.ts",
     "tokens": "node scripts/genererTokens.mjs",
     "tokens:check": "node scripts/genererTokens.mjs --verifier",
     "api:types": "openapi-typescript http://localhost:4000/api/openapi.json -o src/lib/api/schema.d.ts"
   },
   "dependencies": {
+    "@hookform/resolvers": "^7.0.34",
     "@phosphor-icons/react": "^2.1.10",
+    "@tanstack/react-query": "^5.108.11",
     "clsx": "^2.1.1",
+    "country-flag-icons": "^1.6.20",
     "next": "16.5.3",
     "next-intl": "^4.17.5",
     "next-themes": "^0.4.6",
     "openapi-fetch": "^0.17.0",
+    "qrcode.react": "^4.2.0",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "react-hook-form": "^7.94.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",

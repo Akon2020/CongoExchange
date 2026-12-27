@@ -5,10 +5,13 @@ import { CaretRightIcon, SquaresFourIcon } from '@phosphor-icons/react/ssr';
 import clsx from 'clsx';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
+import { Squelette } from '@/components/ui/Etats';
 import { Symbole } from '@/components/marque/Logo';
 import { env } from '@/config/env';
+import { usePermissions } from '@/hooks/useDonnees';
 import { Link, usePathname } from '@/i18n/navigation';
 import { estActif } from '@/lib/navigation';
+import { CarteMembre } from './CarteMembre';
 import { GROUPES_ADMIN, type CleGroupe } from './liens';
 
 interface Props {
@@ -21,7 +24,12 @@ export function NavigationAdmin({ reductible = false, surNavigation }: Props) {
   const t = useTranslations('admin');
   const commun = useTranslations('commun');
   const chemin = usePathname();
-  const groupeActif = GROUPES_ADMIN.find(({ liens }) => liens.some(({ href }) => estActif(chemin, href)))?.cle;
+  const { pretes, voir } = usePermissions();
+  const groupes = GROUPES_ADMIN.map((groupe) => ({
+    ...groupe,
+    liens: groupe.liens.filter(({ permission }) => voir(permission)),
+  })).filter(({ liens }) => liens.length > 0);
+  const groupeActif = groupes.find(({ liens }) => liens.some(({ href }) => estActif(chemin, href)))?.cle;
   // Un groupe ouvert à la main le reste jusqu'au prochain changement de page.
   const [choix, setChoix] = useState<{ chemin: string; groupe: CleGroupe } | null>(null);
   const groupeOuvert = choix?.chemin === chemin ? choix.groupe : groupeActif;
@@ -63,10 +71,16 @@ export function NavigationAdmin({ reductible = false, surNavigation }: Props) {
       <nav aria-label={t('navigation.libelle')} className="mt-4">
         <ul className="flex flex-col gap-0.5">
           <li>{lien('/admin', t('navigation.tableauDeBord'), SquaresFourIcon, chemin === '/admin')}</li>
-          {GROUPES_ADMIN.map(({ cle, icone: Icone, liens }) =>
+          {!pretes &&
+            GROUPES_ADMIN.map(({ cle }) => (
+              <li key={cle} className="flex h-12 items-center px-3 bureau:h-10">
+                <Squelette className="h-3 w-full bg-white/12" />
+              </li>
+            ))}
+          {groupes.map(({ cle, icone: Icone, liens }) =>
             cle === groupeOuvert ? (
               <li key={cle}>
-                <p className={clsx('px-3 pt-3 pb-2 text-overline text-white/60 uppercase', classeLibelle)}>
+                <p className={clsx('px-3 pt-5 pb-2 text-overline text-white/60 uppercase', classeLibelle)}>
                   {t(`navigation.${cle}`)}
                 </p>
                 <ul className="flex flex-col gap-0.5">
@@ -98,6 +112,9 @@ export function NavigationAdmin({ reductible = false, surNavigation }: Props) {
           )}
         </ul>
       </nav>
+      <div className="mt-auto">
+        <CarteMembre classeLibelle={classeLibelle} surNavigation={surNavigation} />
+      </div>
     </div>
   );
 }

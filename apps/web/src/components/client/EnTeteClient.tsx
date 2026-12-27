@@ -1,7 +1,8 @@
-import { BellIcon, MagnifyingGlassIcon, UserIcon } from '@phosphor-icons/react/ssr';
+import { BellIcon, MagnifyingGlassIcon } from '@phosphor-icons/react/ssr';
 import { useTranslations } from 'next-intl';
 import { BarreHaute, classeBoutonRond, FormulaireRecherche } from '@/components/commun/BarreHaute';
 import { Link } from '@/i18n/navigation';
+import { AvatarCompte } from './AvatarCompte';
 
 export function EnTeteClient({ titre }: { titre: string }) {
   const t = useTranslations('client.navigation');
@@ -20,10 +21,10 @@ export function EnTeteClient({ titre }: { titre: string }) {
       </Link>
       <Link
         href="/profil"
-        aria-label={t('profil')}
-        className="grid size-12 place-items-center rounded-full bg-primary text-on-primary bureau:size-10"
+        className="relative grid size-12 place-items-center overflow-hidden rounded-full bg-primary text-on-primary bureau:size-10"
       >
-        <UserIcon className="size-5" weight="bold" aria-hidden />
+        <AvatarCompte />
+        <span className="sr-only">{t('profil')}</span>
       </Link>
     </BarreHaute>
   );

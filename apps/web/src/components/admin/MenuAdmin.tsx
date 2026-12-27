@@ -2,7 +2,7 @@
 
 import { ListIcon } from '@phosphor-icons/react/ssr';
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
 import { classeBoutonRond } from '@/components/commun/BarreHaute';
 import { Feuille } from '@/components/ui/Feuille';
 import { NavigationAdmin } from './NavigationAdmin';
@@ -22,7 +22,9 @@ export function MenuAdmin() {
         <ListIcon className="size-5" weight="bold" aria-hidden />
       </button>
       <Feuille ouverte={ouvert} surFermeture={fermer} titre={t('menu')} position="gauche">
-        <NavigationAdmin surNavigation={fermer} />
+        <Suspense>
+          <NavigationAdmin surNavigation={fermer} />
+        </Suspense>
       </Feuille>
     </div>
   );

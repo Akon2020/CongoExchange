@@ -11,5 +11,7 @@ function lireEnvironnement(valeur = 'local'): Environnement {
 
 export const env = {
   environnement: lireEnvironnement(process.env.NEXT_PUBLIC_ENVIRONNEMENT),
+  /** Adresse de l'API vue par le navigateur, figée au moment du build. */
+  urlApi: process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000',
   urlSite: process.env.NEXT_PUBLIC_URL_SITE ?? 'http://localhost:3000',
 };

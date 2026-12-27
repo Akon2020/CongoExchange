@@ -1,10 +1,30 @@
 import type { Icon } from '@phosphor-icons/react';
 import { CheckIcon } from '@phosphor-icons/react/ssr';
 import clsx from 'clsx';
+import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 
 export function Squelette({ className }: { className?: string }) {
   return <div aria-hidden className={clsx('animate-pulse rounded-full bg-surface-3', className)} />;
+}
+
+/** Remplace une liste pendant son chargement. */
+export function SqueletteLignes({ nombre = 4 }: { nombre?: number }) {
+  const t = useTranslations('commun');
+  return (
+    <div role="status">
+      <span className="sr-only">{t('chargement')}</span>
+      {Array.from({ length: nombre }, (_, i) => (
+        <div key={i} className="flex min-h-16 items-center gap-3 border-b border-divider last:border-b-0">
+          <Squelette className="size-10" />
+          <div className="flex flex-1 flex-col gap-2">
+            <Squelette className="h-3 w-2/5" />
+            <Squelette className="h-2.5 w-1/4" />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
 }
 
 interface PropsEtatVide {

@@ -35,19 +35,27 @@ export function BoutonRadio({ children, ...props }: PropsControle) {
   );
 }
 
+/** Interrupteur seul, à nommer avec `aria-label` quand le texte est ailleurs dans la ligne. */
+export function Bascule(props: Omit<ComponentProps<'input'>, 'type' | 'className'>) {
+  return (
+    <input
+      {...props}
+      type="checkbox"
+      role="switch"
+      className={clsx(
+        'relative h-7 w-12 shrink-0 cursor-pointer appearance-none rounded-full bg-text-3 transition checked:bg-primary',
+        'disabled:cursor-default disabled:opacity-40',
+        "before:absolute before:top-1 before:left-1 before:size-5 before:rounded-full before:bg-white before:shadow-1 before:transition before:content-[''] checked:before:translate-x-5",
+      )}
+    />
+  );
+}
+
 export function Interrupteur({ children, ...props }: PropsControle) {
   return (
     <label className={clsx(ETIQUETTE, 'justify-between')}>
       <span>{children}</span>
-      <input
-        {...props}
-        type="checkbox"
-        role="switch"
-        className={clsx(
-          'relative h-7 w-12 shrink-0 appearance-none rounded-full bg-text-3 transition checked:bg-primary',
-          "before:absolute before:top-1 before:left-1 before:size-5 before:rounded-full before:bg-white before:shadow-1 before:transition before:content-[''] checked:before:translate-x-5",
-        )}
-      />
+      <Bascule {...props} />
     </label>
   );
 }

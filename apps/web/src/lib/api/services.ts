@@ -1,0 +1,57 @@
+import type { Espace } from '@/config/espaces';
+import { api, lire } from './navigateur';
+import type { components } from './schema';
+
+type Schemas = components['schemas'];
+
+export type Compte = Schemas['Compte'];
+export type EtapeAttendue = Schemas['EtapeAttendue'];
+export type PreparationTotp = Schemas['PreparationTotp'];
+export type ProfilMembre = Schemas['ProfilMembre'];
+export type Membre = Schemas['Membres']['donnees'][number];
+export type InvitationMembre = Schemas['Invitations']['donnees'][number];
+export type Roles = Schemas['Roles'];
+export type EvenementAudit = Schemas['EvenementAudit'];
+export type Preference = Schemas['PreferencesMembre']['donnees'][number];
+export type Pays = Schemas['ListePays']['donnees'][number];
+
+const { client, equipe } = api;
+
+/** Les mêmes actions existent pour un client et pour un membre, à deux adresses. */
+export const servicesSecurite = {
+  client: {
+    lireSessions: () => lire(client.GET('/v1/compte/sessions')),
+    fermerSession: (idSession: string) =>
+      lire(client.DELETE('/v1/compte/sessions/{idSession}', { params: { path: { idSession } } })),
+    fermerAutresSessions: () => lire(client.DELETE('/v1/compte/sessions')),
+    changerMotDePasse: (body: Schemas['ChangementMotDePasse']) =>
+      lire(client.POST('/v1/compte/mot-de-passe', { body })),
+    preparerTotp: (body: Schemas['Confirmation']) => lire(client.POST('/v1/compte/totp/preparation', { body })),
+    activerTotp: (body: Schemas['ActivationTotp']) => lire(client.POST('/v1/compte/totp/activation', { body })),
+    regenererCodes: (body: Schemas['Confirmation']) => lire(client.POST('/v1/compte/codes-secours', { body })),
+  },
+  equipe: {
+    lireSessions: () => lire(equipe.GET('/v1/equipe/moi/sessions')),
+    fermerSession: (idSession: string) =>
+      lire(equipe.DELETE('/v1/equipe/moi/sessions/{idSession}', { params: { path: { idSession } } })),
+    fermerAutresSessions: () => lire(equipe.DELETE('/v1/equipe/moi/sessions')),
+    changerMotDePasse: (body: Schemas['ChangementMotDePasse']) =>
+      lire(equipe.POST('/v1/equipe/moi/mot-de-passe', { body })),
+    preparerTotp: (body: Schemas['Confirmation']) => lire(equipe.POST('/v1/equipe/moi/totp/preparation', { body })),
+    activerTotp: (body: Schemas['ActivationTotp']) => lire(equipe.POST('/v1/equipe/moi/totp/activation', { body })),
+    regenererCodes: (body: Schemas['Confirmation']) => lire(equipe.POST('/v1/equipe/moi/codes-secours', { body })),
+  },
+} satisfies Record<Espace, unknown>;
+
+export const servicesReinitialisation = {
+  client: {
+    demander: (email: string) => lire(client.POST('/v1/auth/mot-de-passe-oublie', { body: { email } })),
+    enregistrer: (body: Schemas['ReinitialisationMotDePasse']) =>
+      lire(client.POST('/v1/auth/reinitialisation', { body })),
+  },
+  equipe: {
+    demander: (email: string) => lire(equipe.POST('/v1/equipe/auth/mot-de-passe-oublie', { body: { email } })),
+    enregistrer: (body: Schemas['ReinitialisationMotDePasse']) =>
+      lire(equipe.POST('/v1/equipe/auth/reinitialisation', { body })),
+  },
+} satisfies Record<Espace, unknown>;

@@ -13,6 +13,21 @@
     "enConstruction": {
       "titre": "Screen under construction",
       "texte": "The content of this page is not available yet."
+    },
+    "annuler": "Cancel",
+    "enregistrer": "Save",
+    "continuer": "Continue",
+    "enregistre": "Changes saved.",
+    "reessayer": "Try again",
+    "copier": "Copy",
+    "copie": "Copied",
+    "chargement": "Loading",
+    "seDeconnecter": "Log out",
+    "erreurChargement": {
+      "titre": "Unable to load",
+      "reseau": "The service is not responding. Check your connection. No action was recorded.",
+      "reference": "Reference {reference} · {heure}",
+      "copierReference": "Copy the reference"
     }
   },
   "metadonnees": {
@@ -82,11 +97,96 @@
       "frais": "Fees shown",
       "suivi": "Step-by-step tracking",
       "exempleTitre": "Purchase of 50 USDT",
-      "exempleTotal": "Total paid 52.50 USD"
+      "exempleTotal": "Total paid 52.50 USD",
+      "inscription": {
+        "titre": "Your account, in three steps",
+        "texte": "Your details, a password, then a verification code sent by email."
+      },
+      "verification": {
+        "titre": "One last step",
+        "texte": "This code protects your account: never share it, not even with our team."
+      },
+      "oubli": {
+        "titre": "Regain access to your account",
+        "texte": "The link sent by email is valid for {minutes} minutes and works only once."
+      },
+      "reinitialisation": {
+        "texte": "Your new password protects your funds: never share it."
+      }
     },
     "connexion": {
       "titre": "Welcome back",
-      "texte": "Log in to follow your transactions."
+      "texte": "Log in to follow your transactions.",
+      "motDePasseOublie": "Forgot your password?",
+      "verifiezMotDePasse": "Check your password.",
+      "pasDeCompte": "No account yet? <lien>Create an account</lien>",
+      "garantie": "Encrypted connection · session closed after {minutes} min of inactivity"
+    },
+    "email": "Email address",
+    "emailExemple": "you@example.com",
+    "retourConnexion": "Back to login",
+    "inscription": {
+      "titre": "Create your account",
+      "texte": "Free, in two minutes.",
+      "etape": "Step {etape} of {total}",
+      "etapes": {
+        "informations": "Your details",
+        "motDePasse": "Password",
+        "verification": "Verification"
+      },
+      "titreMotDePasse": "Choose a password",
+      "texteMotDePasse": "Choose a password you do not use anywhere else.",
+      "prenom": "First name",
+      "nom": "Last name",
+      "pays": "Country",
+      "choisirPays": "Choose a country",
+      "telephone": "Mobile Money phone",
+      "aideTelephone": "The number used for your payments.",
+      "codeParrainage": "Referral code (optional)",
+      "exempleParrainage": "E.g. CE-7Q4K",
+      "conditions": "By continuing, you accept the <conditions>Terms and conditions</conditions> and the <confidentialite>Privacy policy</confidentialite>.",
+      "dejaCompte": "Already have an account? <lien>Log in</lien>",
+      "retour": "Edit my details",
+      "creer": "Create my account",
+      "paysFerme": "Sign-ups are not open in this country."
+    },
+    "verification": {
+      "titreEmail": "Check your email",
+      "titreConnexion": "Confirm your login",
+      "texteEmail": "Enter the 6-digit code sent to <fort>{destination}</fort>.",
+      "texteConnexion": "This is a new device. Enter the 6-digit code sent to <fort>{destination}</fort>.",
+      "code": "6-digit code",
+      "verifier": "Verify",
+      "renvoyerDans": "Resend the code in {temps}",
+      "renvoyer": "Resend the code",
+      "modifierEmail": "Change the email address",
+      "nouvelEmail": "New email address",
+      "envoyerCode": "Send the code"
+    },
+    "deuxEtapes": {
+      "titre": "Two-step verification",
+      "texte": "Enter the 6-digit code from your authenticator app.",
+      "texteSecours": "Enter one of your backup codes. Each code works only once.",
+      "codeSecours": "Backup code",
+      "utiliserSecours": "Use a backup code",
+      "utiliserApplication": "Use the app"
+    },
+    "oubli": {
+      "titre": "Forgot your password",
+      "texte": "Enter your account email: we will send you a link to choose a new password.",
+      "envoyer": "Send the link",
+      "titreEnvoye": "Check your inbox",
+      "texteEnvoye": "If an account exists for <fort>{email}</fort>, you will receive a link within a few minutes. Remember to check your spam folder.",
+      "renvoyerDans": "Resend the link in {temps}",
+      "renvoyer": "Resend the link"
+    },
+    "reinitialisation": {
+      "titre": "New password",
+      "note": "You will be logged out of all your devices.",
+      "lienInvalide": "This link no longer works",
+      "demanderLien": "Request a new link",
+      "titreSucces": "Password changed",
+      "texteSucces": "You can log in with your new password."
     }
   },
   "client": {
@@ -129,6 +229,56 @@
       "retirer": {
         "titre": "Withdraw",
         "texte": "To Mobile Money or crypto"
+      }
+    },
+    "profil": {
+      "sections": {
+        "libelle": "Profile sections",
+        "informations": "Details",
+        "securite": "Security",
+        "identite": "Identity verification",
+        "notifications": "Notifications",
+        "preferences": "Preferences",
+        "donnees": "Data and account",
+        "legal": "Legal documents"
+      },
+      "identite": {
+        "verifiee": "Identity verified",
+        "nonVerifiee": "Identity not verified"
+      },
+      "informations": {
+        "titre": "Personal details",
+        "telephone": "Phone",
+        "dateInscription": "Sign-up date",
+        "emailVerifie": "Verified address.",
+        "nonRenseigne": "Not provided",
+        "note": "To correct a detail, contact support."
+      },
+      "securite": {
+        "titre": "Account security",
+        "codeEmail": "Email code at login",
+        "codeEmailDetail": "Sent for each new device",
+        "application": "Authenticator app",
+        "applicationInactive": "Off · recommended",
+        "applicationActive": "On",
+        "activer": "Turn on",
+        "desactiver": "Turn off",
+        "titreDesactiver": "Turn off the app",
+        "texteDesactiver": "Your account will be less protected. Your backup codes will stop working.",
+        "applicationDesactivee": "Authenticator app turned off.",
+        "codesSecours": "Backup codes",
+        "codesRestants": "{restants} of {total} codes left",
+        "regenerer": "Regenerate",
+        "biometrie": "Biometric unlock",
+        "biometrieDetail": "Set in the mobile app",
+        "deconnexion": "Automatic logout",
+        "deconnexionDetail": "After {minutes} min of inactivity",
+        "minutes": "{minutes} min",
+        "appareils": "Connected devices",
+        "toutFermerTexte": "All your other devices will be logged out. This session stays open."
+      },
+      "totp": {
+        "titre": "Set up the authenticator app"
       }
     }
   },
@@ -183,7 +333,333 @@
       "versions": "App versions",
       "administration": "Administration",
       "equipe": "Team and roles",
-      "audit": "Audit log"
+      "audit": "Audit log",
+      "monProfil": "My profile"
+    },
+    "acces": {
+      "etiquette": "Back office",
+      "titre": "Team login",
+      "texte": "Use your work email address.",
+      "email": "Work email",
+      "emailExemple": "first.last@congo-exchange.com",
+      "note": "Team access only. Every action is recorded in the audit log.",
+      "panneauTitre": "Congo Exchange back office",
+      "panneauTexte": "Approve orders, verify identities and run the platform.",
+      "panneauAudit": "Every team action is recorded in the audit log.",
+      "texteOubli": "Enter your work email. The link is valid for {minutes} minutes; your two-step verification code will then be requested.",
+      "noteOubli": "Lost your phone? A Super administrator can reset your two-step verification."
+    },
+    "rejoindre": {
+      "invitation": "Invitation from {nom}",
+      "titre": "Join the team",
+      "texte": "You are invited as <fort>{role}</fort>. Choose your password.",
+      "suite": "Next step: setting up two-step verification.",
+      "invalide": "This invitation no longer works",
+      "invalideTexte": "It has expired or was already used. Ask a Super administrator for a new invitation.",
+      "etape": "Step 2 of 2",
+      "titreActivation": "Set up two-step verification",
+      "texteActivation": "Required for the whole team. Scan this QR code with your authenticator app.",
+      "activer": "Activate and open the back office",
+      "acceder": "Open the back office"
+    },
+    "refus": {
+      "titre": "Access not allowed",
+      "texte": "Your role ({role}) does not give access to this page. Ask a Super administrator if you need it.",
+      "retour": "Back to the dashboard"
+    },
+    "lectureSeule": "Read only: your role lets you view this page, not change it.",
+    "equipe": {
+      "membres": "Members · {nombre}",
+      "inviter": "Invite",
+      "colonnes": {
+        "membre": "Member",
+        "role": "Role",
+        "totp": "Two-step verification",
+        "activite": "Last activity",
+        "actions": "Actions"
+      },
+      "totpActive": "On",
+      "totpInactive": "Off",
+      "jamais": "Never logged in",
+      "vous": "You",
+      "statuts": {
+        "invite": "Invited",
+        "actif": "Active",
+        "suspendu": "Suspended",
+        "desactive": "Deactivated"
+      },
+      "gerer": "Manage {nom}",
+      "actions": {
+        "role": "Change the role",
+        "suspendre": "Suspend",
+        "reactiver": "Reactivate",
+        "reinitialiserTotp": "Reset two-step verification",
+        "desactiver": "Deactivate the account"
+      },
+      "consequences": {
+        "role": "The new role applies immediately.",
+        "suspendre": "Their sessions will be closed. The account can be reactivated.",
+        "reactiver": "This member will be able to log in again.",
+        "reinitialiserTotp": "Their sessions will be closed. A new app will be required at the next login.",
+        "desactiver": "Their sessions will be closed. This cannot be undone from the back office."
+      },
+      "motif": "Reason",
+      "motifExemple": "Recorded in the audit log",
+      "confirmer": "Confirm",
+      "modifie": "The account of {nom} was updated.",
+      "invitations": "Pending invitations · {nombre}",
+      "expireLe": "Expires on {date}",
+      "expiree": "Expired",
+      "renvoyer": "Resend",
+      "annulerInvitation": "Cancel the invitation",
+      "renvoyee": "Invitation sent again to {email}.",
+      "invitationAnnulee": "Invitation cancelled.",
+      "envoyee": "Invitation sent to {email}.",
+      "emailEchoue": "The invitation was created, but the email was not sent. Resend it in a moment.",
+      "titreInvitation": "Invite a member",
+      "nomComplet": "Full name",
+      "roleChoix": "Role",
+      "noteInvitation": "The invitation expires after a limited time. Two-step verification will be required at the first login.",
+      "envoyerInvitation": "Send the invitation",
+      "matrice": "Role matrix",
+      "matriceNote": "Auditor: read only. Technical: monitoring without access to funds.",
+      "permission": "Permission",
+      "acces": {
+        "complet": "Full access",
+        "lecture": "Read",
+        "aucun": "No access"
+      }
+    },
+    "profil": {
+      "membreDepuis": "{email} · member since {date}",
+      "totpActive": "2FA on",
+      "informations": "Details",
+      "telephone": "Phone",
+      "langue": "Language",
+      "theme": "Theme",
+      "langues": {
+        "fr": "French",
+        "en": "English"
+      },
+      "themes": {
+        "systeme": "System",
+        "clair": "Light",
+        "sombre": "Dark"
+      },
+      "note": "The role and work email are managed by a Super administrator.",
+      "notifications": "My notifications",
+      "types": {
+        "nouvelOrdre": "New order in my queue",
+        "ordreEnRetard": "Late order",
+        "resumeQuotidien": "Daily summary"
+      },
+      "canaux": {
+        "parApplication": "Back office",
+        "parEmail": "Email",
+        "parWhatsapp": "WhatsApp"
+      },
+      "canalType": "{type} via {canal}",
+      "securite": "Security",
+      "remplacer": "Replace",
+      "activeDepuis": "Turned on {quand}",
+      "sessions": "Sessions",
+      "titreTotp": "Replace the authenticator app"
+    },
+    "audit": {
+      "periode": "Period",
+      "periodes": {
+        "jour": "Today",
+        "semaine": "Last 7 days",
+        "tout": "All time"
+      },
+      "membre": "Member",
+      "tousMembres": "All members",
+      "action": "Action",
+      "invitation": "Invitation",
+      "toutesActions": "All actions",
+      "colonnes": {
+        "heure": "Time",
+        "membre": "Author",
+        "action": "Action",
+        "detail": "Detail",
+        "ip": "IP address"
+      },
+      "systeme": "System",
+      "client": "Client",
+      "supprime": "Deleted account",
+      "vide": "No action in this period",
+      "videTexte": "Change the period or the filters.",
+      "plus": "Show more",
+      "protection": "The log is read only and cannot be changed or deleted, even by a Super administrator.",
+      "verifier": "Check integrity",
+      "intact": "Log intact: {nombre, plural, one {# entry checked} other {# entries checked}}.",
+      "rompu": "The log was altered from entry AUD-{id}. Alert the technical team.",
+      "evenement": "Event AUD-{id} · {date}",
+      "titreDetail": "Event detail",
+      "retour": "Back to the log",
+      "avant": "Before",
+      "apres": "After",
+      "sansValeur": "This action did not change any value.",
+      "contexte": "Context",
+      "demandePar": "Requested by",
+      "approuvePar": "Approved by",
+      "motif": "Reason",
+      "appareil": "Device",
+      "requete": "Request",
+      "element": "Item",
+      "empreinte": "Fingerprint",
+      "precedente": "Previous fingerprint",
+      "aucun": "None",
+      "chaine": "Each entry is chained to the previous one by its fingerprint: any change to the log would be detected.",
+      "actions": {
+        "client": {
+          "inscription": "Sign-up",
+          "motDePasseModifie": "Password changed",
+          "motDePasseReinitialise": "Password reset",
+          "totpActive": "Authenticator app on",
+          "totpDesactive": "Authenticator app off",
+          "codesSecoursRegeneres": "Backup codes regenerated"
+        },
+        "membre": {
+          "connexion": "Login",
+          "profilModifie": "Profile changed",
+          "motDePasseModifie": "Password changed",
+          "motDePasseReinitialise": "Password reset",
+          "totpActive": "Authenticator app on",
+          "codesSecoursRegeneres": "Backup codes regenerated",
+          "roleModifie": "Role changed",
+          "suspendu": "Member suspended",
+          "reactive": "Member reactivated",
+          "desactive": "Member deactivated",
+          "totpReinitialise": "Two-step verification reset"
+        },
+        "invitation": {
+          "envoyee": "Invitation sent",
+          "renvoyee": "Invitation resent",
+          "annulee": "Invitation cancelled",
+          "acceptee": "Invitation accepted",
+          "premierSuperAdministrateur": "First Super administrator invited"
+        }
+      }
+    }
+  },
+  "erreursApi": {
+    "INCONNUE": "Something went wrong. Try again in a moment.",
+    "RESEAU": "The service is not responding. Check your connection and try again.",
+    "SERVICE_INDISPONIBLE": "The service is temporarily unavailable.",
+    "VALIDATION_ECHOUEE": "Some of the information is invalid.",
+    "TROP_DE_REQUETES": "Too many requests. Try again in a minute.",
+    "IDENTIFIANTS_INVALIDES": "Incorrect email or password.",
+    "IDENTIFIANTS_INVALIDES_ESSAIS": "Incorrect email or password. {essais, plural, one {You have # attempt} other {You have # attempts}} left before a {minutes} minute lock.",
+    "COMPTE_BLOQUE": "Too many attempts. Try again in {minutes} min.",
+    "COMPTE_SUSPENDU": "Your account is suspended. Contact support.",
+    "EMAIL_DEJA_UTILISE": "An account already exists with this email.",
+    "EMAIL_NON_ENVOYE": "The email could not be sent. Try again in a minute.",
+    "CODE_INVALIDE": "Incorrect code.",
+    "CODE_INVALIDE_ESSAIS": "Incorrect code. {essais, plural, one {You have # attempt} other {You have # attempts}} left.",
+    "CODE_EXPIRE": "This code has expired. Request a new one.",
+    "CODE_REQUIS": "Enter the code from your authenticator app.",
+    "CODE_DEJA_ENVOYE": "A code was just sent. Wait {secondes} seconds before asking again.",
+    "TROP_DE_CODES": "Too many codes requested. Try again in an hour.",
+    "ETAPE_EXPIREE": "Time ran out. Start again.",
+    "LIEN_EXPIRE": "This link has expired or was already used.",
+    "INVITATION_EXPIREE": "This invitation has expired or was already used.",
+    "MOT_DE_PASSE_TROP_FAIBLE": "This password does not meet all the requirements.",
+    "MOT_DE_PASSE_INCORRECT": "Incorrect password.",
+    "MOT_DE_PASSE_INCORRECT_ESSAIS": "Incorrect password. {essais, plural, one {You have # attempt} other {You have # attempts}} left before a {minutes} minute lock.",
+    "PERMISSION_REFUSEE": "Your role does not allow this action.",
+    "ACTION_SUR_SOI": "Another Super administrator must do this.",
+    "DERNIER_SUPER_ADMINISTRATEUR": "At least one Super administrator must stay active.",
+    "STATUT_INCOMPATIBLE": "This member's status has changed. Refresh the list.",
+    "RESSOURCE_INTROUVABLE": "This item no longer exists.",
+    "TOTP_INACTIF": "The authenticator app is not active.",
+    "ACCES_REFUSE": "Access denied from this connection.",
+    "SESSION_EXPIREE": "Your session has ended."
+  },
+  "validation": {
+    "invalide": "Check this information.",
+    "requis": "This field is required.",
+    "nom": "Letters, spaces, apostrophes and hyphens only.",
+    "email": "Incomplete email address.",
+    "telephone": "Incomplete number.",
+    "codeParrainage": "Code format: CE-7Q4K.",
+    "motDePasseDifferent": "The two passwords do not match.",
+    "motDePasseFaible": "Meet all the requirements.",
+    "codeSecours": "Backup code format: 4F7K-2M9Q."
+  },
+  "motDePasse": {
+    "libelle": "Password",
+    "actuel": "Current password",
+    "nouveau": "New password",
+    "confirmer": "Confirm the password",
+    "confirmerExemple": "Enter it again",
+    "afficher": "Show the password",
+    "masquer": "Hide the password",
+    "robustesse": "Strength",
+    "force": {
+      "faible": "Weak",
+      "moyen": "Medium",
+      "fort": "Strong"
+    },
+    "criteres": {
+      "longueur": "At least {nombre} characters",
+      "casse": "One uppercase and one lowercase letter",
+      "chiffre": "One digit",
+      "special": "One special character",
+      "specialConseille": "One special character (recommended)"
+    },
+    "respecte": "Requirement met",
+    "nonRespecte": "Requirement not met"
+  },
+  "session": {
+    "titre": "Session expired",
+    "inactivite": "For your security, you were logged out after {minutes} minutes of inactivity.",
+    "expiree": "Your session has ended. Log in again to continue.",
+    "seReconnecter": "Log in again",
+    "retourAccueil": "Back to home"
+  },
+  "securite": {
+    "motDePasse": "Password",
+    "modifieLe": "Changed {quand}",
+    "jamaisModifie": "Unchanged since the account was created",
+    "modifier": "Change",
+    "titreMotDePasse": "Change the password",
+    "noteMotDePasse": "Your other devices will be logged out.",
+    "motDePasseModifie": "Password changed. Your other devices were logged out.",
+    "confirmez": "Confirm with your password to continue.",
+    "codeApplication": "App code",
+    "etapesTotp": {
+      "confirmation": "Confirm it is you",
+      "liaison": "Link your app",
+      "codes": "Backup codes"
+    },
+    "liaison": {
+      "ouvrir": "Open your app",
+      "ouvrirDetail": "Google Authenticator, Microsoft Authenticator or similar.",
+      "scanner": "Scan the QR code",
+      "cle": "Or enter the key",
+      "saisir": "Enter the 6-digit code shown",
+      "qr": "QR code to scan with the authenticator app",
+      "activer": "Verify and activate"
+    },
+    "codes": {
+      "succes": "Authenticator app activated",
+      "nouveaux": "New backup codes",
+      "texte": "Keep these codes somewhere safe: they replace your app if you lose your phone.",
+      "avertissement": "These codes will not be shown again. Each code works only once.",
+      "telecharger": "Download",
+      "enregistres": "I have saved my backup codes",
+      "terminer": "Finish",
+      "fichier": "backup-codes"
+    },
+    "sessions": {
+      "courante": "This session",
+      "active": "Active",
+      "fermer": "Log out",
+      "fermerNom": "Log out {appareil}",
+      "toutFermer": "Log out all",
+      "maintenant": "Just now",
+      "vide": "No other open session."
     }
   },
   "statuts": {
