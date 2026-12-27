@@ -596,7 +596,7 @@ Seuils : 100 % des fonctions d'argent, de registre et de transition de statut ; 
 
 ## 16. Conventions Git et workflow
 
-- Dépôt : https://github.com/Akon2020/CongoExchange.git. Une seule branche de travail : `develop`. `main` est créée et alimentée par le propriétaire.
+- Dépôt : https://github.com/Akon2020/CongoExchange.git. `main` est la branche principale, alimentée par le propriétaire ; `develop` est la seule branche de travail.
 - Avant de commencer : `git switch develop`, `git pull origin develop`, `git status`.
 - Commits au format Conventional Commits, en français, à l'impératif, une portée par application si utile :
 
@@ -852,3 +852,4 @@ Chaque phase indique l'application concernée, ses dépendances et ses critères
 | 27/12/2026 | API : le premier Super administrateur est créé par une commande, sur le serveur ; les suivants par invitation. |
 | 27/12/2026 | Base : colonnes de sécurité des comptes et des sessions, table `verrous` (ordre des écritures du journal d'audit), 8 paramètres de comptes. |
 | 27/12/2026 | Mobile : projet EAS `congo-exchange` créé dans le compte Expo `akon1703` ; clé de signature Android gérée par EAS ; seul `apps/mobile` est envoyé (`.easignore`). |
+| 27/12/2026 | Git : `main` créée sur GitHub à partir de `develop`, à la demande du propriétaire ; elle devient la branche principale, le travail continue sur `develop`. |
