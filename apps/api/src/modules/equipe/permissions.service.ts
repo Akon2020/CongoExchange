@@ -33,9 +33,13 @@ export class ServicePermissions {
     );
   }
 
-  verifier({ permissions }: Autorisations, code: string, niveau: Niveau): void {
+  accorde({ permissions }: Autorisations, code: string, niveau: Niveau): boolean {
     const accorde = permissions[code];
-    if (accorde !== 'complet' && !(accorde === 'lecture' && niveau === 'lecture')) {
+    return accorde === 'complet' || (accorde === 'lecture' && niveau === 'lecture');
+  }
+
+  verifier(autorisations: Autorisations, code: string, niveau: Niveau): void {
+    if (!this.accorde(autorisations, code, niveau)) {
       throw new ErreurMetier(403, 'PERMISSION_REFUSEE', "Votre rôle ne permet pas d'effectuer cette action.");
     }
   }

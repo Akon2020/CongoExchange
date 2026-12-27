@@ -6,6 +6,7 @@ import {
   champJeton,
   champLangue,
   champMotDePasse,
+  champMotif,
   champNom,
 } from '../../lib/champs';
 import { z } from '../../lib/zod';
@@ -47,7 +48,6 @@ export const schemaInvitationRecue = z
   .openapi('InvitationRecue');
 
 const champCodeRole = z.string().min(1).max(40).openapi({ example: 'agentValidation' });
-const champMotif = z.string().trim().min(3).max(255);
 const niveau = z.enum(['complet', 'lecture']);
 
 export const corpsInvitation = z

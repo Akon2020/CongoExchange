@@ -1037,9 +1037,14 @@ CREATE TABLE `parametres` (
 
 CREATE TABLE `modificationsParametres` (
   `idModificationParametre` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT 'Identifiant interne, auto-incrémenté.',
-  `idParametre` BIGINT UNSIGNED NOT NULL COMMENT 'Paramètre.',
-  `ancienneValeur` JSON NOT NULL COMMENT 'Valeur avant.',
-  `nouvelleValeur` JSON NOT NULL COMMENT 'Valeur demandée.',
+  `idParametre` BIGINT UNSIGNED NULL COMMENT 'Paramètre modifié. Vide quand la demande porte sur une autre table.',
+  `entite` VARCHAR(40) NOT NULL DEFAULT 'parametres' COMMENT 'Table modifiée (parametres, devises, pays, cryptoReseaux).',
+  `idEntite` BIGINT UNSIGNED NULL COMMENT 'Ligne modifiée. Vide pour une création qui n''est pas encore appliquée.',
+  `nature` ENUM('modification','creation') NOT NULL DEFAULT 'modification' COMMENT 'Changement de valeurs ou nouvelle ligne.',
+  `section` VARCHAR(40) NOT NULL COMMENT 'Écran de réglage d''où vient la demande (tauxFrais, reglesLimites).',
+  `libelle` VARCHAR(160) NOT NULL COMMENT 'Nom du réglage au moment de la demande.',
+  `ancienneValeur` JSON NOT NULL COMMENT 'Champs et valeurs avant. Vide pour une création.',
+  `nouvelleValeur` JSON NOT NULL COMMENT 'Champs et valeurs demandés.',
   `motif` VARCHAR(255) NOT NULL COMMENT 'Motif, obligatoire.',
   `statut` ENUM('enAttente','approuvee','refusee','appliquee','annulee') NOT NULL DEFAULT 'enAttente' COMMENT 'État.',
   `dateEffet` DATETIME(3) NULL COMMENT 'Application souhaitée.',
@@ -1051,10 +1056,12 @@ CREATE TABLE `modificationsParametres` (
   `dateCreation` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT 'Date de création de la ligne (UTC).',
   `dateModification` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3) COMMENT 'Date de la dernière modification (UTC).',
   PRIMARY KEY (`idModificationParametre`),
+  KEY `idxModificationsParametresEntiteIdEntite` (`entite`, `idEntite`),
   KEY `idxModificationsParametresStatutDateCreation` (`statut`, `dateCreation`),
-  CONSTRAINT `chkModificationsParametres1` CHECK (idMembreApprobateur IS NULL OR idMembreApprobateur <> idMembreDemandeur)
+  CONSTRAINT `chkModificationsParametres1` CHECK (idMembreApprobateur IS NULL OR idMembreApprobateur <> idMembreDemandeur),
+  CONSTRAINT `chkModificationsParametres2` CHECK ((`entite` = 'parametres') = (`idParametre` IS NOT NULL))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
-  COMMENT='Demandes de modification, approbation et historique, avec retour arrière possible.';
+  COMMENT='Demandes de modification des paramètres et des référentiels, approbation et historique, avec retour arrière possible.';
 
 -- =============================================================================
 -- Équipe, rôles et permissions
@@ -1931,6 +1938,34 @@ INSERT INTO `modelesMessages` (`code`, `canal`, `langue`, `objet`, `contenu`) VA
 ('motDePasseModifie', 'email', 'en', 'Your password has been changed', 'Hello {{prenom}}, the password of your account has just been changed and your other devices have been signed out. If this was not you, reset your password and contact support.'),
 ('invitationEquipe', 'email', 'fr', 'Invitation à rejoindre l''équipe', 'Bonjour {{prenom}}, {{invitant}} vous invite à rejoindre le back-office en tant que {{role}}. Ouvrez ce lien pour choisir votre mot de passe : {{lien}}\n\nIl est valable {{heures}} heures.'),
 ('invitationEquipe', 'email', 'en', 'Invitation to join the team', 'Hello {{prenom}}, {{invitant}} invites you to join the back office as {{role}}. Open this link to choose your password: {{lien}}\n\nIt is valid for {{heures}} hours.');
+
+INSERT INTO `verrous` (`code`) VALUES
+('configuration');
+
+-- Aide affichée sous les réglages, reprise des maquettes.
+UPDATE `parametres` SET `description` = 'Montant le plus bas accepté pour un achat.' WHERE `cle` = 'limites.achat.minimum';
+UPDATE `parametres` SET `description` = 'Au-delà, l''ordre est refusé.' WHERE `cle` = 'limites.achat.maximum';
+UPDATE `parametres` SET `description` = 'Le client doit avoir un niveau 1 au minimum.' WHERE `cle` = 'retraits.identiteObligatoire';
+UPDATE `parametres` SET `description` = 'Envoyé par email à chaque retrait.' WHERE `cle` = 'retraits.codeConfirmation';
+UPDATE `parametres` SET `description` = 'Retraits au-delà de ce montant.' WHERE `cle` = 'retraits.seuilSuperAdmin';
+UPDATE `parametres` SET `description` = 'Les transferts au-delà sont bloqués pour contrôle.' WHERE `cle` = 'envois.seuilControle';
+UPDATE `parametres` SET `description` = 'Après ce délai, l''ordre expire.' WHERE `cle` = 'ordres.delaiPaiementMinutes';
+UPDATE `parametres` SET `description` = 'Au-delà, l''ordre passe en retard.' WHERE `cle` = 'ordres.delaiCibleMinutes';
+UPDATE `parametres` SET `description` = 'Bloque achats, ventes, dépôts et retraits. La consultation reste possible.' WHERE `cle` = 'maintenance.active';
+UPDATE `parametres` SET `description` = 'Visible sur le site et l''application.' WHERE `cle` = 'maintenance.message';
+UPDATE `parametres` SET `description` = 'Le client peut la changer.' WHERE `cle` = 'affichage.deviseDefaut';
+UPDATE `parametres` SET `description` = 'En dessous, l''application demande une mise à jour.' WHERE `cle` = 'mobile.versionMinimale';
+UPDATE `parametres` SET `description` = 'Bloque l''usage tant que la mise à jour n''est pas faite.' WHERE `cle` = 'mobile.miseAJourForcee';
+
+-- Variables qu'un modèle de message peut utiliser.
+UPDATE `modelesMessages` SET `variables` = '["prenom", "code", "minutes"]' WHERE `code` = 'codeVerification';
+UPDATE `modelesMessages` SET `variables` = '["prenom", "montant", "crypto", "reference"]' WHERE `code` = 'achatTermine';
+UPDATE `modelesMessages` SET `variables` = '["reference"]' WHERE `code` = 'paiementEnVerification';
+UPDATE `modelesMessages` SET `variables` = '["code"]' WHERE `code` = 'codeRetrait';
+UPDATE `modelesMessages` SET `variables` = '["prenom", "motif"]' WHERE `code` = 'identiteRefusee';
+UPDATE `modelesMessages` SET `variables` = '["prenom", "lien", "minutes"]' WHERE `code` = 'reinitialisationMotDePasse';
+UPDATE `modelesMessages` SET `variables` = '["prenom"]' WHERE `code` = 'motDePasseModifie';
+UPDATE `modelesMessages` SET `variables` = '["prenom", "invitant", "role", "lien", "heures"]' WHERE `code` = 'invitationEquipe';
 
 SET FOREIGN_KEY_CHECKS = 1;
 

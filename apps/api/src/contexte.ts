@@ -16,6 +16,9 @@ import { ServiceSessions } from './modules/auth/sessions.service';
 import { ServiceTentatives } from './modules/auth/tentatives.service';
 import { ServiceSecuriteCompte } from './modules/compte/compte.service';
 import { ServiceConfiguration } from './modules/configuration/configuration.service';
+import { ServiceConsultation } from './modules/configuration/consultation.service';
+import { ServiceModelesMessages } from './modules/configuration/modelesMessages.service';
+import { ServiceModifications } from './modules/configuration/modifications.service';
 import { ServiceAuthEquipe } from './modules/equipe/equipeAuth.service';
 import { ServiceInvitations } from './modules/equipe/invitations.service';
 import { ServiceMembres } from './modules/equipe/membres.service';
@@ -57,6 +60,9 @@ export function creerContexte(env: Env, journal: Journal, remplacements: Remplac
     invitations,
     verifierBase: remplacements.verifierBase ?? (() => verifierConnexion(sequelize)),
     lectureAudit: new ServiceLectureAudit(),
+    consultation: new ServiceConsultation(sequelize),
+    modifications: new ServiceModifications(sequelize, configuration, permissions, audit),
+    modelesMessages: new ServiceModelesMessages(sequelize, messagerie, audit),
     auth: new ServiceAuth(
       sequelize,
       coffre,

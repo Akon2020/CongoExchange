@@ -9,6 +9,7 @@ import type { Autorisations, Niveau } from '../modules/equipe/permissions.servic
 declare module 'express-serve-static-core' {
   interface Request {
     session?: SessionActive;
+    autorisations?: Autorisations;
   }
 }
 
@@ -16,6 +17,12 @@ declare module 'express-serve-static-core' {
 export function sessionDe(req: Request): SessionActive {
   if (!req.session) throw new Error(`Route sans garde d'authentification : ${req.method} ${req.path}`);
   return req.session;
+}
+
+/** Rôle et permissions du membre, posés par le garde `permission`. */
+export function autorisationsDe(req: Request): Autorisations {
+  if (!req.autorisations) throw new Error(`Route sans garde de permission : ${req.method} ${req.path}`);
+  return req.autorisations;
 }
 
 function lireJeton(req: Request, type: 'client' | 'equipe'): string {
@@ -42,7 +49,8 @@ export function creerGardes({ sessions, permissions }: Pick<Contexte, 'sessions'
   /** Session d'un membre dont le rôle accorde la permission. « lecture » suffit pour consulter. */
   const permission = (code: string, niveau: Niveau): RequestHandler => {
     return async (req, _res, next) => {
-      permissions.verifier(await identifierMembre(req), code, niveau);
+      req.autorisations = await identifierMembre(req);
+      permissions.verifier(req.autorisations, code, niveau);
       next();
     };
   };

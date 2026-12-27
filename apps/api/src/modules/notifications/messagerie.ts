@@ -65,6 +65,13 @@ interface Envoi {
   idMembre?: string;
 }
 
+interface TexteEmail {
+  code: string;
+  idModeleMessage: string;
+  objet: string;
+  contenu: string;
+}
+
 export class Messagerie {
   constructor(
     private readonly transporter: Transporteur,
@@ -79,8 +86,19 @@ export class Messagerie {
     const modele = modeles.find((candidat) => candidat.langue === langue) ?? modeles[0];
     if (!modele) throw new Error(`Modèle de message absent : ${code}`);
 
+    const { idModeleMessage, objet, contenu } = modele;
+    return this.expedier({ code, idModeleMessage, objet: objet ?? '', contenu }, destinataire, variables, proprietaire);
+  }
+
+  /** Envoie un texte déjà choisi. Le message d'essai d'un modèle passe aussi par ici. */
+  async expedier(
+    { code, idModeleMessage, objet, contenu }: TexteEmail,
+    destinataire: string,
+    variables: Record<string, string>,
+    proprietaire: { idUtilisateur?: string; idMembre?: string },
+  ): Promise<boolean> {
     const suivi = await EnvoiMessage.create({
-      idModeleMessage: modele.idModeleMessage,
+      idModeleMessage,
       canal: 'email',
       destinationMasquee: masquerEmail(destinataire),
       nombreTentatives: 1,
@@ -89,8 +107,8 @@ export class Messagerie {
     try {
       const { idExterne } = await this.transporter({
         destinataire,
-        objet: remplir(modele.objet ?? '', variables),
-        texte: remplir(modele.contenu, variables),
+        objet: remplir(objet, variables),
+        texte: remplir(contenu, variables),
       });
       await suivi.update({ statut: 'envoye', dateEnvoi: new Date(), idExterne: idExterne ?? null });
       return true;

@@ -4,6 +4,7 @@ import { documenterAuth } from '../modules/auth/auth.docs';
 import { COOKIES } from '../modules/auth/cookies';
 import { documenterCompte } from '../modules/compte/compte.docs';
 import { documenterConfiguration } from '../modules/configuration/configuration.docs';
+import { documenterGestion } from '../modules/configuration/gestion.docs';
 import { documenterEquipe } from '../modules/equipe/equipe.docs';
 import { documenterSante } from '../modules/sante/sante.docs';
 
@@ -11,6 +12,7 @@ import { documenterSante } from '../modules/sante/sante.docs';
 const documentations = [
   documenterSante,
   documenterConfiguration,
+  documenterGestion,
   documenterAuth,
   documenterCompte,
   documenterEquipe,

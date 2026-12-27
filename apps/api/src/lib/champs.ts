@@ -1,3 +1,4 @@
+import { normaliserDecimal } from './argent';
 import { z } from './zod';
 
 /** Champs communs aux formulaires et aux réponses. */
@@ -38,3 +39,16 @@ export const champIdentifiant = z
   .string()
   .regex(/^\d{1,20}$/)
   .openapi({ example: '12' });
+
+export const champMotif = z.string().trim().min(3).max(255);
+
+/** Nombre décimal positif en chaîne, rendu sans zéros inutiles (« 5.50 » devient « 5.5 »). */
+export const champDecimal = (entiers: number, decimales: number) =>
+  z
+    .string()
+    .regex(
+      new RegExp(`^\\d{1,${entiers}}(\\.\\d{1,${decimales}})?$`),
+      `Nombre décimal attendu, avec ${decimales} décimales au plus (12.5)`,
+    )
+    .transform(normaliserDecimal)
+    .openapi({ type: 'string', example: '12.5' });
