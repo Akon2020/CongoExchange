@@ -1,0 +1,107 @@
+import type { Sequelize } from 'sequelize';
+import type { Env } from './config/env';
+import { creerConnexion, verifierConnexion } from './db/connexion';
+import { initialiserModeles } from './db/models';
+import { Coffre } from './lib/chiffrement';
+import type { Journal } from './lib/journal';
+import { TachesDeFond } from './lib/tachesDeFond';
+import { ServiceAudit } from './modules/audit/audit.service';
+import { ServiceLectureAudit } from './modules/audit/lectureAudit.service';
+import { ServiceAppareils } from './modules/auth/appareils.service';
+import { ServiceAuth } from './modules/auth/auth.service';
+import { ServiceCodes } from './modules/auth/codes.service';
+import { ServiceDoubleAuthentification } from './modules/auth/doubleAuthentification.service';
+import { ServiceMotsDePasse } from './modules/auth/motsDePasse.service';
+import { ServiceSessions } from './modules/auth/sessions.service';
+import { ServiceTentatives } from './modules/auth/tentatives.service';
+import { ServiceSecuriteCompte } from './modules/compte/compte.service';
+import { ServiceConfiguration } from './modules/configuration/configuration.service';
+import { ServiceAuthEquipe } from './modules/equipe/equipeAuth.service';
+import { ServiceInvitations } from './modules/equipe/invitations.service';
+import { ServiceMembres } from './modules/equipe/membres.service';
+import { ServicePermissions } from './modules/equipe/permissions.service';
+import { creerTransporteur, Messagerie, type Transporteur } from './modules/notifications/messagerie';
+
+export interface Remplacements {
+  verifierBase?: () => Promise<void>;
+  transporteur?: Transporteur;
+}
+
+/** Assemble les services. Aucune connexion n'est ouverte avant la première requête SQL. */
+export function creerContexte(env: Env, journal: Journal, remplacements: Remplacements = {}) {
+  const sequelize: Sequelize = creerConnexion(env);
+  initialiserModeles(sequelize);
+
+  const coffre = new Coffre(env.CLE_CHIFFREMENT);
+  const taches = new TachesDeFond(journal);
+  const audit = new ServiceAudit();
+  const configuration = new ServiceConfiguration();
+  const messagerie = new Messagerie(remplacements.transporteur ?? creerTransporteur(env), journal);
+  const codes = new ServiceCodes(coffre, configuration);
+  const tentatives = new ServiceTentatives(configuration);
+  const sessions = new ServiceSessions(env, sequelize, configuration);
+  const motsDePasse = new ServiceMotsDePasse(configuration);
+  const doubleAuthentification = new ServiceDoubleAuthentification(coffre);
+  const permissions = new ServicePermissions();
+  const invitations = new ServiceInvitations(sequelize, configuration, messagerie, audit, env.URL_WEB);
+
+  return {
+    env,
+    journal,
+    sequelize,
+    taches,
+    audit,
+    configuration,
+    sessions,
+    permissions,
+    invitations,
+    verifierBase: remplacements.verifierBase ?? (() => verifierConnexion(sequelize)),
+    lectureAudit: new ServiceLectureAudit(),
+    auth: new ServiceAuth(
+      sequelize,
+      coffre,
+      configuration,
+      codes,
+      tentatives,
+      sessions,
+      new ServiceAppareils(),
+      motsDePasse,
+      doubleAuthentification,
+      messagerie,
+      taches,
+      audit,
+      env.URL_WEB,
+    ),
+    authEquipe: new ServiceAuthEquipe(
+      sequelize,
+      coffre,
+      configuration,
+      codes,
+      tentatives,
+      sessions,
+      motsDePasse,
+      doubleAuthentification,
+      invitations,
+      messagerie,
+      taches,
+      audit,
+      env.URL_WEB,
+    ),
+    securite: new ServiceSecuriteCompte(
+      sequelize,
+      sessions,
+      tentatives,
+      motsDePasse,
+      doubleAuthentification,
+      audit,
+    ),
+    membres: new ServiceMembres(sequelize, permissions, sessions, doubleAuthentification, audit),
+    /** Attend les tâches de fond, puis ferme les connexions. */
+    fermer: async () => {
+      await taches.attendre();
+      await sequelize.close();
+    },
+  };
+}
+
+export type Contexte = ReturnType<typeof creerContexte>;

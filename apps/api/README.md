@@ -2,16 +2,19 @@
 
 API de Congo Exchange : seul point d'accès à la base MySQL et aux règles métier, utilisée par `apps/web` et `apps/mobile`.
 
-État : socle technique en place (phase 1.1). Aucune fonctionnalité métier n'est encore développée. Les conventions et la feuille de route sont dans `CLAUDE.md`, à la racine du dépôt.
+État : socle technique (phase 1.1), comptes clients, équipe, permissions et journal d'audit (phase 2). Les conventions et la feuille de route sont dans `CLAUDE.md`, à la racine du dépôt.
 
 ## Démarrer
 
 Prérequis : Node.js 22.13 ou plus récent, MySQL 8.0.
 
 1. `npm ci`
-2. Copier `.env.example` en `.env` et renseigner `BD_UTILISATEUR` et `BD_MOT_DE_PASSE`.
+2. Copier `.env.example` en `.env`, renseigner `BD_UTILISATEUR` et `BD_MOT_DE_PASSE`, puis y copier les secrets affichés par `npm run secrets:generer`.
 3. `npm run build`, puis `npm run db:migrate` et `npm run db:seed` sur une base vide, créée en `utf8mb4_unicode_ci`. Si la journalisation binaire de MySQL est active, le compte des migrations doit avoir le droit `SUPER`, ou le serveur l'option `log_bin_trust_function_creators`, pour créer les déclencheurs.
 4. `npm run dev` : API sur `http://localhost:4000`, Swagger UI sur `/api/docs`.
+5. Premier accès au back-office : `npm run equipe:creer-super-admin -- --email=adresse --nom="Prénom Nom"` affiche un lien d'activation. La commande est refusée dès que l'équipe a un Super administrateur.
+
+Sans `SMTP_HOTE`, les emails (codes, liens) sont écrits dans `tmp/courriels` au lieu d'être envoyés.
 
 ## Commandes
 
@@ -23,12 +26,20 @@ Prérequis : Node.js 22.13 ou plus récent, MySQL 8.0.
 | `npm test` | Tous les tests ; `test:unitaires` ne demande pas de base de données |
 | `npm run docs:check` | Vérifie que chaque route est documentée, et inversement |
 | `npm run db:migrate`, `npm run db:seed` | Applique les migrations et les données de référence compilées (après `npm run build`) |
+| `npm run secrets:generer` | Affiche trois secrets neufs pour `.env` ou cPanel |
+| `npm run equipe:creer-super-admin` | Invite le premier Super administrateur (après `npm run build`) |
 | `npm run db:migrate:undo`, `npm run db:seed:undo:all` | Annule (refusé en production pour le schéma initial et les données de référence) |
 
 ## Tests d'intégration
 
-Ils lisent `.env.test` ou les variables d'environnement. `BD_NOM` doit contenir « test » : les bases `<BD_NOM>_migree` et `<BD_NOM>_reference` sont supprimées et recréées à chaque lancement, et le compte MySQL doit pouvoir créer des bases. Ils comparent le résultat des migrations au schéma de référence `docs/base-de-donnees/congo-exchange-base-de-donnees.sql`.
+Ils lisent `.env.test` ou les variables d'environnement. `BD_NOM` doit contenir « test » : les bases dont le nom commence par `<BD_NOM>_` sont supprimées et recréées à chaque lancement, et le compte MySQL doit pouvoir créer des bases. Ils comparent le résultat des migrations au schéma de référence `docs/base-de-donnees/congo-exchange-base-de-donnees.sql`.
+
+## Sessions
+
+- Web et back-office : jetons en cookies `httpOnly`, jamais dans la réponse. Toute requête qui modifie des données doit porter `X-Platform` et venir d'une origine de `CORS_ORIGINES`.
+- Mobile (`X-Platform: android` ou `ios`) : jetons dans la réponse, envoyés en `Authorization: Bearer`.
+- Le jeton d'accès dure 5 minutes et la session est relue à chaque requête : une révocation prend effet aussitôt. Le jeton de rafraîchissement change à chaque usage ; réutiliser un ancien jeton ferme la session.
 
 ## Ajouter un module
 
-Créer `src/modules/<nom>/` (`*.routes.ts`, `*.schema.ts`, `*.docs.ts`), puis déclarer son routeur dans `src/modules/index.ts` et sa documentation dans `src/documentation/openapi.ts`.
+Créer `src/modules/<nom>/` (`*.routes.ts`, `*.schema.ts`, `*.docs.ts`), puis déclarer son routeur dans `src/modules/index.ts` et sa documentation dans `src/documentation/openapi.ts`. Une route privée utilise une garde de `src/middlewares/authentification.ts` : `client`, `equipe` ou `permission(code, niveau)`.

@@ -1,8 +1,12 @@
+import { creerEnvFictif } from '../config/envFictif';
+import { creerContexte } from '../contexte';
+import { creerJournal } from '../lib/journal';
 import { creerModules } from '../modules';
 import { comparerRoutes } from './comparerRoutes';
 import { genererDocument } from './openapi';
 
-const modules = creerModules({ verifierBase: () => Promise.resolve() });
+const env = creerEnvFictif();
+const modules = creerModules(creerContexte(env, creerJournal(env)));
 const { nonDocumentees, sansRoute } = comparerRoutes(modules, genererDocument());
 
 for (const route of nonDocumentees) process.stderr.write(`Route non documentée : ${route}\n`);

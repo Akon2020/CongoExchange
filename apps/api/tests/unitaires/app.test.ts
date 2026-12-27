@@ -1,5 +1,7 @@
 import request from 'supertest';
 import { creerApp } from '../../src/app';
+import { creerEnvFictif } from '../../src/config/envFictif';
+import { creerContexte } from '../../src/contexte';
 import { schemaErreur } from '../../src/documentation/schemas';
 import { creerJournal } from '../../src/lib/journal';
 import { schemaEnVie, schemaPret } from '../../src/modules/sante/sante.schema';
@@ -12,21 +14,9 @@ interface Options {
   verifierBase?: () => Promise<void>;
 }
 
-function app({
-  environnement = 'test',
-  limite = 1000,
-  verifierBase = () => Promise.resolve(),
-}: Options = {}) {
-  return creerApp(
-    {
-      NODE_ENV: environnement,
-      CORS_ORIGINES: [ORIGINE],
-      PROXYS_DE_CONFIANCE: 0,
-      LIMITE_REQUETES_PAR_MINUTE: limite,
-    },
-    creerJournal({ NIVEAU_JOURNAL: 'silent' }),
-    { verifierBase },
-  );
+function app({ environnement = 'test', limite = 1000, verifierBase = () => Promise.resolve() }: Options = {}) {
+  const env = creerEnvFictif({ NODE_ENV: environnement, LIMITE_REQUETES_PAR_MINUTE: limite });
+  return creerApp(creerContexte(env, creerJournal(env), { verifierBase }));
 }
 
 describe('santé', () => {
@@ -112,8 +102,26 @@ describe('contrat', () => {
     await request(app()).get('/api/docs/').expect(200);
   });
 
-  it('les masque en production', async () => {
-    await request(app({ environnement: 'production' })).get('/api/openapi.json').expect(404);
-    await request(app({ environnement: 'production' })).get('/api/docs/').expect(404);
+  it("les réserve à l'équipe en production", async () => {
+    await request(app({ environnement: 'production' })).get('/api/openapi.json').expect(401);
+    await request(app({ environnement: 'production' })).get('/api/docs/').expect(401);
+  });
+});
+
+describe('protection des requêtes par cookie', () => {
+  const deconnecter = () => request(app()).post('/v1/auth/deconnexion').set('Cookie', 'ce_acces=essai');
+
+  it("exige l'en-tête X-Platform", async () => {
+    const reponse = await deconnecter();
+    expect(reponse.status).toBe(403);
+    expect(schemaErreur.parse(reponse.body).erreur.code).toBe('REQUETE_NON_AUTORISEE');
+  });
+
+  it("refuse l'origine d'un autre site", async () => {
+    await deconnecter().set('X-Platform', 'web').set('Origin', 'https://autre.test').expect(403);
+  });
+
+  it('accepte une requête du site', async () => {
+    await deconnecter().set('X-Platform', 'web').set('Origin', ORIGINE).expect(204);
   });
 });

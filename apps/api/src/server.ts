@@ -1,14 +1,14 @@
 import { creerApp } from './app';
 import { chargerEnv, ErreurConfiguration, type Env } from './config/env';
-import { creerConnexion, verifierConnexion } from './db/connexion';
+import { creerContexte } from './contexte';
 import { creerJournal } from './lib/journal';
 
 const DELAI_ARRET_MS = 10_000;
 
 function demarrer(env: Env): void {
   const journal = creerJournal(env);
-  const sequelize = creerConnexion(env);
-  const app = creerApp(env, journal, { verifierBase: () => verifierConnexion(sequelize) });
+  const contexte = creerContexte(env, journal);
+  const app = creerApp(contexte);
 
   const serveur = app.listen(env.PORT, (erreur) => {
     if (erreur) {
@@ -22,7 +22,7 @@ function demarrer(env: Env): void {
     journal.info({ signal }, "arrêt de l'API");
     setTimeout(() => process.exit(1), DELAI_ARRET_MS).unref();
     serveur.close(() => {
-      void sequelize.close().finally(() => process.exit(0));
+      void contexte.fermer().finally(() => process.exit(0));
     });
   };
   process.once('SIGTERM', arreter);

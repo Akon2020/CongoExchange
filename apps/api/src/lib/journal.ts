@@ -6,12 +6,16 @@ export type Journal = Logger;
 
 const CHAMPS_MASQUES = [
   'motDePasse',
-  'motDePasseHache',
+  'motDePasseHash',
+  'motDePasseActuel',
+  'nouveauMotDePasse',
   'jeton',
   'jetonAcces',
   'jetonRafraichissement',
+  'jetonEtape',
+  'secret',
   'codeVerification',
-  'codeSecours',
+  'codesSecours',
   'email',
   'telephone',
   'numero',

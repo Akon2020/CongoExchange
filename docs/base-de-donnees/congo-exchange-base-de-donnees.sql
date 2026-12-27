@@ -208,8 +208,10 @@ CREATE TABLE `utilisateurs` (
   `email` VARCHAR(190) NOT NULL COMMENT 'Adresse email, en minuscules.',
   `dateVerificationEmail` DATETIME(3) NULL COMMENT 'Date de vérification de l''email. Vide tant qu''il n''est pas vérifié.',
   `telephone` VARCHAR(20) NULL COMMENT 'Téléphone au format international (+243970000000).',
+  `estNumeroWhatsapp` TINYINT(1) NOT NULL DEFAULT 0 COMMENT 'Le téléphone est aussi le numéro WhatsApp.',
   `idPays` BIGINT UNSIGNED NOT NULL COMMENT 'Pays de résidence choisi à l''inscription.',
   `motDePasseHash` VARCHAR(255) NOT NULL COMMENT 'Mot de passe haché avec argon2id. Jamais le mot de passe en clair.',
+  `dateModificationMotDePasse` DATETIME(3) NULL COMMENT 'Dernier changement de mot de passe. Vide s''il n''a jamais changé.',
   `niveauVerification` TINYINT UNSIGNED NOT NULL DEFAULT 0 COMMENT 'Niveau de vérification d''identité (0, 1 ou 2), voir niveauxVerification.',
   `statut` ENUM('actif','suspendu','ferme') NOT NULL DEFAULT 'actif' COMMENT 'État du compte.',
   `motifSuspension` VARCHAR(255) NULL COMMENT 'Motif affiché à l''équipe en cas de suspension.',
@@ -217,6 +219,9 @@ CREATE TABLE `utilisateurs` (
   `idParrain` BIGINT UNSIGNED NULL COMMENT 'Client qui a parrainé ce compte.',
   `totpSecretChiffre` VARBINARY(255) NULL COMMENT 'Secret de l''application d''authentification, chiffré.',
   `dateActivationTotp` DATETIME(3) NULL COMMENT 'Date d''activation de l''application d''authentification.',
+  `dernierPasTotp` BIGINT UNSIGNED NULL COMMENT 'Dernier intervalle de 30 s utilisé, pour refuser un code déjà employé.',
+  `exigeCodeNouvelAppareil` TINYINT(1) NOT NULL DEFAULT 1 COMMENT 'Code par email à la connexion sur un nouvel appareil.',
+  `autoriseMultiAppareils` TINYINT(1) NOT NULL DEFAULT 1 COMMENT 'Sessions simultanées sur plusieurs appareils.',
   `langue` CHAR(2) NOT NULL DEFAULT 'fr' COMMENT 'Langue de l''interface (fr, en).',
   `codeDeviseAffichage` CHAR(3) NOT NULL DEFAULT 'USD' COMMENT 'Devise d''affichage choisie (USD, CDF).',
   `theme` ENUM('systeme','clair','sombre') NOT NULL DEFAULT 'systeme' COMMENT 'Thème choisi.',
@@ -317,6 +322,8 @@ CREATE TABLE `sessions` (
   `idUtilisateur` BIGINT UNSIGNED NULL COMMENT 'Client de la session.',
   `idMembre` BIGINT UNSIGNED NULL COMMENT 'Membre de l''équipe de la session.',
   `jetonRafraichissementHash` CHAR(64) NOT NULL COMMENT 'Jeton de rafraîchissement haché (rotation à chaque usage).',
+  `jetonPrecedentHash` CHAR(64) NULL COMMENT 'Jeton remplacé à la dernière rotation. Sa réutilisation tardive révoque la session.',
+  `dateRotation` DATETIME(3) NULL COMMENT 'Dernière rotation du jeton.',
   `idAppareil` BIGINT UNSIGNED NULL COMMENT 'Appareil du client.',
   `nomAppareil` VARCHAR(120) NOT NULL COMMENT 'Navigateur ou application.',
   `plateforme` ENUM('web','android','ios','backoffice') NOT NULL COMMENT 'Plateforme.',
@@ -329,6 +336,7 @@ CREATE TABLE `sessions` (
   `dateCreation` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT 'Date de création de la ligne (UTC).',
   PRIMARY KEY (`idSession`),
   UNIQUE KEY `uqSessionsJetonRafraichissementHash` (`jetonRafraichissementHash`),
+  UNIQUE KEY `uqSessionsJetonPrecedentHash` (`jetonPrecedentHash`),
   KEY `idxSessionsIdUtilisateurDateRevocation` (`idUtilisateur`, `dateRevocation`),
   KEY `idxSessionsIdMembreDateRevocation` (`idMembre`, `dateRevocation`),
   CONSTRAINT `chkSessions1` CHECK ((idUtilisateur IS NULL) <> (idMembre IS NULL))
@@ -1095,8 +1103,10 @@ CREATE TABLE `membresEquipe` (
   `telephone` VARCHAR(20) NULL COMMENT 'Téléphone.',
   `idRole` BIGINT UNSIGNED NOT NULL COMMENT 'Rôle.',
   `motDePasseHash` VARCHAR(255) NULL COMMENT 'Mot de passe haché (argon2id).',
+  `dateModificationMotDePasse` DATETIME(3) NULL COMMENT 'Dernier changement de mot de passe. Vide s''il n''a jamais changé.',
   `totpSecretChiffre` VARBINARY(255) NULL COMMENT 'Secret TOTP chiffré. Obligatoire pour accéder au back-office.',
   `dateActivationTotp` DATETIME(3) NULL COMMENT 'Activation de la validation en deux étapes.',
+  `dernierPasTotp` BIGINT UNSIGNED NULL COMMENT 'Dernier intervalle de 30 s utilisé, pour refuser un code déjà employé.',
   `statut` ENUM('invite','actif','suspendu','desactive') NOT NULL DEFAULT 'invite' COMMENT 'État.',
   `langue` CHAR(2) NOT NULL DEFAULT 'fr' COMMENT 'Langue.',
   `theme` ENUM('systeme','clair','sombre') NOT NULL DEFAULT 'systeme' COMMENT 'Thème.',
@@ -1328,6 +1338,13 @@ CREATE TABLE `statistiquesJournalieres` (
   UNIQUE KEY `uqStatistiquesJournalieresDateJourIndicateurDimension` (`dateJour`, `indicateur`, `dimension`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
   COMMENT='Indicateurs agrégés par jour pour le tableau de bord, les rapports et l''analytique.';
+
+CREATE TABLE `verrous` (
+  `code` VARCHAR(40) NOT NULL COMMENT 'Ressource à traiter une transaction à la fois (audit).',
+  `dateCreation` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT 'Date de création de la ligne (UTC).',
+  PRIMARY KEY (`code`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  COMMENT='Lignes verrouillées par SELECT ... FOR UPDATE pour mettre en série des traitements.';
 
 -- =============================================================================
 -- Données personnelles et exports
@@ -1887,11 +1904,33 @@ INSERT INTO `pagesContenu` (`slug`, `type`, `nomInterne`) VALUES
 ('politique-de-confidentialite', 'legal', 'Politique de confidentialité'),
 ('avertissement-risques', 'legal', 'Avertissement sur les risques');
 INSERT INTO `modelesMessages` (`code`, `canal`, `objet`, `contenu`) VALUES
-('codeVerification', 'email', 'Votre code de vérification', 'Bonjour {{prenom}}, votre code est {{code}}. Il expire dans 10 minutes. Ne le communiquez à personne.'),
+('codeVerification', 'email', 'Votre code de vérification', 'Bonjour {{prenom}}, votre code est {{code}}. Il expire dans {{minutes}} minutes. Ne le communiquez à personne.'),
 ('achatTermine', 'email', 'Votre achat de {{montant}} {{crypto}} est terminé', 'Bonjour {{prenom}}, vos {{montant}} {{crypto}} ont été envoyés sur votre portefeuille. Référence : {{reference}}.'),
 ('paiementEnVerification', 'push', 'Paiement en vérification', 'Commande {{reference}} : nous confirmons votre paiement.'),
 ('codeRetrait', 'sms', NULL, 'Congo Exchange : code de retrait {{code}}. Ne le partagez avec personne.'),
 ('identiteRefusee', 'email', 'Vérification d''identité refusée', 'Bonjour {{prenom}}, votre vérification a été refusée : {{motif}}. Vous pouvez renvoyer vos documents.');
+
+INSERT INTO `verrous` (`code`) VALUES
+('audit');
+
+INSERT INTO `parametres` (`cle`, `valeur`, `typeValeur`, `unite`, `groupe`, `libelle`, `estSensible`, `estPublic`) VALUES
+('sessions.dureeMaximaleJours', '30', 'duree', 'j', 'sessions', 'Durée maximale d''une session', 0, 0),
+('codes.dureeValiditeMinutes', '10', 'duree', 'min', 'sessions', 'Validité d''un code reçu par email', 0, 1),
+('codes.delaiRenvoiSecondes', '60', 'duree', 's', 'sessions', 'Attente avant de renvoyer un code', 0, 1),
+('codes.essaisMaximum', '5', 'nombre', NULL, 'sessions', 'Essais par code reçu', 0, 0),
+('codes.envoisMaximumParHeure', '5', 'nombre', NULL, 'sessions', 'Codes envoyés par heure et par compte', 0, 0),
+('motDePasse.longueurMinimaleClient', '8', 'nombre', NULL, 'sessions', 'Longueur minimale du mot de passe d''un client', 0, 1),
+('motDePasse.longueurMinimaleEquipe', '12', 'nombre', NULL, 'sessions', 'Longueur minimale du mot de passe d''un membre', 0, 1),
+('motDePasse.lienValiditeMinutes', '30', 'duree', 'min', 'sessions', 'Validité du lien de réinitialisation', 0, 1);
+
+INSERT INTO `modelesMessages` (`code`, `canal`, `langue`, `objet`, `contenu`) VALUES
+('codeVerification', 'email', 'en', 'Your verification code', 'Hello {{prenom}}, your code is {{code}}. It expires in {{minutes}} minutes. Do not share it with anyone.'),
+('reinitialisationMotDePasse', 'email', 'fr', 'Choisir un nouveau mot de passe', 'Bonjour {{prenom}}, ouvrez ce lien pour choisir un nouveau mot de passe : {{lien}}\n\nIl est valable {{minutes}} minutes et ne fonctionne qu''une fois. Si vous n''avez rien demandé, ignorez ce message.'),
+('reinitialisationMotDePasse', 'email', 'en', 'Choose a new password', 'Hello {{prenom}}, open this link to choose a new password: {{lien}}\n\nIt is valid for {{minutes}} minutes and works only once. If you did not request it, ignore this message.'),
+('motDePasseModifie', 'email', 'fr', 'Votre mot de passe a été modifié', 'Bonjour {{prenom}}, le mot de passe de votre compte vient d''être modifié et vos autres appareils ont été déconnectés. Si ce n''est pas vous, réinitialisez votre mot de passe et contactez l''assistance.'),
+('motDePasseModifie', 'email', 'en', 'Your password has been changed', 'Hello {{prenom}}, the password of your account has just been changed and your other devices have been signed out. If this was not you, reset your password and contact support.'),
+('invitationEquipe', 'email', 'fr', 'Invitation à rejoindre l''équipe', 'Bonjour {{prenom}}, {{invitant}} vous invite à rejoindre le back-office en tant que {{role}}. Ouvrez ce lien pour choisir votre mot de passe : {{lien}}\n\nIl est valable {{heures}} heures.'),
+('invitationEquipe', 'email', 'en', 'Invitation to join the team', 'Hello {{prenom}}, {{invitant}} invites you to join the back office as {{role}}. Open this link to choose your password: {{lien}}\n\nIt is valid for {{heures}} hours.');
 
 SET FOREIGN_KEY_CHECKS = 1;
 

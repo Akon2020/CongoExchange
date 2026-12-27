@@ -1,5 +1,6 @@
 import { ErreurConfiguration, validerEnv } from '../../src/config/env';
 
+const CLE = Buffer.alloc(32, 7).toString('base64');
 const valide = {
   NODE_ENV: 'development',
   BD_HOTE: '127.0.0.1',
@@ -7,6 +8,10 @@ const valide = {
   BD_UTILISATEUR: 'api',
   BD_MOT_DE_PASSE: 'secret-de-test',
   CORS_ORIGINES: 'http://localhost:3000, https://congo-exchange.com',
+  JWT_SECRET_ACCES: 'a'.repeat(32),
+  JWT_SECRET_RAFRAICHISSEMENT: 'b'.repeat(32),
+  CLE_CHIFFREMENT: CLE,
+  URL_WEB: 'http://localhost:3000/',
 };
 
 describe('validerEnv', () => {
@@ -38,5 +43,17 @@ describe('validerEnv', () => {
     expect(() => validerEnv({ ...valide, NODE_ENV: 'production', BD_MOT_DE_PASSE: '' })).toThrow(
       /BD_MOT_DE_PASSE/,
     );
+  });
+
+  it.each([
+    ['JWT_SECRET_ACCES', 'trop-court'],
+    ['CLE_CHIFFREMENT', Buffer.alloc(16).toString('base64')],
+    ['JWT_SECRET_RAFRAICHISSEMENT', 'a'.repeat(32)],
+  ])('refuse un secret faible ou réutilisé : %s', (nom, valeur) => {
+    expect(() => validerEnv({ ...valide, [nom]: valeur })).toThrow(new RegExp(nom));
+  });
+
+  it("exige un serveur d'envoi des emails en production", () => {
+    expect(() => validerEnv({ ...valide, NODE_ENV: 'production' })).toThrow(/SMTP_HOTE : variable manquante/);
   });
 });
