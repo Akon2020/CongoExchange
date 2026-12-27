@@ -55,10 +55,11 @@ La CI (`.github/workflows/web.yml`) réussit sur GitHub : contrôles sur Node.js
 | Lint, types, diagnostic Expo (20 contrôles) | Réussis |
 | Tests | 15 réussis : navigation, feuille « Échanger », hors connexion, thème, langue, liens incorrects, configuration, client d'API |
 | JavaScript d'Android et d'iOS | Compilé (`npm run bundle`) |
-| Build EAS `preview` Android | Réussi en 20 minutes (APK, version 1.0.0, build 1), pas encore installé sur un téléphone |
+| Build EAS `preview` Android | Réussi en 20 minutes (APK, version 1.0.0, build 1) |
+| Essai sur un téléphone Android | Réussi, confirmé par le propriétaire : démarrage, navigation, feuille « Échanger », thème, langue, mode hors connexion |
 | Interface | Comparée aux maquettes dans un navigateur, 412 x 915, clair et sombre |
 
-Non vérifié : aucun démarrage sur un téléphone, un émulateur Android ou un simulateur iOS, aucun build iOS. La feuille du bas, les animations, le retour haptique et la détection du réseau restent à contrôler sur un appareil. La CI (`.github/workflows/mobile.yml`) réussit sur GitHub avec Node.js 24.
+Non vérifié : aucun build iOS, aucun démarrage sur un iPhone ou un simulateur iOS. La CI (`.github/workflows/mobile.yml`) réussit sur GitHub avec Node.js 24.
 
 Écarts assumés avec les maquettes : les onglets ont un titre à la place de leur contenu à venir ; l'écran Profil ne propose que « Apparence et langue », sans la partie « Affichage » ni la mention de l'enregistrement dans le compte.
 
@@ -102,7 +103,7 @@ Les chemins cités dans `docs/design/INDEX.md`, `docs/design/04-ecrans-web/INDEX
 
 ## B. Travail en cours
 
-Phase 1.3 (mobile) : le code du socle est écrit et testé ; restent les essais sur Android et iOS et le build iOS. Les phases 1.1 (API) et 1.2 (web) sont terminées. La phase 0 reste ouverte : elle attend les validations de l'annexe A de `CLAUDE.md`.
+Phase 1.3 (mobile) : le code du socle est écrit et testé ; validé sur Android ; restent le build et l'essai iOS. Les phases 1.1 (API) et 1.2 (web) sont terminées. La phase 0 reste ouverte : elle attend les validations de l'annexe A de `CLAUDE.md`.
 
 ---
 
@@ -124,7 +125,7 @@ API et web en place. Pour terminer le mobile (1.3) :
 | --- | --- | --- |
 | Confirmer l'identifiant `com.congoexchange.app` (D7) | Retour du propriétaire | Décision inscrite dans l'annexe B de `CLAUDE.md` |
 | Lancer le build `preview` iOS | Compte Apple Developer | Build réussi |
-| Essayer l'application | APK installé sur un téléphone Android, appareil ou simulateur iOS | Navigation, feuille, thème et mode hors connexion contrôlés |
+| Essayer l'application sur iOS | Build iOS, appareil ou simulateur | Navigation, feuille, thème et mode hors connexion contrôlés |
 
 ---
 

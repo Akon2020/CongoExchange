@@ -619,7 +619,7 @@ docs: met à jour la feuille de route
 
 ## 17. État actuel du développement
 
-Au 27 décembre 2026, la conception est terminée et les socles de l'API, du web et du mobile sont en place. Le mobile n'a encore tourné sur aucun téléphone, émulateur ou simulateur.
+Au 27 décembre 2026, la conception est terminée et les socles de l'API, du web et du mobile sont en place. Le mobile a été essayé sur un téléphone Android, pas encore sur iOS.
 
 | Élément | État | Emplacement |
 | --- | --- | --- |
@@ -631,7 +631,7 @@ Au 27 décembre 2026, la conception est terminée et les socles de l'API, du web
 | Base de données v1.0 | Schéma chargé et testé sur MySQL 8.0 dans un environnement de test, pas encore en production | `docs/base-de-donnees` |
 | `apps/api` | Socle de la phase 1.1, CI réussie sur Node.js 22 et 24 | `apps/api` |
 | `apps/web` | Socle de la phase 1.2, CI réussie sur Node.js 22 et 24 | `apps/web` |
-| `apps/mobile` | Socle de la phase 1.3 écrit, CI réussie sur Node.js 24 ; build EAS `preview` Android réussi ; restent les essais sur Android et iOS et le build iOS | `apps/mobile` |
+| `apps/mobile` | Socle de la phase 1.3 écrit, CI réussie sur Node.js 24 ; build EAS `preview` et essai sur téléphone Android réussis ; restent le build et l'essai iOS | `apps/mobile` |
 | Déploiement, configuration cPanel | Non commencés | |
 
 Incohérences repérées, à traiter en phase 0 :
@@ -665,7 +665,7 @@ Tout reste à développer, dans les trois applications. Le détail, l'ordre et l
 
 | Module | API | Web client | Back-office | Mobile |
 | --- | --- | --- | --- | --- |
-| Socle (structure, configuration, erreurs, journaux, CI) | Fait | Fait | Fait | En cours (essais sur appareil et build iOS) |
+| Socle (structure, configuration, erreurs, journaux, CI) | Fait | Fait | Fait | Fait sur Android, à valider sur iOS |
 | Authentification et sessions | À faire | À faire | À faire | À faire |
 | Équipe, rôles, permissions, audit | À faire | | À faire | |
 | Configuration et référentiels | À faire | | À faire | Lecture seule |
