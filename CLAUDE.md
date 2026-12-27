@@ -237,15 +237,17 @@ apps/web/
   src/
     app/[locale]/      français sans préfixe, anglais sous /en
       (public)/        accueil, tarifs, pays, a-propos, contact, partenaire, legal/[slug]
-      (auth)/          connexion, inscription, verification, mot-de-passe-oublie, reinitialisation
+      (auth)/          connexion et inscription (codes compris), mot-de-passe-oublie, reinitialisation
       (client)/        tableau-de-bord, marches, acheter, vendre, convertir, envoyer, portefeuille,
                        activite, deposer, retirer, parrainage, notifications, assistance, profil/...
-      admin/           back-office : connexion et 2FA, puis (espace)/ avec les sections de la section 2.3
+      admin/           back-office : (acces)/ pour la connexion, la 2FA et l'invitation, puis (espace)/
+                       avec les sections de la section 2.3
       composants/      galerie interne des composants, absente en production
     components/
       ui/              composants génériques issus du design system
       marque/ commun/  logo, éléments partagés entre les espaces
       public/ client/ admin/   composants métier
+      auth/ securite/ session/ equipe/ audit/
     hooks/  i18n/  config/  lib/api/ (types générés)  lib/auth/  lib/format/  lib/permissions/  styles/tokens.css
     messages/          fr.json, en.json
     proxy.ts           langue selon l'adresse
@@ -550,7 +552,7 @@ Seuils : 100 % des fonctions d'argent, de registre et de transition de statut ; 
 
 - Chaque application a son `.env.example` versionné et ses fichiers `.env` non versionnés.
 - API : en place : `NODE_ENV`, `PORT`, `BD_HOTE`, `BD_PORT`, `BD_NOM`, `BD_UTILISATEUR`, `BD_MOT_DE_PASSE`, `BD_MIGRATION_*` (compte des migrations, facultatif), `CORS_ORIGINES`, `PROXYS_DE_CONFIANCE`, `LIMITE_REQUETES_PAR_MINUTE`, `LIMITE_AUTHENTIFICATION_PAR_MINUTE`, `JWT_SECRET_ACCES`, `JWT_SECRET_RAFRAICHISSEMENT`, `CLE_CHIFFREMENT`, `URL_WEB`, `COOKIES_DOMAINE`, `SMTP_*` (obligatoires en production), `NIVEAU_JOURNAL` ; ajoutées avec leur module : `STOCKAGE_*`, `SMS_*`, `COURS_*`, `TRON_*`, `EXPO_PUSH_*`. Variables validées au démarrage ; l'API refuse de démarrer si l'une manque.
-- Web : en place : `API_URL` (serveur), `NEXT_PUBLIC_URL_SITE`, `NEXT_PUBLIC_ENVIRONNEMENT`, `GALERIE_COMPOSANTS` (hors production) ; `NEXT_PUBLIC_API_URL` sera ajoutée avec le premier appel depuis le navigateur.
+- Web : en place : `API_URL` (serveur), `NEXT_PUBLIC_URL_SITE`, `NEXT_PUBLIC_ENVIRONNEMENT`, `NEXT_PUBLIC_API_URL` (navigateur, figée au build), `GALERIE_COMPOSANTS` (hors production). En production, l'API doit définir `COOKIES_DOMAINE` au domaine parent du site et de l'API.
 - Mobile : `EXPO_PUBLIC_API_URL`, `EXPO_PUBLIC_ENVIRONNEMENT` (`local`, `preproduction`, `production`) ; profils EAS `development`, `preview`, `production`. Aucun secret dans l'application.
 - Sur cPanel, les variables de production se saisissent dans « Setup Node.js App », jamais dans un fichier du dossier public.
 
@@ -627,7 +629,7 @@ docs: met à jour la feuille de route
 
 ## 17. État actuel du développement
 
-Au 27 décembre 2026, la conception est terminée, les socles de l'API, du web et du mobile sont en place, et la partie API de la phase 2 (comptes, équipe, permissions, audit) est écrite. Le mobile a été essayé sur un téléphone Android, pas encore sur iOS.
+Au 27 décembre 2026, la conception est terminée, les socles de l'API, du web et du mobile sont en place, et la phase 2 (comptes, équipe, permissions, audit) est écrite pour l'API et le web. Le mobile a été essayé sur un téléphone Android, pas encore sur iOS.
 
 | Élément | État | Emplacement |
 | --- | --- | --- |
@@ -638,7 +640,7 @@ Au 27 décembre 2026, la conception est terminée, les socles de l'API, du web e
 | Maquettes web | 116 écrans, 3 formats, 2 thèmes | `docs/design/04-ecrans-web` |
 | Base de données v1.0 | Schéma chargé et testé sur MySQL 8.0 dans un environnement de test, pas encore en production | `docs/base-de-donnees` |
 | `apps/api` | Socle de la phase 1.1, CI réussie sur Node.js 22 et 24 ; phase 2 testée en local | `apps/api` |
-| `apps/web` | Socle de la phase 1.2, CI réussie sur Node.js 22 et 24 | `apps/web` |
+| `apps/web` | Socle de la phase 1.2, CI réussie sur Node.js 22 et 24 ; écrans de la phase 2 testés en local | `apps/web` |
 | `apps/mobile` | Socle de la phase 1.3 écrit, CI réussie sur Node.js 24 ; build EAS `preview` et essai sur téléphone Android réussis ; restent le build et l'essai iOS | `apps/mobile` |
 | Déploiement, configuration cPanel | Non commencés | |
 
@@ -653,11 +655,13 @@ Incohérences repérées, à traiter en phase 0 :
 
 ## 18. Fonctionnalités déjà implémentées
 
-Côté API, la phase 2 est implémentée et testée : inscription, vérification de l'email, connexion, code sur nouvel appareil, sessions et appareils, mot de passe oublié, blocage, application d'authentification et codes de secours ; équipe (invitation, première connexion, rôles, suspension), permissions sur chaque route, journal d'audit chaîné et vérifiable, « Mon profil » ; lecture des pays et des paramètres publics. Aucun écran du web ni du mobile ne l'utilise encore.
+Côté API, la phase 2 est implémentée et testée : inscription, vérification de l'email, connexion, code sur nouvel appareil, sessions et appareils, mot de passe oublié, blocage, application d'authentification et codes de secours ; équipe (invitation, première connexion, rôles, suspension), permissions sur chaque route, journal d'audit chaîné et vérifiable, « Mon profil » ; lecture des pays et des paramètres publics.
+
+Côté web, les écrans de la phase 2 utilisent cette API : inscription, connexion, mot de passe oublié, profil et sécurité du client (mot de passe, appareils, application d'authentification, codes de secours) ; connexion et invitation de l'équipe, menu selon les permissions, équipe et rôles, « Mon profil », journal d'audit et son détail. Le mobile ne l'utilise pas encore.
 
 Le socle de l'API comprend : configuration validée au démarrage, connexion MySQL, migration et données de référence identiques au SQL de référence, erreurs, journaux masqués, CORS, limitation, `/health/live`, `/health/ready`, contrat OpenAPI et Swagger UI (réservés à l'équipe connectée en production).
 
-Côté web, le socle comprend : tokens et thèmes, français et anglais, composants de base, gabarits public, authentification, client et back-office, page 404, client d'API typé. Les pages existantes (accueil, connexion, tableau de bord, back-office) ne montrent que le gabarit ; les liens vers les écrans à venir mènent à la page 404. Aucune session n'existe : l'espace client et le back-office ne sont pas protégés et ne contiennent aucune donnée.
+Côté web, le socle comprend : tokens et thèmes, français et anglais, composants de base, gabarits public, authentification, client et back-office, page 404, client d'API typé. L'accueil, le tableau de bord client et celui du back-office ne montrent que le gabarit ; les liens vers les écrans à venir mènent à la page 404.
 
 Côté mobile, le socle comprend : tokens et thèmes, français et anglais, composants de base, barre du bas et feuille « Échanger », réglage du thème et de la langue, gestion hors connexion, écrans d'erreur et de lien introuvable, client d'API typé, profils EAS. Les autres écrans affichent « en cours de construction ».
 
@@ -676,8 +680,8 @@ Le détail, l'ordre et les dépendances sont dans la section 20.
 | Module | API | Web client | Back-office | Mobile |
 | --- | --- | --- | --- | --- |
 | Socle (structure, configuration, erreurs, journaux, CI) | Fait | Fait | Fait | Fait sur Android, à valider sur iOS |
-| Authentification et sessions | Fait | À faire | À faire | À faire |
-| Équipe, rôles, permissions, audit | Fait | | À faire | |
+| Authentification et sessions | Fait | Fait | Fait | À faire |
+| Équipe, rôles, permissions, audit | Fait | | Fait (export du journal à faire) | |
 | Configuration et référentiels | Lecture des paramètres publics et des pays | | À faire | Lecture seule |
 | Cours et marchés | À faire | À faire | | À faire |
 | Registre et portefeuille | À faire | À faire | À faire | À faire |
@@ -853,3 +857,6 @@ Chaque phase indique l'application concernée, ses dépendances et ses critères
 | 27/12/2026 | Base : colonnes de sécurité des comptes et des sessions, table `verrous` (ordre des écritures du journal d'audit), 8 paramètres de comptes. |
 | 27/12/2026 | Mobile : projet EAS `congo-exchange` créé dans le compte Expo `akon1703` ; clé de signature Android gérée par EAS ; seul `apps/mobile` est envoyé (`.easignore`). |
 | 27/12/2026 | Git : `main` créée sur GitHub à partir de `develop`, à la demande du propriétaire ; elle devient la branche principale, le travail continue sur `develop`. |
+| 27/12/2026 | Web : le navigateur appelle l'API directement avec les cookies ; les données d'un compte ne passent jamais par le rendu serveur. Sans session, une page privée renvoie à la connexion. |
+| 27/12/2026 | Web : session fermée après inactivité, avec un écran de reprise ; aucune actualisation automatique ne la prolonge. |
+| 27/12/2026 | Web : l'inscription se fait en trois étapes sur une seule adresse ; les codes se saisissent dans la page de connexion ou d'inscription. |

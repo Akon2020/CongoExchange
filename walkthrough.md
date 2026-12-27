@@ -34,7 +34,7 @@ Conception (livrables documentaires, aucun code) :
 
 Ces vérifications ont utilisé une instance MySQL 8.0.43 temporaire. La base locale `congoexchange` (MySQL 8.0.43) a ensuite été migrée et remplie avec les données de référence ; `/health/ready` répond sur cette base. La CI (`.github/workflows/api.yml`) réussit sur GitHub avec Node.js 22 et 24.
 
-### Comptes, équipe et audit, côté API (phase 2, en cours)
+### Comptes, équipe et audit, côté API (phase 2)
 
 | Élément | Vérification exécutée le 27 décembre 2026 |
 | --- | --- |
@@ -68,6 +68,29 @@ Ces vérifications ont utilisé une instance MySQL 8.0.43 temporaire. La base lo
 La CI (`.github/workflows/web.yml`) réussit sur GitHub : contrôles sur Node.js 22 et 24, parcours dans le navigateur sur Node.js 24.
 
 Écarts assumés avec les maquettes, faute de données réelles : pas de pastille de notification ni de compteur, pas de sélecteur de devise, pas d'initiales ni de carte de profil, pas de nombre de pays ni de bouton WhatsApp. Le bandeau d'accueil n'a pas encore l'image du téléphone (phase 8). L'étiquette « Annulé » utilise `text2` pour respecter le contraste AA.
+
+### Comptes, équipe et audit, côté web (phase 2)
+
+| Élément | Vérification exécutée le 27 décembre 2026 |
+| --- | --- |
+| Lint, types, build autonome | Réussis (Node.js 26 en local) |
+| Tests unitaires | 51 réussis |
+| Parcours réels, avec l'API et une base MySQL 8.0.43 temporaire | 11 réussis : inscription, code, nouvel appareil, mot de passe, application d'authentification, code de secours, lien de réinitialisation à usage unique, session fermée ailleurs ; invitation, rôle, suspension, audit, profil |
+| Parcours simulés et accessibilité (WCAG AA) | 170 réussis sur 390, 768 et 1440 px, en clair et en sombre |
+| Accès | Un agent reçoit un refus 403 sur l'audit et l'équipe, et un écran d'explication |
+| Jetons | Absents du JavaScript, du stockage et des cookies lisibles ; cookies `httpOnly` contrôlés |
+| Interface | Écrans du back-office comparés aux maquettes (1440 px en clair, 390 px en sombre) |
+
+La nouvelle étape de CI « bout-en-bout » (`.github/workflows/web.yml`) n'a pas encore tourné sur GitHub.
+
+Écarts avec les maquettes, à valider :
+
+- Connexion : pas d'onglet « Téléphone » (l'API n'accepte que l'email) ni de case « Rester connecté » (contraire à la déconnexion après inactivité).
+- Ajoutés sans maquette dédiée : étape « Mot de passe » de l'inscription, saisie d'un code de secours, bouton « Vérifier l'intégrité » du journal.
+- Profil client : informations en lecture seule et sans comptes Mobile Money, faute de routes dans l'API ; biométrie indiquée comme réglage de l'application mobile.
+- Rôles : la matrice montre les 41 permissions de l'API, contre 16 lignes dans la maquette.
+- Notifications de l'équipe : un réglage par canal, au lieu d'un seul interrupteur par type.
+- Journal d'audit : pas d'export, date complète sur chaque ligne.
 
 ### Socle du mobile (phase 1.3, en cours)
 
@@ -126,7 +149,7 @@ Les chemins cités dans `docs/design/INDEX.md`, `docs/design/04-ecrans-web/INDEX
 
 ## B. Travail en cours
 
-Phase 2 (identité, accès et équipe) : l'API est écrite et testée ; restent les écrans du web, puis du mobile.
+Phase 2 (identité, accès et équipe) : l'API et le web sont écrits et testés ; restent les écrans du mobile.
 
 Phase 1.3 (mobile) : le code du socle est écrit et testé ; validé sur Android ; restent le build et l'essai iOS. Les phases 1.1 (API) et 1.2 (web) sont terminées. La phase 0 reste ouverte : elle attend les validations de l'annexe A de `CLAUDE.md`.
 
@@ -156,9 +179,8 @@ API et web en place. Pour terminer le mobile (1.3) :
 
 | Tâche | Prérequis | Résultat attendu |
 | --- | --- | --- |
-| Web : inscription, connexion, mot de passe oublié, sécurité du compte | API de la phase 2 | Écrans conformes aux maquettes, parcours testés |
-| Back-office : connexion, équipe et rôles, mon profil, journal d'audit | API de la phase 2 | Idem, avec affichage selon les permissions |
-| Mobile : présentation, inscription, connexion, code, sécurité, biométrie | API de la phase 2 ; réponse sur les champs prénom et nom | Idem, essai sur téléphone |
+| Valider les écarts du web avec les maquettes | Retour du propriétaire | Écarts confirmés ou corrigés |
+| Mobile : présentation, inscription, connexion, code, sécurité, biométrie | API de la phase 2 ; réponse sur les champs prénom et nom | Écrans conformes aux maquettes, parcours testés, essai sur téléphone |
 
 ---
 
@@ -180,3 +202,4 @@ API et web en place. Pour terminer le mobile (1.3) :
 | 27/12/2026 | Socle du mobile : Expo, tokens et thèmes, deux langues, composants de base, barre du bas et feuille « Échanger », hors connexion, client d'API typé, icônes, profils EAS, tests et CI ; reste à essayer sur appareil. |
 | 27/12/2026 | Projet EAS créé et premier build Android de test réussi. |
 | 27/12/2026 | API de la phase 2 : comptes clients, sessions, validation en deux étapes, équipe, permissions, journal d'audit chaîné. |
+| 27/12/2026 | Web de la phase 2 : comptes clients, sécurité, connexion de l'équipe, menu selon les permissions, équipe et rôles, mon profil, journal d'audit ; parcours testés contre la véritable API. |
