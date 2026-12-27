@@ -247,7 +247,7 @@ apps/web/
       ui/              composants génériques issus du design system
       marque/ commun/  logo, éléments partagés entre les espaces
       public/ client/ admin/   composants métier
-      auth/ securite/ session/ equipe/ audit/
+      auth/ securite/ session/ equipe/ audit/ configuration/
     hooks/  i18n/  config/  lib/api/ (types générés)  lib/auth/  lib/format/  lib/permissions/  styles/tokens.css
     messages/          fr.json, en.json
     proxy.ts           langue selon l'adresse
@@ -631,7 +631,7 @@ docs: met à jour la feuille de route
 
 ## 17. État actuel du développement
 
-Au 27 décembre 2026, la conception est terminée, les socles de l'API, du web et du mobile sont en place, et la phase 2 (comptes, équipe, permissions, audit) est écrite pour l'API, le web et le mobile. La phase 3 (configuration et référentiels) est écrite pour l'API ; le web et le mobile restent à faire. Le mobile a été essayé sur un téléphone Android, pas encore sur iOS.
+Au 27 décembre 2026, la conception est terminée, les socles de l'API, du web et du mobile sont en place, et la phase 2 (comptes, équipe, permissions, audit) est écrite pour l'API, le web et le mobile. La phase 3 (configuration et référentiels) est écrite pour l'API et le web ; le mobile reste à faire. Le mobile a été essayé sur un téléphone Android, pas encore sur iOS.
 
 | Élément | État | Emplacement |
 | --- | --- | --- |
@@ -642,13 +642,14 @@ Au 27 décembre 2026, la conception est terminée, les socles de l'API, du web e
 | Maquettes web | 116 écrans, 3 formats, 2 thèmes | `docs/design/04-ecrans-web` |
 | Base de données v1.0 | Schéma chargé et testé sur MySQL 8.0 dans un environnement de test, pas encore en production | `docs/base-de-donnees` |
 | `apps/api` | Socle de la phase 1.1, phase 2 (CI réussie sur Node.js 22 et 24) et phase 3 | `apps/api` |
-| `apps/web` | Socle de la phase 1.2 et écrans de la phase 2, CI réussie sur Node.js 22 et 24 | `apps/web` |
+| `apps/web` | Socle de la phase 1.2, écrans de la phase 2 (CI réussie sur Node.js 22 et 24) et de la phase 3 | `apps/web` |
 | `apps/mobile` | Socle de la phase 1.3 et écrans de la phase 2, CI réussie sur Node.js 24, essayés sur un téléphone Android ; restent le build et l'essai iOS | `apps/mobile` |
 | Déploiement, configuration cPanel | Non commencés | |
 
 Incohérences repérées, à traiter en phase 0 :
 
 - Dans les tokens clairs, `text3` sur `surface2` donne un contraste de 4,497 pour 4,5 exigé : assombrir légèrement `text3` à la prochaine révision du design system.
+- Les bandeaux de maintenance du web n'ont pas de maquette : ils reprennent le composant d'alerte du design system, à valider.
 - Le menu mobile ouvert du site public n'a pas de maquette : celui du socle reprend le style du menu du back-office, à valider.
 - Les maquettes mobiles sont au format Android : définir les adaptations iOS (zones sûres, retour par geste, feuilles natives) sans nouvelles maquettes complètes.
 - Les captures d'écran demandées par les stores ne sont pas préparées ; les icônes et l'écran de démarrage le sont.
@@ -662,6 +663,8 @@ Côté API, la phase 2 est implémentée et testée : inscription, vérification
 La phase 3 de l'API est aussi implémentée et testée : lecture publique des paramètres, pays, opérateurs, devises, cryptos, réseaux et plafonds ; pour l'équipe, demandes de modification, approbation, refus, annulation, historique et restauration, sur les paramètres et les référentiels ; modèles de messages avec envoi d'essai. Le mode maintenance est un réglage lu par les applications : le blocage des opérations par l'API vient avec elles (phase 6).
 
 Côté web, les écrans de la phase 2 utilisent cette API : inscription, connexion, mot de passe oublié, profil et sécurité du client (mot de passe, appareils, application d'authentification, codes de secours) ; connexion et invitation de l'équipe, menu selon les permissions, équipe et rôles, « Mon profil », journal d'audit et son détail.
+
+Les écrans de la phase 3 aussi : taux et frais, règles et limites, pays et opérateurs, cryptos et réseaux, paramètres généraux, modèles de messages, modifications (approbation, refus, annulation, restauration), moyens de paiement, réglage de la version de l'application. Un bandeau annonce la maintenance prévue ou en cours sur le site public, à la connexion et dans l'espace client.
 
 Côté mobile, les écrans de la phase 2 utilisent cette API : présentation, inscription, connexion, mot de passe oublié, profil, informations, sécurité (mot de passe, appareils, application d'authentification, codes de secours), déverrouillage biométrique et verrouillage après inactivité. La vérification d'identité affiche « en cours de construction ».
 
@@ -688,7 +691,7 @@ Le détail, l'ordre et les dépendances sont dans la section 20.
 | Socle (structure, configuration, erreurs, journaux, CI) | Fait | Fait | Fait | Fait sur Android, à valider sur iOS |
 | Authentification et sessions | Fait | Fait | Fait | Fait sur Android, à valider sur iOS |
 | Équipe, rôles, permissions, audit | Fait | | Fait (export du journal à faire) | |
-| Configuration et référentiels | Fait | | À faire | À faire (maintenance, mise à jour) |
+| Configuration et référentiels | Fait | Fait (bandeaux de maintenance) | Fait | À faire (maintenance, mise à jour) |
 | Cours et marchés | À faire | À faire | | À faire |
 | Registre et portefeuille | À faire | À faire | À faire | À faire |
 | KYC et fichiers | À faire | À faire | À faire | À faire |
@@ -829,6 +832,7 @@ Chaque phase indique l'application concernée, ses dépendances et ses critères
 | D14 | Limites de requêtes de l'API | Par minute et par adresse IP : 300 (`LIMITE_REQUETES_PAR_MINUTE`) et 20 pour la connexion et les codes (`LIMITE_AUTHENTIFICATION_PAR_MINUTE`), valeurs estimées | Phase 11 |
 | D15 | Règles des comptes | Confirmer les valeurs estimées : session de 30 jours au maximum, 5 essais par code, 5 codes par heure | Phase 11 |
 | D16 | Envoi des emails | Serveur SMTP et adresse d'expédition | Phase 11 |
+| D17 | Frais de dépôt | La maquette « Taux et frais » montre un frais de dépôt, sans paramètre dans la base ; affiché « À définir » en attendant : gratuit, ou nouveau paramètre | Phase 6 |
 
 ---
 
@@ -874,3 +878,5 @@ Chaque phase indique l'application concernée, ses dépendances et ses critères
 | 27/12/2026 | Configuration : une seule demande en attente par réglage ; l'approbation est refusée si la valeur a changé entre-temps. |
 | 27/12/2026 | Moyens de paiement : un numéro marchand ou une adresse de réserve ne se modifie pas, il se remplace ; un seul est en service par opérateur et par réseau. Une adresse n'est activée qu'une fois testée. |
 | 27/12/2026 | Mobile : sous la version minimale, l'application est bloquée ; « mise à jour forcée » bloque aussi toute version plus ancienne que la dernière publiée. |
+| 27/12/2026 | Web : les réglages modifiés sur un écran sont envoyés ensemble, avec un seul motif ; un réglage en attente d'approbation est verrouillé jusqu'à la décision. |
+| 27/12/2026 | Web : dans les textes mis en forme, l'italique s'écrit entre tirets bas ; l'étoile simple reste un caractère, car les codes à composer en contiennent (`*501#`). |

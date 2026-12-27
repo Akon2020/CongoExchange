@@ -113,6 +113,28 @@ La CI (`.github/workflows/web.yml`) réussit sur GitHub, y compris la nouvelle �
 - Notifications de l'équipe : un réglage par canal, au lieu d'un seul interrupteur par type.
 - Journal d'audit : pas d'export, date complète sur chaque ligne.
 
+### Configuration et référentiels, côté web (phase 3)
+
+| Élément | Vérification exécutée le 27 décembre 2026 |
+| --- | --- |
+| Lint, types, build autonome | Réussis (Node.js 26 en local) |
+| Tests unitaires | 64 réussis |
+| Parcours réels, avec l'API et une base MySQL 8.0.43 temporaire | 14 réussis : les 11 de la phase 2, puis une demande sensible approuvée par une autre personne et restaurée, la maintenance annoncée sur le site, un message d'essai envoyé |
+| Parcours simulés et accessibilité (WCAG AA) | 245 réussis sur 390, 768 et 1440 px, en clair et en sombre ; 1 sans objet sur mobile |
+| Quatre yeux | Une demande de Finance ne change rien tant qu'un Super administrateur ne l'a pas approuvée ; le demandeur ne voit pas le bouton « Approuver » |
+| Interface | 9 écrans comparés aux maquettes (1440, 768 et 390 px, clair et sombre) |
+
+Écrans : taux et frais, règles et limites, pays et opérateurs, cryptos et réseaux, paramètres généraux, modèles de messages, modifications, moyens de paiement, version de l'application. Un bandeau annonce la maintenance prévue ou en cours sur le site public, à la connexion et dans l'espace client.
+
+Écarts avec les maquettes, à valider, en plus de ceux de l'API :
+
+- Bandeaux de maintenance : aucune maquette web ; ils reprennent le composant d'alerte du design system.
+- Frais de dépôt : la maquette en montre un, la base n'a pas de paramètre ; l'écran affiche « À définir » (D17).
+- Moyens de paiement : pas de soldes, qui viendront avec le registre (phase 4).
+- « Versions des apps » se limite au réglage de la mise à jour ; les statistiques viendront avec la supervision (phase 9).
+- Paramètres généraux : les réglages des comptes, des fichiers et des exports s'ajoutent à ceux de la maquette.
+- Ajoutés sans maquette dédiée : « Ajouter un réseau », « J'ai testé cette adresse », aperçu des instructions de paiement, feuille de modification sur mobile.
+
 ### Socle du mobile (phase 1.3, en cours)
 
 | Élément | Vérification exécutée le 27 décembre 2026 |
@@ -182,6 +204,7 @@ Les chemins cités dans `docs/design/INDEX.md`, `docs/design/04-ecrans-web/INDEX
 ### Problèmes encore présents
 
 - La documentation Word de la base ne décrit pas encore les ajouts des phases 2 et 3 (table `verrous`, colonnes de sécurité, 8 paramètres, colonnes de `modificationsParametres`) ; le schéma SQL est à jour.
+- La CI de l'API a échoué sur le commit `c48ab44` : selon le fuseau horaire du serveur, le taux de change en vigueur était mal choisi. Corrigé dans `480dd67`, à confirmer par la prochaine exécution.
 - Aucun serveur d'envoi d'emails n'est choisi (D16) : en développement, les emails sont écrits dans `apps/api/tmp/courriels`.
 - Maquettes au format Android uniquement ; adaptations iOS à définir (D9).
 - `npm audit` signale 7 vulnérabilités modérées dans les dépendances de Sequelize 6 et sequelize-cli (`uuid`, `minimatch`) ; la seule correction proposée est un retour à d'anciennes versions.
@@ -195,7 +218,7 @@ Les chemins cités dans `docs/design/INDEX.md`, `docs/design/04-ecrans-web/INDEX
 
 ## B. Travail en cours
 
-Phase 3 (configuration et référentiels) : l'API est écrite et testée ; suivent les écrans de configuration du back-office, puis les écrans de maintenance et de mise à jour du mobile.
+Phase 3 (configuration et référentiels) : l'API et le web sont écrits et testés ; suivent les écrans de maintenance et de mise à jour du mobile.
 
 Phase 2 (identité, accès et équipe) : l'API, le web et le mobile sont écrits et testés, et le mobile est essayé sur un téléphone Android ; restent l'essai iOS et la validation des écarts avec les maquettes.
 
@@ -235,7 +258,8 @@ API et web en place. Pour terminer le mobile (1.3) :
 
 | Tâche | Prérequis | Résultat attendu |
 | --- | --- | --- |
-| Écrans de configuration du back-office | API de la phase 3 | Taux et frais, règles et limites, pays et opérateurs, cryptos et réseaux, moyens de paiement, paramètres généraux, modèles de messages, modifications |
+| Valider les écarts des écrans de configuration avec les maquettes | Retour du propriétaire | Écarts confirmés ou corrigés |
+| Décider du frais de dépôt (D17) | Retour du propriétaire | Gratuit, ou nouveau paramètre |
 | Écrans mobiles de maintenance et de mise à jour | API de la phase 3 | Version inférieure à la version minimale bloquée |
 | Confirmer les valeurs estimées (D12) | Retour du propriétaire | Valeurs corrigées dans le back-office |
 | Saisir les taux manquants (GNF, NGN, AOA, DZD, MAD, TND) | Retour de Finance | Un taux par devise |
@@ -266,3 +290,5 @@ API et web en place. Pour terminer le mobile (1.3) :
 | 27/12/2026 | API : interblocages entre clients simultanés corrigés. |
 | 27/12/2026 | Build Android de développement et essai des comptes sur téléphone réussis. |
 | 27/12/2026 | API de la phase 3 : réglages publics, demandes de modification avec approbation et restauration, référentiels, moyens de paiement, modèles de messages. |
+| 27/12/2026 | API : le taux de change en vigueur ne dépend plus du fuseau horaire du serveur. |
+| 27/12/2026 | Web de la phase 3 : écrans de configuration du back-office, moyens de paiement, approbation des modifications, bandeaux de maintenance ; parcours testés contre la véritable API. |
