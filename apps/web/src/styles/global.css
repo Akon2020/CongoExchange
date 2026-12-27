@@ -1,0 +1,64 @@
+@import 'tailwindcss';
+@import './tokens.css';
+
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+@theme inline {
+  /* Vert de succès sur une surface dont la couleur ne suit pas le thème. */
+  --color-success-clair: #087a45;
+  --color-success-sombre: #2bd083;
+  --font-sans: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  body {
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-variant-numeric: tabular-nums;
+  }
+
+  :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+
+  button:not(:disabled),
+  summary,
+  label:has(input:not(:disabled)) {
+    cursor: pointer;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after,
+    ::backdrop {
+      animation-duration: 1ms !important;
+      transition-duration: 1ms !important;
+    }
+  }
+}
+
+@utility fond-nuit {
+  background: radial-gradient(
+    120% 120% at 70% 0%,
+    var(--color-hero-gradient-1),
+    var(--color-hero-gradient-2) 45%,
+    var(--color-night-deep)
+  );
+}
+
+@utility conteneur {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 75rem;
+  padding-inline: 1.25rem;
+
+  @variant tablette {
+    padding-inline: 2rem;
+  }
+}

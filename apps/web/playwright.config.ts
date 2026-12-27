@@ -1,0 +1,31 @@
+import { defineConfig } from '@playwright/test';
+
+const PORT = 3100;
+
+const formats = {
+  mobile: { width: 390, height: 844 },
+  tablette: { width: 768, height: 1024 },
+  bureau: { width: 1440, height: 960 },
+};
+
+/** Les parcours s'exécutent sur le résultat de `npm run build`, comme en production. */
+export default defineConfig({
+  testDir: 'tests/parcours',
+  fullyParallel: true,
+  forbidOnly: Boolean(process.env.CI),
+  reporter: process.env.CI ? 'github' : 'list',
+  use: { baseURL: `http://localhost:${PORT}`, trace: process.env.CI ? 'retain-on-failure' : 'off' },
+  webServer: {
+    command: 'npm start',
+    env: { PORT: String(PORT) },
+    url: `http://localhost:${PORT}`,
+  },
+  projects: Object.entries(formats).flatMap(([format, viewport]) =>
+    (['light', 'dark'] as const).map((colorScheme) => ({
+      name: `${format}-${colorScheme === 'light' ? 'clair' : 'sombre'}`,
+      // La navigation ne dépend pas du thème : elle est vérifiée en clair seulement.
+      testIgnore: colorScheme === 'dark' ? /navigation\.spec/ : [],
+      use: { viewport, colorScheme },
+    })),
+  ),
+});

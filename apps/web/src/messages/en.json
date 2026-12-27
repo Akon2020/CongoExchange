@@ -1,0 +1,200 @@
+{
+  "commun": {
+    "marque": "Congo Exchange",
+    "langue": "Language",
+    "allerAuContenu": "Skip to content",
+    "fermer": "Close",
+    "ouvrirMenu": "Open the menu",
+    "menu": "Menu",
+    "retourAccueil": "Back to home",
+    "contacterAssistance": "Contact support",
+    "seConnecter": "Log in",
+    "creerCompte": "Create an account",
+    "enConstruction": {
+      "titre": "Screen under construction",
+      "texte": "The content of this page is not available yet."
+    }
+  },
+  "metadonnees": {
+    "titre": "Congo Exchange: crypto and Mobile Money in Africa",
+    "description": "Buy and sell crypto with your Mobile Money. Fees are shown before every transaction."
+  },
+  "theme": {
+    "changer": "Change theme",
+    "system": "System theme",
+    "light": "Light theme",
+    "dark": "Dark theme"
+  },
+  "erreurs": {
+    "introuvable": {
+      "titre": "This page does not exist",
+      "texte": "The address may be incorrect or the page may have moved."
+    },
+    "inattendue": {
+      "titre": "Something went wrong",
+      "texte": "The page could not be displayed. No transaction was started.",
+      "reessayer": "Try again"
+    }
+  },
+  "public": {
+    "navigation": {
+      "libelle": "Main navigation",
+      "fonctionnement": "How it works",
+      "tarifs": "Pricing",
+      "pays": "Countries",
+      "securite": "Security",
+      "faq": "FAQ"
+    },
+    "accueil": {
+      "titre": "Buy and sell your crypto with your <accent>Mobile Money</accent>",
+      "texte": "USDT, Bitcoin, Ethereum and more, paid with Airtel Money, M-Pesa, Orange Money or MTN MoMo. Fees are shown before every transaction.",
+      "creerCompte": "Create a free account",
+      "voirTarifs": "View pricing",
+      "atoutFrais": "Fees shown before payment",
+      "atoutSuivi": "Every step tracked",
+      "atoutAssistance": "WhatsApp support"
+    },
+    "pied": {
+      "slogan": "The African gateway to digital assets.",
+      "ecrire": "Write to us",
+      "produit": "Product",
+      "acheter": "Buy crypto",
+      "vendre": "Sell crypto",
+      "tarifs": "Pricing",
+      "pays": "Countries served",
+      "parrainage": "Referral",
+      "entreprise": "Company",
+      "aPropos": "About",
+      "partenaire": "Become a partner",
+      "contact": "Contact",
+      "legal": "Legal",
+      "conditions": "Terms and conditions",
+      "confidentialite": "Privacy policy",
+      "risques": "Risk warning",
+      "avertissement": "Cryptocurrencies are volatile assets: their value can fall sharply. Only invest what you can afford to lose.",
+      "droits": "© 2026 Congo Exchange · Fold Company SARL, Democratic Republic of the Congo."
+    }
+  },
+  "authentification": {
+    "panneau": {
+      "titre": "The African gateway to digital assets",
+      "texte": "Buy and sell your crypto with Mobile Money, with full transparency.",
+      "frais": "Fees shown",
+      "suivi": "Step-by-step tracking",
+      "exempleTitre": "Purchase of 50 USDT",
+      "exempleTotal": "Total paid 52.50 USD"
+    },
+    "connexion": {
+      "titre": "Welcome back",
+      "texte": "Log in to follow your transactions."
+    }
+  },
+  "client": {
+    "navigation": {
+      "libelle": "Client area navigation",
+      "accueil": "Home",
+      "tableauDeBord": "Dashboard",
+      "marches": "Markets",
+      "portefeuille": "Wallet",
+      "activite": "Activity",
+      "parrainage": "Referral",
+      "profil": "Profile",
+      "assistance": "Support",
+      "notifications": "Notifications",
+      "rechercher": "Search a crypto or a transaction"
+    },
+    "echanger": {
+      "bouton": "Trade",
+      "titre": "What would you like to do?",
+      "acheter": {
+        "titre": "Buy",
+        "texte": "With Mobile Money"
+      },
+      "vendre": {
+        "titre": "Sell",
+        "texte": "To Mobile Money"
+      },
+      "convertir": {
+        "titre": "Convert",
+        "texte": "One crypto to another"
+      },
+      "envoyer": {
+        "titre": "Send",
+        "texte": "Transfer between countries"
+      },
+      "deposer": {
+        "titre": "Deposit",
+        "texte": "USDT from a wallet"
+      },
+      "retirer": {
+        "titre": "Withdraw",
+        "texte": "To Mobile Money or crypto"
+      }
+    }
+  },
+  "admin": {
+    "enseigne": "Back office · {environnement}",
+    "environnements": {
+      "local": "Local",
+      "preproduction": "Staging",
+      "production": "Production"
+    },
+    "rechercher": "Client, order, TXID, reference",
+    "navigation": {
+      "libelle": "Back office navigation",
+      "notifications": "Notifications",
+      "tableauDeBord": "Dashboard",
+      "operations": "Operations",
+      "fileValidation": "Validation queue",
+      "depots": "Deposits",
+      "retraits": "Withdrawals",
+      "transferts": "Transfers",
+      "litiges": "Disputes and refunds",
+      "clients": "Clients",
+      "utilisateurs": "Users",
+      "kyc": "KYC checks",
+      "support": "Support",
+      "finance": "Finance",
+      "moyensPaiement": "Payment methods",
+      "rapprochement": "Reconciliation",
+      "rapports": "Reports",
+      "croissance": "Growth",
+      "parrainage": "Referral",
+      "annonces": "Announcements",
+      "contenus": "Site content",
+      "configuration": "Configuration",
+      "tauxFrais": "Rates and fees",
+      "reglesLimites": "Rules and limits",
+      "paysOperateurs": "Countries and operators",
+      "cryptosReseaux": "Cryptos and networks",
+      "parametresGeneraux": "General settings",
+      "modelesMessages": "Message templates",
+      "modifications": "Changes",
+      "supervision": "Monitoring",
+      "sante": "Service health",
+      "metriques": "API metrics",
+      "journaux": "Logs",
+      "traces": "Traces",
+      "erreurs": "Errors",
+      "alertes": "Alerts and incidents",
+      "taches": "Tasks and queues",
+      "securite": "Security",
+      "analytique": "Analytics",
+      "versions": "App versions",
+      "administration": "Administration",
+      "equipe": "Team and roles",
+      "audit": "Audit log"
+    }
+  },
+  "statuts": {
+    "initie": "Initiated",
+    "enAttentePaiement": "Awaiting payment",
+    "paiementDeclare": "Payment declared",
+    "enVerification": "Under review",
+    "enTraitement": "Processing",
+    "termine": "Completed",
+    "confirme": "Confirmed",
+    "echoue": "Failed",
+    "annule": "Cancelled"
+  }
+}
