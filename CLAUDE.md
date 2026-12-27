@@ -631,7 +631,7 @@ Au 27 décembre 2026, la conception est terminée et les socles de l'API, du web
 | Base de données v1.0 | Schéma chargé et testé sur MySQL 8.0 dans un environnement de test, pas encore en production | `docs/base-de-donnees` |
 | `apps/api` | Socle de la phase 1.1, CI réussie sur Node.js 22 et 24 | `apps/api` |
 | `apps/web` | Socle de la phase 1.2, CI réussie sur Node.js 22 et 24 | `apps/web` |
-| `apps/mobile` | Socle de la phase 1.3 écrit ; restent le démarrage sur Android et iOS et les builds EAS `preview` | `apps/mobile` |
+| `apps/mobile` | Socle de la phase 1.3 écrit, CI réussie sur Node.js 24 ; restent le démarrage sur Android et iOS et les builds EAS `preview` | `apps/mobile` |
 | Déploiement, configuration cPanel | Non commencés | |
 
 Incohérences repérées, à traiter en phase 0 :
