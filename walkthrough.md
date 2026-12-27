@@ -32,7 +32,7 @@ Conception (livrables documentaires, aucun code) :
 | Données de référence | Identiques au SQL de référence |
 | API compilée | `/health/ready` et `/api/docs` contrôlés sur l'API démarrée |
 
-Ces vérifications ont utilisé une instance MySQL 8.0.43 temporaire. La base locale `congoexchange` n'a pas encore été migrée, et la CI (`.github/workflows/api.yml`) n'a pas encore tourné sur GitHub.
+Ces vérifications ont utilisé une instance MySQL 8.0.43 temporaire. La base locale `congoexchange` (MySQL 8.0.43) a ensuite été migrée et remplie avec les données de référence ; `/health/ready` répond sur cette base. La CI (`.github/workflows/api.yml`) n'a pas encore tourné sur GitHub.
 
 ### Éléments techniques configurés
 
@@ -75,7 +75,7 @@ Les chemins cités dans `docs/design/INDEX.md`, `docs/design/04-ecrans-web/INDEX
 
 ## B. Travail en cours
 
-Phase 1.1 (API) : reste à migrer la base locale et à confirmer la CI sur GitHub. La phase 0 reste ouverte : elle attend les validations de l'annexe A de `CLAUDE.md`.
+Phase 1.1 (API) : reste à confirmer la CI sur GitHub. La phase 0 reste ouverte : elle attend les validations de l'annexe A de `CLAUDE.md`.
 
 ---
 

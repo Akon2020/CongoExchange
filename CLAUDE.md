@@ -785,7 +785,7 @@ Chaque phase indique l'application concernée, ses dépendances et ses critères
 
 | N° | Décision | Proposition | Bloque |
 | --- | --- | --- | --- |
-| D1 | Hébergement cPanel : version Node.js (22.13 au minimum), SSH, mémoire, cron, nombre d'applications Node ; MySQL 8.0 et non MariaDB, droit de créer des déclencheurs | Vérifier chez l'hébergeur ; le socle de l'API vise Node.js 22 et 24 en attendant | Phase 11 |
+| D1 | Hébergement cPanel : version Node.js (22.13 au minimum), SSH, mémoire, cron, nombre d'applications Node ; MySQL 8.0 et non MariaDB, droit de créer des déclencheurs (`SUPER` ou `log_bin_trust_function_creators` si la journalisation binaire est active) | Vérifier chez l'hébergeur ; le socle de l'API vise Node.js 22 et 24 en attendant | Phase 11 |
 | D2 | Domaines et back-office | Web sur `congo-exchange.com`, API sur `api.congo-exchange.com`, back-office sous `/admin` ou sur `admin.congo-exchange.com` | Phases 1 et 11 |
 | D3 | File de tâches et tâches planifiées | File en table MySQL et cron cPanel, faute de Redis | Phases 1 et 6 |
 | D4 | Outil de supervision | Service externe pour journaux, traces et erreurs | Phase 9 |

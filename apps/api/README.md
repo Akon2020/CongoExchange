@@ -10,7 +10,7 @@ Prérequis : Node.js 22.13 ou plus récent, MySQL 8.0.
 
 1. `npm ci`
 2. Copier `.env.example` en `.env` et renseigner `BD_UTILISATEUR` et `BD_MOT_DE_PASSE`.
-3. `npm run build`, puis `npm run db:migrate` et `npm run db:seed` sur une base vide.
+3. `npm run build`, puis `npm run db:migrate` et `npm run db:seed` sur une base vide, créée en `utf8mb4_unicode_ci`. Si la journalisation binaire de MySQL est active, le compte des migrations doit avoir le droit `SUPER`, ou le serveur l'option `log_bin_trust_function_creators`, pour créer les déclencheurs.
 4. `npm run dev` : API sur `http://localhost:4000`, Swagger UI sur `/api/docs`.
 
 ## Commandes
