@@ -631,7 +631,7 @@ Au 27 décembre 2026, la conception est terminée et les socles de l'API, du web
 | Base de données v1.0 | Schéma chargé et testé sur MySQL 8.0 dans un environnement de test, pas encore en production | `docs/base-de-donnees` |
 | `apps/api` | Socle de la phase 1.1, CI réussie sur Node.js 22 et 24 | `apps/api` |
 | `apps/web` | Socle de la phase 1.2, CI réussie sur Node.js 22 et 24 | `apps/web` |
-| `apps/mobile` | Socle de la phase 1.3 écrit, CI réussie sur Node.js 24 ; restent le démarrage sur Android et iOS et les builds EAS `preview` | `apps/mobile` |
+| `apps/mobile` | Socle de la phase 1.3 écrit, CI réussie sur Node.js 24 ; build EAS `preview` Android réussi ; restent les essais sur Android et iOS et le build iOS | `apps/mobile` |
 | Déploiement, configuration cPanel | Non commencés | |
 
 Incohérences repérées, à traiter en phase 0 :
@@ -665,7 +665,7 @@ Tout reste à développer, dans les trois applications. Le détail, l'ordre et l
 
 | Module | API | Web client | Back-office | Mobile |
 | --- | --- | --- | --- | --- |
-| Socle (structure, configuration, erreurs, journaux, CI) | Fait | Fait | Fait | En cours (essais sur appareil et builds EAS) |
+| Socle (structure, configuration, erreurs, journaux, CI) | Fait | Fait | Fait | En cours (essais sur appareil et build iOS) |
 | Authentification et sessions | À faire | À faire | À faire | À faire |
 | Équipe, rôles, permissions, audit | À faire | | À faire | |
 | Configuration et référentiels | À faire | | À faire | Lecture seule |
@@ -801,7 +801,7 @@ Chaque phase indique l'application concernée, ses dépendances et ses critères
 | D4 | Outil de supervision | Service externe pour journaux, traces et erreurs | Phase 9 |
 | D5 | Stockage des fichiers (KYC, preuves) | Stockage objet compatible S3, chiffré, ou dossier privé hors du site sur cPanel | Phase 5 |
 | D6 | Fournisseurs externes | Cours crypto, accès au réseau Tron, SMS, email, Expo Push | Phases 4, 6, 7 |
-| D7 | Publication mobile | Identifiant proposé `com.congoexchange.app` et nom « Congo Exchange » (définitifs après la première publication), projet EAS, comptes développeurs au nom de Fold Company SARL, autorisations réglementaires par pays | Phases 1.3 et 11 |
+| D7 | Publication mobile | Identifiant proposé `com.congoexchange.app` et nom « Congo Exchange » (définitifs après la première publication), comptes développeurs au nom de Fold Company SARL, autorisations réglementaires par pays | Phases 1.3 et 11 |
 | D9 | Adaptations iOS | Appliquer les maquettes Android avec les conventions iOS, sans nouvelles maquettes complètes | Phase 1.3 |
 | D11 | Langue des commits | Français (règle actuelle), même si la convention Conventional Commits est souvent illustrée en anglais | Toutes |
 | D12 | Valeurs par défaut estimées | Confirmer les frais de conversion et d'envoi, les taux XAF et XOF, les plafonds, les seuils, les réglages BEP20 | Phases 3 et 6 |
@@ -834,3 +834,4 @@ Chaque phase indique l'application concernée, ses dépendances et ses critères
 | 27/12/2026 | Web : adresses en français sans préfixe, anglais sous `/en`, sans détection automatique ni cookie de langue ; pages rendues en statique. |
 | 27/12/2026 | Mobile : un identifiant et un nom par environnement (suffixes `.dev` et `.preprod`), pour installer les trois versions côte à côte. |
 | 27/12/2026 | Mobile : hors connexion, une opération échoue aussitôt et n'est jamais mise en attente ni renvoyée automatiquement. |
+| 27/12/2026 | Mobile : projet EAS `congo-exchange` créé dans le compte Expo `akon1703` ; clé de signature Android gérée par EAS ; seul `apps/mobile` est envoyé (`.easignore`). |
