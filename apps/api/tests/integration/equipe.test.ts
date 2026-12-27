@@ -104,13 +104,14 @@ describe('connexion', () => {
 
   it('exige un code, valable une fois, et pose des cookies propres au back-office', async () => {
     const site = navigateur(api.app, 'backoffice');
-    const valider = async (code: string) =>
-      site('post', '/v1/equipe/auth/connexion/validation', { jetonEtape: await connecter(site), code });
-    const reponse = await valider(codeTotp(admin.secret));
+    const valider = async (saisie: string) =>
+      site('post', '/v1/equipe/auth/connexion/validation', { jetonEtape: await connecter(site), code: saisie });
+    const code = codeTotp(admin.secret);
+    const reponse = await valider(code);
     expect(conforme(schemaConnexionEquipe, reponse.body)).not.toHaveProperty('jetons');
     const noms = (reponse.headers['set-cookie'] as unknown as string[]).map((c) => c.split('=')[0]);
     expect(noms).toEqual(['ce_equipe_acces', 'ce_equipe_rafraichissement']);
-    expect(codeErreur(await valider(codeTotp(admin.secret)))).toBe('CODE_INVALIDE');
+    expect(codeErreur(await valider(code))).toBe('CODE_INVALIDE');
     expect((await valider(admin.codesSecours[0] ?? '')).status).toBe(200);
     await site('post', '/v1/equipe/auth/rafraichissement').expect(200);
     await site('get', '/v1/compte').expect(401);

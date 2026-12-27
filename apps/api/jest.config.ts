@@ -1,5 +1,8 @@
 import type { Config } from 'jest';
 
+// Même fuseau que la CI et le serveur : une erreur de fuseau ne doit pas rester cachée sur un poste.
+process.env.TZ = 'UTC';
+
 const commun = {
   testEnvironment: 'node',
   transform: { '^.+\\.ts$': '@swc/jest' },

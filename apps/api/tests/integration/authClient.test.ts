@@ -467,10 +467,9 @@ describe('sécurité du compte', () => {
     expect(codeErreur(refus)).toBe('MOT_DE_PASSE_INCORRECT');
     const preparation = await site('post', '/v1/compte/totp/preparation', { motDePasse: MOT_DE_PASSE });
     const { secret, jetonActivation } = conforme(schemaPreparationTotp, preparation.body);
-    const activation = await site('post', '/v1/compte/totp/activation', {
-      jetonActivation,
-      code: codeTotp(secret),
-    }).expect(200);
+    const code = codeTotp(secret);
+    const corps = { jetonActivation, code };
+    const activation = await site('post', '/v1/compte/totp/activation', corps).expect(200);
     const { codesSecours } = conforme(schemaCodesSecours, activation.body);
     expect(codesSecours).toHaveLength(8);
     const { totpSecretChiffre } = await utilisateur(email);
@@ -482,9 +481,9 @@ describe('sécurité du compte', () => {
       if (etape.etape !== 'totp') throw new Error(`Étape inattendue : ${etape.etape}`);
       return etape.jetonEtape;
     };
-    const valider = async (code: string) =>
-      site('post', '/v1/auth/connexion/validation', { jetonEtape: await connecter(), code });
-    expect(codeErreur(await valider(codeTotp(secret)))).toBe('CODE_INVALIDE');
+    const valider = async (saisie: string) =>
+      site('post', '/v1/auth/connexion/validation', { jetonEtape: await connecter(), code: saisie });
+    expect(codeErreur(await valider(code))).toBe('CODE_INVALIDE');
     expect((await valider(codeTotp(secret, 1))).status).toBe(200);
     const [premier = '', second = ''] = codesSecours;
     expect((await valider(premier.toLowerCase().replace('-', ''))).status).toBe(200);
