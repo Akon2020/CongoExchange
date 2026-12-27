@@ -55,6 +55,27 @@ Ces vérifications ont utilisé une instance MySQL 8.0.43 temporaire. La base lo
 - La ville d'une session n'est pas connue, faute de géolocalisation.
 - L'export du journal d'audit n'est pas développé.
 
+### Configuration et référentiels, côté API (phase 3)
+
+| Élément | Vérification exécutée le 27 décembre 2026 |
+| --- | --- |
+| Lint, types, `docs:check`, build | Réussis |
+| Tests | 85 unitaires et 91 d'intégration réussis, sur MySQL 8.0.43 temporaire |
+| Migration | Structure et données identiques au SQL de référence ; montée, descente et remontée réussies |
+| Paramètres | 50 clés, toutes avec une règle de saisie, un écran et une valeur de référence valide (contrôlé par un test) |
+| Quatre yeux | Le demandeur ne peut pas approuver (API et contrainte de la base) ; trois approbations simultanées n'appliquent la demande qu'une fois |
+| Permissions | Chaque réglage exige la permission de son écran ; numéros marchands et adresses de réserve masqués sans la permission de voir les réserves |
+| Traçabilité | Demande, application, approbation, refus et annulation dans le journal d'audit, chaîne vérifiée |
+
+Écarts à signaler avec les maquettes :
+
+- « Règles et limites » et « Pays et opérateurs » n'ont pas de champ pour le motif, obligatoire dans la base et affiché dans « Modifications » : il sera demandé à l'envoi.
+- « Devises d'affichage » d'un pays est en lecture seule : la base ne garde que la devise locale, à laquelle s'ajoute le dollar.
+- « Modifier » un numéro marchand ou « Changer » une adresse de réserve crée une nouvelle ligne et désactive l'ancienne, pour que les anciennes opérations gardent le bon numéro.
+- L'adresse de réserve doit être déclarée testée avant d'être activée : la maquette le dit, sans montrer le bouton.
+- La date d'effet choisie n'est pas proposée : une modification s'applique dès son approbation, comme sur la maquette.
+- « Source des cours crypto » n'est pas un réglage tant que le fournisseur n'est pas choisi (D6).
+
 ### Socle du web (phase 1.2)
 
 | Élément | Vérification exécutée le 27 décembre 2026 |
@@ -160,7 +181,7 @@ Les chemins cités dans `docs/design/INDEX.md`, `docs/design/04-ecrans-web/INDEX
 
 ### Problèmes encore présents
 
-- La documentation Word de la base ne décrit pas encore les ajouts de la phase 2 (table `verrous`, colonnes de sécurité, 8 paramètres) ; le schéma SQL est à jour.
+- La documentation Word de la base ne décrit pas encore les ajouts des phases 2 et 3 (table `verrous`, colonnes de sécurité, 8 paramètres, colonnes de `modificationsParametres`) ; le schéma SQL est à jour.
 - Aucun serveur d'envoi d'emails n'est choisi (D16) : en développement, les emails sont écrits dans `apps/api/tmp/courriels`.
 - Maquettes au format Android uniquement ; adaptations iOS à définir (D9).
 - `npm audit` signale 7 vulnérabilités modérées dans les dépendances de Sequelize 6 et sequelize-cli (`uuid`, `minimatch`) ; la seule correction proposée est un retour à d'anciennes versions.
@@ -173,6 +194,8 @@ Les chemins cités dans `docs/design/INDEX.md`, `docs/design/04-ecrans-web/INDEX
 ---
 
 ## B. Travail en cours
+
+Phase 3 (configuration et référentiels) : l'API est écrite et testée ; suivent les écrans de configuration du back-office, puis les écrans de maintenance et de mise à jour du mobile.
 
 Phase 2 (identité, accès et équipe) : l'API, le web et le mobile sont écrits et testés, et le mobile est essayé sur un téléphone Android ; restent l'essai iOS et la validation des écarts avec les maquettes.
 
@@ -208,6 +231,16 @@ API et web en place. Pour terminer le mobile (1.3) :
 | Valider les écarts du mobile avec les maquettes | Retour du propriétaire | Écarts confirmés ou corrigés |
 | Essayer les comptes sur un iPhone | Compte Apple Developer, build iOS | Stockage sécurisé, Face ID, clavier et parcours contrôlés |
 
+### Phase 3 : configuration et référentiels
+
+| Tâche | Prérequis | Résultat attendu |
+| --- | --- | --- |
+| Écrans de configuration du back-office | API de la phase 3 | Taux et frais, règles et limites, pays et opérateurs, cryptos et réseaux, moyens de paiement, paramètres généraux, modèles de messages, modifications |
+| Écrans mobiles de maintenance et de mise à jour | API de la phase 3 | Version inférieure à la version minimale bloquée |
+| Confirmer les valeurs estimées (D12) | Retour du propriétaire | Valeurs corrigées dans le back-office |
+| Saisir les taux manquants (GNF, NGN, AOA, DZD, MAD, TND) | Retour de Finance | Un taux par devise |
+| Saisir les numéros marchands et l'adresse de réserve TRC20 | Retour du propriétaire | Moyens de paiement en service |
+
 ---
 
 ## D. Historique de progression
@@ -232,3 +265,4 @@ API et web en place. Pour terminer le mobile (1.3) :
 | 27/12/2026 | Mobile de la phase 2 : présentation, inscription, connexion, mot de passe oublié, profil, sécurité, biométrie et verrouillage ; parcours joués contre la véritable API. |
 | 27/12/2026 | API : interblocages entre clients simultanés corrigés. |
 | 27/12/2026 | Build Android de développement et essai des comptes sur téléphone réussis. |
+| 27/12/2026 | API de la phase 3 : réglages publics, demandes de modification avec approbation et restauration, référentiels, moyens de paiement, modèles de messages. |

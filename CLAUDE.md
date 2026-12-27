@@ -342,7 +342,7 @@ Français par défaut, anglais disponible. Aucun texte en dur dans les composant
 
 - Schéma : `docs/base-de-donnees/congo-exchange-base-de-donnees.sql` (MySQL 8, InnoDB, `utf8mb4_unicode_ci`, base `congoExchange`).
 - Description table par table : `docs/base-de-donnees/congo-exchange-base-de-donnees.docx`.
-- Contenu : 83 tables, 17 domaines, 784 colonnes, 150 clés étrangères, 6 déclencheurs d'ajout seul, 2 vues, données de référence.
+- Contenu : 83 tables, 17 domaines, 787 colonnes, 150 clés étrangères, 6 déclencheurs d'ajout seul, 2 vues, données de référence.
 - La première migration Sequelize doit reproduire exactement ce schéma ; les évolutions suivantes passent par des migrations réversibles, et ce document SQL est mis à jour en même temps.
 
 ### 8.2 Domaines
@@ -386,7 +386,9 @@ Contraintes CHECK : deux validations d'un retrait par deux membres différents ;
 
 ### 8.6 Paramètres et valeurs par défaut
 
-Les règles métier sont dans `parametres` (clé, portée globale ou pays, valeur JSON, sensible, public) et leurs changements dans `modificationsParametres`. Le code lit `ConfigService.get('frais.achat.pourcentage', { pays })`, avec un cache invalidé à chaque approbation. Les paramètres « publics » sont servis par `GET /v1/config/public`.
+Les règles métier sont dans `parametres` (clé, portée globale ou pays, valeur JSON, sensible, public) et leurs changements dans `modificationsParametres`. Le code lit `ConfigService.get('frais.achat.pourcentage', { pays })`, avec un cache invalidé à chaque approbation (30 secondes au plus dans les autres processus de l'API). Les paramètres « publics » sont servis par `GET /v1/config/public`.
+
+Les référentiels (taux, pays, opérateurs, comptes marchands, cryptos, réseaux, adresses de réserve, plafonds) suivent le même chemin : une demande dans `modificationsParametres` (colonnes `entite`, `idEntite`, `nature`), toujours approuvée par une autre personne. Aucune route n'écrit directement dans ces tables. Un nouveau paramètre exige une ligne dans la base et sa règle de saisie dans `apps/api/src/modules/configuration/parametres.ts` ; un test signale l'oubli.
 
 | Clé | Valeur par défaut | Approbation | Public |
 | --- | --- | --- | --- |
@@ -629,7 +631,7 @@ docs: met à jour la feuille de route
 
 ## 17. État actuel du développement
 
-Au 27 décembre 2026, la conception est terminée, les socles de l'API, du web et du mobile sont en place, et la phase 2 (comptes, équipe, permissions, audit) est écrite pour l'API, le web et le mobile. Le mobile a été essayé sur un téléphone Android, pas encore sur iOS.
+Au 27 décembre 2026, la conception est terminée, les socles de l'API, du web et du mobile sont en place, et la phase 2 (comptes, équipe, permissions, audit) est écrite pour l'API, le web et le mobile. La phase 3 (configuration et référentiels) est écrite pour l'API ; le web et le mobile restent à faire. Le mobile a été essayé sur un téléphone Android, pas encore sur iOS.
 
 | Élément | État | Emplacement |
 | --- | --- | --- |
@@ -639,7 +641,7 @@ Au 27 décembre 2026, la conception est terminée, les socles de l'API, du web e
 | Maquettes mobiles | 107 écrans, clair et sombre | `docs/design/03-ecrans-mobile` |
 | Maquettes web | 116 écrans, 3 formats, 2 thèmes | `docs/design/04-ecrans-web` |
 | Base de données v1.0 | Schéma chargé et testé sur MySQL 8.0 dans un environnement de test, pas encore en production | `docs/base-de-donnees` |
-| `apps/api` | Socle de la phase 1.1 et phase 2, CI réussie sur Node.js 22 et 24 | `apps/api` |
+| `apps/api` | Socle de la phase 1.1, phase 2 (CI réussie sur Node.js 22 et 24) et phase 3 | `apps/api` |
 | `apps/web` | Socle de la phase 1.2 et écrans de la phase 2, CI réussie sur Node.js 22 et 24 | `apps/web` |
 | `apps/mobile` | Socle de la phase 1.3 et écrans de la phase 2, CI réussie sur Node.js 24, essayés sur un téléphone Android ; restent le build et l'essai iOS | `apps/mobile` |
 | Déploiement, configuration cPanel | Non commencés | |
@@ -655,7 +657,9 @@ Incohérences repérées, à traiter en phase 0 :
 
 ## 18. Fonctionnalités déjà implémentées
 
-Côté API, la phase 2 est implémentée et testée : inscription, vérification de l'email, connexion, code sur nouvel appareil, sessions et appareils, mot de passe oublié, blocage, application d'authentification et codes de secours ; équipe (invitation, première connexion, rôles, suspension), permissions sur chaque route, journal d'audit chaîné et vérifiable, « Mon profil » ; lecture des pays et des paramètres publics.
+Côté API, la phase 2 est implémentée et testée : inscription, vérification de l'email, connexion, code sur nouvel appareil, sessions et appareils, mot de passe oublié, blocage, application d'authentification et codes de secours ; équipe (invitation, première connexion, rôles, suspension), permissions sur chaque route, journal d'audit chaîné et vérifiable, « Mon profil ».
+
+La phase 3 de l'API est aussi implémentée et testée : lecture publique des paramètres, pays, opérateurs, devises, cryptos, réseaux et plafonds ; pour l'équipe, demandes de modification, approbation, refus, annulation, historique et restauration, sur les paramètres et les référentiels ; modèles de messages avec envoi d'essai. Le mode maintenance est un réglage lu par les applications : le blocage des opérations par l'API vient avec elles (phase 6).
 
 Côté web, les écrans de la phase 2 utilisent cette API : inscription, connexion, mot de passe oublié, profil et sécurité du client (mot de passe, appareils, application d'authentification, codes de secours) ; connexion et invitation de l'équipe, menu selon les permissions, équipe et rôles, « Mon profil », journal d'audit et son détail.
 
@@ -684,7 +688,7 @@ Le détail, l'ordre et les dépendances sont dans la section 20.
 | Socle (structure, configuration, erreurs, journaux, CI) | Fait | Fait | Fait | Fait sur Android, à valider sur iOS |
 | Authentification et sessions | Fait | Fait | Fait | Fait sur Android, à valider sur iOS |
 | Équipe, rôles, permissions, audit | Fait | | Fait (export du journal à faire) | |
-| Configuration et référentiels | Lecture des paramètres publics et des pays | | À faire | Lecture seule |
+| Configuration et référentiels | Fait | | À faire | À faire (maintenance, mise à jour) |
 | Cours et marchés | À faire | À faire | | À faire |
 | Registre et portefeuille | À faire | À faire | À faire | À faire |
 | KYC et fichiers | À faire | À faire | À faire | À faire |
@@ -866,3 +870,7 @@ Chaque phase indique l'application concernée, ses dépendances et ses critères
 | 27/12/2026 | Mobile : seule une biométrie forte déverrouille l'application, sans repli sur le code du téléphone ; le mot de passe du compte reste possible. |
 | 27/12/2026 | Mobile : l'inscription demande le prénom et le nom, absents des maquettes et exigés par la base. |
 | 27/12/2026 | API : transactions en `READ COMMITTED` ; les lignes à protéger sont verrouillées explicitement (`SELECT ... FOR UPDATE`). |
+| 27/12/2026 | Configuration : paramètres et référentiels passent par une même demande de modification ; un réglage simple s'applique aussitôt, un réglage sensible et tout référentiel attendent une autre personne. |
+| 27/12/2026 | Configuration : une seule demande en attente par réglage ; l'approbation est refusée si la valeur a changé entre-temps. |
+| 27/12/2026 | Moyens de paiement : un numéro marchand ou une adresse de réserve ne se modifie pas, il se remplace ; un seul est en service par opérateur et par réseau. Une adresse n'est activée qu'une fois testée. |
+| 27/12/2026 | Mobile : sous la version minimale, l'application est bloquée ; « mise à jour forcée » bloque aussi toute version plus ancienne que la dernière publiée. |
