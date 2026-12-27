@@ -191,7 +191,7 @@ CongoExchange/
   apps/
     api/                 API (socle en place)
     web/                 Application web (socle en place)
-    mobile/              Application mobile (modèle par défaut, à construire)
+    mobile/              Application mobile (socle en place)
   docs/
     README.md            Organisation de la documentation
     design/              Branding, design system, maquettes (PNG hors Git), index
@@ -259,14 +259,15 @@ apps/web/
 apps/mobile/
   app/
     (auth)/          présentation, connexion, inscription, code, mot de passe
-    (tabs)/          accueil, marches, portefeuille, profil
-    echanger/        achat, vente, conversion, envoi (plein écran)
+    (tabs)/          accueil (index), marches, portefeuille, profil
+    echanger/        achat, vente, conversion, envoi, dépôt, retrait (plein écran)
     portefeuille/    activité, détail, dépôt, retrait, actif
     profil/          sécurité, identité, parrainage, aide, données et compte, légal
     etats/           maintenance, mise à jour, hors connexion
+    composants.tsx   galerie interne, inaccessible en production
   src/
-    theme/  components/ui/  components/metier/  features/  services/api/  hooks/  i18n/  utils/
-  assets/  app.config.ts  eas.json  .env.example  package.json  tsconfig.json
+    theme/  components/ui/  components/metier/  config/  features/  services/api/  hooks/  i18n/  utils/
+  tests/  scripts/  assets/  app.config.ts  eas.json  .env.example  package.json  tsconfig.json
 ```
 
 ---
@@ -542,7 +543,7 @@ Seuils : 100 % des fonctions d'argent, de registre et de transition de statut ; 
 - Chaque application a son `.env.example` versionné et ses fichiers `.env` non versionnés.
 - API : en place : `NODE_ENV`, `PORT`, `BD_HOTE`, `BD_PORT`, `BD_NOM`, `BD_UTILISATEUR`, `BD_MOT_DE_PASSE`, `BD_MIGRATION_*` (compte des migrations, facultatif), `CORS_ORIGINES`, `PROXYS_DE_CONFIANCE`, `LIMITE_REQUETES_PAR_MINUTE`, `NIVEAU_JOURNAL` ; ajoutées avec leur module : `JWT_SECRET_ACCES`, `JWT_SECRET_RAFRAICHISSEMENT`, `CLE_CHIFFREMENT`, `URL_WEB`, `STOCKAGE_*`, `SMTP_*`, `SMS_*`, `COURS_*`, `TRON_*`, `EXPO_PUSH_*`. Variables validées au démarrage ; l'API refuse de démarrer si l'une manque.
 - Web : en place : `API_URL` (serveur), `NEXT_PUBLIC_URL_SITE`, `NEXT_PUBLIC_ENVIRONNEMENT`, `GALERIE_COMPOSANTS` (hors production) ; `NEXT_PUBLIC_API_URL` sera ajoutée avec le premier appel depuis le navigateur.
-- Mobile : `EXPO_PUBLIC_API_URL`, `EXPO_PUBLIC_ENVIRONNEMENT` ; profils EAS `development`, `preview`, `production`. Aucun secret dans l'application.
+- Mobile : `EXPO_PUBLIC_API_URL`, `EXPO_PUBLIC_ENVIRONNEMENT` (`local`, `preproduction`, `production`) ; profils EAS `development`, `preview`, `production`. Aucun secret dans l'application.
 - Sur cPanel, les variables de production se saisissent dans « Setup Node.js App », jamais dans un fichier du dossier public.
 
 ---
@@ -618,7 +619,7 @@ docs: met à jour la feuille de route
 
 ## 17. État actuel du développement
 
-Au 27 décembre 2026, la conception est terminée, les socles de l'API et du web sont en place. Le mobile n'a que le modèle par défaut de son outil.
+Au 27 décembre 2026, la conception est terminée et les socles de l'API, du web et du mobile sont en place. Le mobile n'a encore tourné sur aucun téléphone, émulateur ou simulateur.
 
 | Élément | État | Emplacement |
 | --- | --- | --- |
@@ -630,15 +631,15 @@ Au 27 décembre 2026, la conception est terminée, les socles de l'API et du web
 | Base de données v1.0 | Schéma chargé et testé sur MySQL 8.0 dans un environnement de test, pas encore en production | `docs/base-de-donnees` |
 | `apps/api` | Socle de la phase 1.1, CI réussie sur Node.js 22 et 24 | `apps/api` |
 | `apps/web` | Socle de la phase 1.2, CI réussie sur Node.js 22 et 24 | `apps/web` |
-| `apps/mobile` | Modèle par défaut (Expo), non versionné | `apps/mobile` |
-| CI du mobile, déploiement, configuration cPanel | Non commencés | |
+| `apps/mobile` | Socle de la phase 1.3 écrit ; restent le démarrage sur Android et iOS et les builds EAS `preview` | `apps/mobile` |
+| Déploiement, configuration cPanel | Non commencés | |
 
 Incohérences repérées, à traiter en phase 0 :
 
 - Dans les tokens clairs, `text3` sur `surface2` donne un contraste de 4,497 pour 4,5 exigé : assombrir légèrement `text3` à la prochaine révision du design system.
 - Le menu mobile ouvert du site public n'a pas de maquette : celui du socle reprend le style du menu du back-office, à valider.
 - Les maquettes mobiles sont au format Android : définir les adaptations iOS (zones sûres, retour par geste, feuilles natives) sans nouvelles maquettes complètes.
-- Les écrans de la refonte ne couvrent pas les adaptations propres aux stores (captures, icônes adaptatives, écran de démarrage exportés).
+- Les captures d'écran demandées par les stores ne sont pas préparées ; les icônes et l'écran de démarrage le sont.
 
 ---
 
@@ -647,6 +648,8 @@ Incohérences repérées, à traiter en phase 0 :
 Aucune fonctionnalité métier n'est implémentée. Côté API, le socle comprend : configuration validée au démarrage, connexion MySQL, migration et données de référence identiques au SQL de référence, erreurs, journaux masqués, CORS, limitation, `/health/live`, `/health/ready`, contrat OpenAPI et Swagger UI (hors production).
 
 Côté web, le socle comprend : tokens et thèmes, français et anglais, composants de base, gabarits public, authentification, client et back-office, page 404, client d'API typé. Les pages existantes (accueil, connexion, tableau de bord, back-office) ne montrent que le gabarit ; les liens vers les écrans à venir mènent à la page 404. Aucune session n'existe : l'espace client et le back-office ne sont pas protégés et ne contiennent aucune donnée.
+
+Côté mobile, le socle comprend : tokens et thèmes, français et anglais, composants de base, barre du bas et feuille « Échanger », réglage du thème et de la langue, gestion hors connexion, écrans d'erreur et de lien introuvable, client d'API typé, profils EAS. Les autres écrans affichent « en cours de construction ».
 
 Les autres livrables sont des livrables de conception :
 
@@ -662,7 +665,7 @@ Tout reste à développer, dans les trois applications. Le détail, l'ordre et l
 
 | Module | API | Web client | Back-office | Mobile |
 | --- | --- | --- | --- | --- |
-| Socle (structure, configuration, erreurs, journaux, CI) | Fait | Fait | Fait | À faire |
+| Socle (structure, configuration, erreurs, journaux, CI) | Fait | Fait | Fait | En cours (essais sur appareil et builds EAS) |
 | Authentification et sessions | À faire | À faire | À faire | À faire |
 | Équipe, rôles, permissions, audit | À faire | | À faire | |
 | Configuration et référentiels | À faire | | À faire | Lecture seule |
@@ -798,7 +801,7 @@ Chaque phase indique l'application concernée, ses dépendances et ses critères
 | D4 | Outil de supervision | Service externe pour journaux, traces et erreurs | Phase 9 |
 | D5 | Stockage des fichiers (KYC, preuves) | Stockage objet compatible S3, chiffré, ou dossier privé hors du site sur cPanel | Phase 5 |
 | D6 | Fournisseurs externes | Cours crypto, accès au réseau Tron, SMS, email, Expo Push | Phases 4, 6, 7 |
-| D7 | Publication mobile | Identifiants d'application, nom affiché, comptes développeurs au nom de Fold Company SARL, autorisations réglementaires par pays | Phases 1.3 et 11 |
+| D7 | Publication mobile | Identifiant proposé `com.congoexchange.app` et nom « Congo Exchange » (définitifs après la première publication), projet EAS, comptes développeurs au nom de Fold Company SARL, autorisations réglementaires par pays | Phases 1.3 et 11 |
 | D9 | Adaptations iOS | Appliquer les maquettes Android avec les conventions iOS, sans nouvelles maquettes complètes | Phase 1.3 |
 | D11 | Langue des commits | Français (règle actuelle), même si la convention Conventional Commits est souvent illustrée en anglais | Toutes |
 | D12 | Valeurs par défaut estimées | Confirmer les frais de conversion et d'envoi, les taux XAF et XOF, les plafonds, les seuils, les réglages BEP20 | Phases 3 et 6 |
@@ -829,3 +832,5 @@ Chaque phase indique l'application concernée, ses dépendances et ses critères
 | 27/12/2026 | Web : Tailwind CSS alimenté par les tokens générés (D8) ; valeurs par défaut de Tailwind désactivées. |
 | 27/12/2026 | Tokens : clés de statut alignées sur les valeurs de la base (D10). |
 | 27/12/2026 | Web : adresses en français sans préfixe, anglais sous `/en`, sans détection automatique ni cookie de langue ; pages rendues en statique. |
+| 27/12/2026 | Mobile : un identifiant et un nom par environnement (suffixes `.dev` et `.preprod`), pour installer les trois versions côte à côte. |
+| 27/12/2026 | Mobile : hors connexion, une opération échoue aussitôt et n'est jamais mise en attente ni renvoyée automatiquement. |

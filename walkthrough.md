@@ -48,11 +48,23 @@ La CI (`.github/workflows/web.yml`) réussit sur GitHub : contrôles sur Node.js
 
 Écarts assumés avec les maquettes, faute de données réelles : pas de pastille de notification ni de compteur, pas de sélecteur de devise, pas d'initiales ni de carte de profil, pas de nombre de pays ni de bouton WhatsApp. Le bandeau d'accueil n'a pas encore l'image du téléphone (phase 8). L'étiquette « Annulé » utilise `text2` pour respecter le contraste AA.
 
+### Socle du mobile (phase 1.3, en cours)
+
+| Élément | Vérification exécutée le 27 décembre 2026 |
+| --- | --- |
+| Lint, types, diagnostic Expo (20 contrôles) | Réussis |
+| Tests | 15 réussis : navigation, feuille « Échanger », hors connexion, thème, langue, liens incorrects, configuration, client d'API |
+| JavaScript d'Android et d'iOS | Compilé (`npm run bundle`) |
+| Interface | Comparée aux maquettes dans un navigateur, 412 x 915, clair et sombre |
+
+Non vérifié : aucun démarrage sur un téléphone, un émulateur Android ou un simulateur iOS, aucun build EAS. La feuille du bas, les animations, le retour haptique et la détection du réseau restent à contrôler sur un appareil. La CI (`.github/workflows/mobile.yml`) est écrite, pas encore exécutée.
+
+Écarts assumés avec les maquettes : les onglets ont un titre à la place de leur contenu à venir ; l'écran Profil ne propose que « Apparence et langue », sans la partie « Affichage » ni la mention de l'enregistrement dans le compte.
+
 ### Éléments techniques configurés
 
 - Dépôt Git initialisé, branche `develop`, distant `https://github.com/Akon2020/CongoExchange.git`.
 - `.gitignore` (dépendances, builds, secrets, maquettes PNG, références), `.gitattributes` (fins de ligne LF), `.editorconfig`.
-- `apps/mobile` (Expo) : modèle par défaut créé, non versionné, à adapter en phase 1.3.
 
 ### Réorganisé le 27 décembre 2026
 
@@ -79,7 +91,8 @@ Les chemins cités dans `docs/design/INDEX.md`, `docs/design/04-ecrans-web/INDEX
 
 - Maquettes au format Android uniquement ; adaptations iOS à définir (D9).
 - `npm audit` signale 7 vulnérabilités modérées dans les dépendances de Sequelize 6 et sequelize-cli (`uuid`, `minimatch`) ; la seule correction proposée est un retour à d'anciennes versions.
-- Des fichiers générés par les outils dans `apps/mobile` contredisent la règle d'identité neutre : à retirer avant de versionner le mobile. Côté web, leur génération est désactivée dans `next.config.ts`.
+- Mobile : `npm audit` signale 24 vulnérabilités (22 modérées, 2 élevées) dans les outils de test et de build et dans l'analyse CSS de `react-native-svg`, que l'application n'utilise pas ; la seule correction proposée est un retour à d'anciennes versions majeures.
+- Des fichiers générés par les outils dans `apps/mobile` contredisent la règle d'identité neutre : ils sont exclus de Git sur ce poste. Côté web, leur génération est désactivée dans `next.config.ts`.
 - La page 404 du web s'affiche après le chargement du JavaScript ; le statut HTTP 404 est correct.
 - Décisions restantes de `CLAUDE.md` (annexe A) en attente, dont la visibilité du dépôt GitHub (D13).
 - Les PNG des maquettes ne sont pas dans Git : un espace de partage pour l'équipe reste à choisir.
@@ -88,7 +101,7 @@ Les chemins cités dans `docs/design/INDEX.md`, `docs/design/04-ecrans-web/INDEX
 
 ## B. Travail en cours
 
-Aucun développement en cours : les phases 1.1 (API) et 1.2 (web) sont terminées, la phase 1.3 (mobile) est la suivante. La phase 0 reste ouverte : elle attend les validations de l'annexe A de `CLAUDE.md`.
+Phase 1.3 (mobile) : le code du socle est écrit et testé ; restent les essais sur Android et iOS et les builds EAS. Les phases 1.1 (API) et 1.2 (web) sont terminées. La phase 0 reste ouverte : elle attend les validations de l'annexe A de `CLAUDE.md`.
 
 ---
 
@@ -100,11 +113,17 @@ Aucun développement en cours : les phases 1.1 (API) et 1.2 (web) sont terminée
 | --- | --- | --- |
 | Valider les décisions restantes | Retour du propriétaire, informations de l'hébergeur | Décisions inscrites dans l'annexe B de `CLAUDE.md` |
 | Vérifier l'hébergement cPanel | Accès cPanel | Fiche : version Node.js, SSH, cron, mémoire, AutoSSL, sauvegardes |
-| Exporter les icônes et l'écran de démarrage | Identité v1.0 | Icônes Android et iOS, favicon, image de partage |
+| Exporter l'image de partage | Identité v1.0 | Image pour les liens du site public |
 
 ### Phase 1 : socles techniques
 
-API et web en place. Reste le mobile (1.3), initialisé selon `CLAUDE.md` section 20, avec CI, lint, types, tests et builds qui passent.
+API et web en place. Pour terminer le mobile (1.3) :
+
+| Tâche | Prérequis | Résultat attendu |
+| --- | --- | --- |
+| Confirmer l'identifiant `com.congoexchange.app` (D7) | Retour du propriétaire | Décision inscrite dans l'annexe B de `CLAUDE.md` |
+| Créer le projet EAS, lancer les builds `preview` | Compte Expo, compte Apple Developer pour iOS | Deux builds réussis |
+| Essayer l'application | Téléphone ou émulateur Android, appareil ou simulateur iOS | Navigation, feuille, thème et mode hors connexion contrôlés |
 
 ---
 
@@ -123,3 +142,4 @@ API et web en place. Reste le mobile (1.3), initialisé selon `CLAUDE.md` sectio
 | 27/12/2026 | Audit du dossier, réorganisation de la racine (`apps/`, `docs/`), suppression des archives en double, initialisation du dépôt Git sur `develop`, réécriture de `CLAUDE.md` en référence technique et plan directeur, création de ce document. |
 | 27/12/2026 | Socle de l'API : Express, configuration, migration et données de référence, erreurs, journaux, santé, contrat OpenAPI, tests et CI. |
 | 27/12/2026 | Socle du web : Next.js, tokens et thèmes, deux langues, composants de base, quatre gabarits, client d'API typé, tests, accessibilité et CI ; statuts des tokens alignés sur la base. |
+| 27/12/2026 | Socle du mobile : Expo, tokens et thèmes, deux langues, composants de base, barre du bas et feuille « Échanger », hors connexion, client d'API typé, icônes, profils EAS, tests et CI ; reste à essayer sur appareil. |
