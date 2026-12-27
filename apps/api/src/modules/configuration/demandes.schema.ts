@@ -3,6 +3,8 @@ import { z } from '../../lib/zod';
 
 const montantUsd = champDecimal(12, 2);
 const montantCrypto = champDecimal(12, 18);
+// Le type d'un nombre décimal est imposé au contrat : il faut y redire qu'une valeur vide est acceptée.
+const montantUsdFacultatif = montantUsd.nullable().openapi({ type: ['string', 'null'] });
 const texte = (longueurMaximale: number) => z.string().trim().min(1).max(longueurMaximale);
 const code = z
   .string()
@@ -42,15 +44,15 @@ export const CHAMPS_MODIFIABLES = {
     indicatifTelephonique: z.string().regex(/^\+[1-9]\d{0,3}$/, 'Indicatif attendu (+243)'),
   }),
   operateursPays: z.strictObject({
-    montantMinimum: montantUsd.nullable(),
-    montantMaximum: montantUsd.nullable(),
+    montantMinimum: montantUsdFacultatif,
+    montantMaximum: montantUsdFacultatif,
     instructionsPaiement,
     estActif: z.boolean(),
     ordreAffichage,
   }),
   comptesMarchands: z.strictObject({
     nomTitulaire: texte(120),
-    seuilAlerte: montantUsd.nullable(),
+    seuilAlerte: montantUsdFacultatif,
     estActif: z.boolean(),
   }),
   cryptomonnaies: z.strictObject({
@@ -85,8 +87,8 @@ export const CHAMPS_CREATION = {
   operateursPays: z.strictObject({
     idPays: champIdentifiant,
     idOperateur: champIdentifiant,
-    montantMinimum: montantUsd.nullable().default(null),
-    montantMaximum: montantUsd.nullable().default(null),
+    montantMinimum: montantUsdFacultatif.default(null),
+    montantMaximum: montantUsdFacultatif.default(null),
     instructionsPaiement: instructionsPaiement.default(null),
     estActif: z.boolean().default(false),
   }),
@@ -94,7 +96,7 @@ export const CHAMPS_CREATION = {
     idOperateurPays: champIdentifiant,
     numero: z.string().regex(/^\+?\d{4,19}$/, 'Numéro sans espaces attendu (+243990000210)'),
     nomTitulaire: texte(120),
-    seuilAlerte: montantUsd.nullable().default(null),
+    seuilAlerte: montantUsdFacultatif.default(null),
     estActif: z.boolean().default(true),
   }),
   cryptomonnaies: z.strictObject({
