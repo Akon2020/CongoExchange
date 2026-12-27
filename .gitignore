@@ -1,0 +1,54 @@
+# Dépendances et builds
+node_modules/
+dist/
+build/
+.next/
+out/
+coverage/
+.turbo/
+*.tsbuildinfo
+
+# Expo et applications natives générées (Continuous Native Generation)
+.expo/
+apps/mobile/android/
+apps/mobile/ios/
+*.jks
+*.keystore
+*.p8
+*.p12
+*.mobileprovision
+
+# Variables d'environnement et secrets (seuls les modèles .env.example sont versionnés)
+.env
+.env.*
+!.env.example
+*.pem
+credentials.json
+google-services.json
+GoogleService-Info.plist
+
+# Journaux et fichiers temporaires
+logs/
+*.log
+npm-debug.log*
+tmp/
+.cache/
+
+# Systèmes et éditeurs
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Maquettes et références lourdes, conservées hors Git (voir docs/README.md)
+docs/design/03-ecrans-mobile/clair/
+docs/design/03-ecrans-mobile/sombre/
+docs/design/04-ecrans-web/clair/
+docs/design/04-ecrans-web/sombre/
+docs/design/_archives/
+docs/references/
+
+# Archives
+*.zip
