@@ -81,7 +81,7 @@ La CI (`.github/workflows/web.yml`) réussit sur GitHub : contrôles sur Node.js
 | Jetons | Absents du JavaScript, du stockage et des cookies lisibles ; cookies `httpOnly` contrôlés |
 | Interface | Écrans du back-office comparés aux maquettes (1440 px en clair, 390 px en sombre) |
 
-La nouvelle étape de CI « bout-en-bout » (`.github/workflows/web.yml`) n'a pas encore tourné sur GitHub.
+La CI (`.github/workflows/web.yml`) réussit sur GitHub, y compris la nouvelle étape « bout-en-bout » qui démarre l'API et MySQL.
 
 Écarts avec les maquettes, à valider :
 

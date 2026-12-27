@@ -639,8 +639,8 @@ Au 27 décembre 2026, la conception est terminée, les socles de l'API, du web e
 | Maquettes mobiles | 107 écrans, clair et sombre | `docs/design/03-ecrans-mobile` |
 | Maquettes web | 116 écrans, 3 formats, 2 thèmes | `docs/design/04-ecrans-web` |
 | Base de données v1.0 | Schéma chargé et testé sur MySQL 8.0 dans un environnement de test, pas encore en production | `docs/base-de-donnees` |
-| `apps/api` | Socle de la phase 1.1, CI réussie sur Node.js 22 et 24 ; phase 2 testée en local | `apps/api` |
-| `apps/web` | Socle de la phase 1.2, CI réussie sur Node.js 22 et 24 ; écrans de la phase 2 testés en local | `apps/web` |
+| `apps/api` | Socle de la phase 1.1 et phase 2, CI réussie sur Node.js 22 et 24 | `apps/api` |
+| `apps/web` | Socle de la phase 1.2 et écrans de la phase 2, CI réussie sur Node.js 22 et 24 | `apps/web` |
 | `apps/mobile` | Socle de la phase 1.3 écrit, CI réussie sur Node.js 24 ; build EAS `preview` et essai sur téléphone Android réussis ; restent le build et l'essai iOS | `apps/mobile` |
 | Déploiement, configuration cPanel | Non commencés | |
 
