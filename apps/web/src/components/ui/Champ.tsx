@@ -17,6 +17,8 @@ interface Apparence {
 
 interface PropsCadre extends Apparence {
   desactive?: boolean;
+  /** Saisie sur plusieurs lignes. */
+  haute?: boolean;
   children: (attributs: {
     id: string;
     className: string;
@@ -25,7 +27,7 @@ interface PropsCadre extends Apparence {
   }) => ReactNode;
 }
 
-function Cadre({ libelle, icone: Icone, avant, apres, aide, erreur, valide, desactive, children }: PropsCadre) {
+function Cadre({ libelle, icone: Icone, avant, apres, aide, erreur, valide, desactive, haute, children }: PropsCadre) {
   const id = useId();
   const idMessage = `${id}-message`;
   const message = erreur ?? aide;
@@ -37,7 +39,8 @@ function Cadre({ libelle, icone: Icone, avant, apres, aide, erreur, valide, desa
       </label>
       <div
         className={clsx(
-          'flex h-14 items-center gap-3 rounded-md border bg-surface-2 px-4 transition',
+          'flex gap-3 rounded-md border bg-surface-2 px-4 transition',
+          haute ? 'items-start' : 'h-14 items-center',
           'focus-within:border-primary focus-within:bg-bg-elevated focus-within:ring-3 focus-within:ring-primary/25',
           desactive && 'opacity-60',
           erreur ? 'border-danger' : valide ? 'border-success' : 'border-transparent',
@@ -97,6 +100,18 @@ export function ChampSelection({ libelle, icone, avant, aide, erreur, valide, ..
           {...attributs}
           className={clsx(className, '-mr-8 cursor-pointer appearance-none truncate pr-8 *:bg-bg-elevated *:text-text')}
         />
+      )}
+    </Cadre>
+  );
+}
+
+type PropsZone = Omit<ComponentProps<'textarea'>, 'id' | 'className'> & Pick<Apparence, 'libelle' | 'aide' | 'erreur'>;
+
+export function ZoneTexte({ libelle, aide, erreur, rows = 2, ...props }: PropsZone) {
+  return (
+    <Cadre {...{ libelle, aide, erreur }} desactive={props.disabled} haute>
+      {({ className, ...attributs }) => (
+        <textarea {...props} {...attributs} rows={rows} className={clsx(className, 'block resize-y py-3.5')} />
       )}
     </Cadre>
   );

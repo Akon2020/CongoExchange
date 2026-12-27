@@ -4,11 +4,11 @@ import type { Icon } from '@phosphor-icons/react';
 import { CaretRightIcon, SquaresFourIcon } from '@phosphor-icons/react/ssr';
 import clsx from 'clsx';
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Squelette } from '@/components/ui/Etats';
 import { Symbole } from '@/components/marque/Logo';
 import { env } from '@/config/env';
-import { usePermissions } from '@/hooks/useDonnees';
+import { useModificationsEnAttente, usePermissions } from '@/hooks/useDonnees';
 import { Link, usePathname } from '@/i18n/navigation';
 import { estActif } from '@/lib/navigation';
 import { CarteMembre } from './CarteMembre';
@@ -25,6 +25,7 @@ export function NavigationAdmin({ reductible = false, surNavigation }: Props) {
   const commun = useTranslations('commun');
   const chemin = usePathname();
   const { pretes, voir } = usePermissions();
+  const aApprouver = useModificationsEnAttente().data?.length ?? 0;
   const groupes = GROUPES_ADMIN.map((groupe) => ({
     ...groupe,
     liens: groupe.liens.filter(({ permission }) => voir(permission)),
@@ -36,11 +37,22 @@ export function NavigationAdmin({ reductible = false, surNavigation }: Props) {
 
   const classeLibelle = reductible ? 'sr-only bureau:not-sr-only' : undefined;
   const classeLigne = clsx(
-    'flex min-h-12 w-full items-center gap-3 rounded-sm px-3 text-left text-body-small font-medium transition bureau:min-h-10',
+    'relative flex min-h-12 w-full items-center gap-3 rounded-sm px-3 text-left text-body-small font-medium transition bureau:min-h-10',
     reductible && 'justify-center bureau:justify-start',
   );
 
-  const lien = (href: string, libelle: string, Icone: Icon, actif: boolean) => (
+  const compteur = aApprouver > 0 && (
+    <span
+      className={clsx(
+        'grid h-5 min-w-5 place-items-center rounded-full bg-danger px-1.5 text-overline tracking-normal text-white',
+        reductible && 'absolute top-1 right-1 bureau:static',
+      )}
+    >
+      <span aria-hidden>{aApprouver}</span>
+      <span className="sr-only">{t('navigation.aApprouver', { nombre: aApprouver })}</span>
+    </span>
+  );
+  const lien = (href: string, libelle: string, Icone: Icon, actif: boolean, badge?: ReactNode) => (
     <Link
       href={href}
       title={libelle}
@@ -49,7 +61,8 @@ export function NavigationAdmin({ reductible = false, surNavigation }: Props) {
       className={clsx(classeLigne, actif ? 'bg-primary/15 text-primary' : 'text-white/85 hover:bg-white/6')}
     >
       <Icone className="size-5 shrink-0" weight={actif ? 'fill' : 'regular'} aria-hidden />
-      <span className={classeLibelle}>{libelle}</span>
+      <span className={clsx('flex-1', classeLibelle)}>{libelle}</span>
+      {badge}
     </Link>
   );
 
@@ -80,13 +93,24 @@ export function NavigationAdmin({ reductible = false, surNavigation }: Props) {
           {groupes.map(({ cle, icone: Icone, liens }) =>
             cle === groupeOuvert ? (
               <li key={cle}>
-                <p className={clsx('px-3 pt-5 pb-2 text-overline text-white/60 uppercase', classeLibelle)}>
-                  {t(`navigation.${cle}`)}
+                <p
+                  className={clsx(
+                    'text-overline text-white/60 uppercase',
+                    reductible ? 'bureau:px-3 bureau:pt-5 bureau:pb-2' : 'px-3 pt-5 pb-2',
+                  )}
+                >
+                  <span className={classeLibelle}>{t(`navigation.${cle}`)}</span>
                 </p>
                 <ul className="flex flex-col gap-0.5">
                   {liens.map((l) => (
                     <li key={l.cle}>
-                      {lien(l.href, t(`navigation.${l.cle}`), l.icone, estActif(chemin, l.href))}
+                      {lien(
+                        l.href,
+                        t(`navigation.${l.cle}`),
+                        l.icone,
+                        estActif(chemin, l.href),
+                        l.cle === 'modifications' && compteur,
+                      )}
                     </li>
                   ))}
                 </ul>
@@ -102,6 +126,7 @@ export function NavigationAdmin({ reductible = false, surNavigation }: Props) {
                 >
                   <Icone className="size-5 shrink-0" aria-hidden />
                   <span className={clsx('flex-1', classeLibelle)}>{t(`navigation.${cle}`)}</span>
+                  {cle === 'configuration' && compteur}
                   <CaretRightIcon
                     className={clsx('size-4', reductible && 'hidden bureau:block')}
                     aria-hidden

@@ -2,6 +2,9 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { ouvrirSession, preparation, profilAgent, refus, simulerApi } from './apiSimulee';
 
+// Le contraste se mesure sur les couleurs finales, pas pendant le fondu d'un bouton qui s'active.
+test.use({ contextOptions: { reducedMotion: 'reduce' } });
+
 const PUBLIQUES = [
   '/',
   '/en',
@@ -23,6 +26,15 @@ const EQUIPE = [
   '/admin/administration/equipe',
   '/admin/administration/audit',
   '/admin/administration/audit/104',
+  '/admin/configuration/taux-et-frais',
+  '/admin/configuration/regles-et-limites',
+  '/admin/configuration/pays-et-operateurs',
+  '/admin/configuration/cryptos-et-reseaux',
+  '/admin/configuration/parametres-generaux',
+  '/admin/configuration/modeles-de-messages',
+  '/admin/configuration/modifications',
+  '/admin/finance/moyens-de-paiement',
+  '/admin/supervision/versions',
 ];
 
 /** Les données simulées sont affichées. La galerie montre des squelettes à dessein. */

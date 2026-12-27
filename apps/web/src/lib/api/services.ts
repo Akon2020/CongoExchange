@@ -14,6 +14,16 @@ export type Roles = Schemas['Roles'];
 export type EvenementAudit = Schemas['EvenementAudit'];
 export type Preference = Schemas['PreferencesMembre']['donnees'][number];
 export type Pays = Schemas['ListePays']['donnees'][number];
+export type Parametre = Schemas['Parametres']['donnees'][number];
+export type DeviseGestion = Schemas['DevisesGestion']['donnees'][number];
+export type PaysGestion = Schemas['PaysGestion']['donnees'][number];
+export type CryptoGestion = Schemas['CryptosGestion']['donnees'][number];
+export type NiveauGestion = Schemas['NiveauxGestion']['donnees'][number];
+export type Modification = Schemas['Modification'];
+export type DemandeModification = Schemas['DemandeModification'];
+export type ModificationDemandee = DemandeModification['modifications'][number];
+export type CreationDemandee = DemandeModification['creations'][number];
+export type ModeleMessage = Schemas['ModeleMessage'];
 
 const { client, equipe } = api;
 

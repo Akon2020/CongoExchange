@@ -334,7 +334,8 @@
       "administration": "Administration",
       "equipe": "Team and roles",
       "audit": "Audit log",
-      "monProfil": "My profile"
+      "monProfil": "My profile",
+      "aApprouver": "{nombre, plural, one {# request to approve} other {# requests to approve}}"
     },
     "acces": {
       "etiquette": "Back office",
@@ -539,8 +540,18 @@
           "annulee": "Invitation cancelled",
           "acceptee": "Invitation accepted",
           "premierSuperAdministrateur": "First Super administrator invited"
+        },
+        "configuration": {
+          "modificationDemandee": "Change requested",
+          "modificationAppliquee": "Change applied",
+          "modificationApprouvee": "Change approved",
+          "modificationRefusee": "Change rejected",
+          "modificationAnnulee": "Request cancelled",
+          "adresseTestee": "Reserve address tested",
+          "modeleModifie": "Message template edited"
         }
-      }
+      },
+      "configuration": "Configuration"
     }
   },
   "erreursApi": {
@@ -570,11 +581,22 @@
     "PERMISSION_REFUSEE": "Your role does not allow this action.",
     "ACTION_SUR_SOI": "Another Super administrator must do this.",
     "DERNIER_SUPER_ADMINISTRATEUR": "At least one Super administrator must stay active.",
-    "STATUT_INCOMPATIBLE": "This member's status has changed. Refresh the list.",
+    "STATUT_INCOMPATIBLE": "The status of this item has changed. Refresh the page.",
     "RESSOURCE_INTROUVABLE": "This item no longer exists.",
     "TOTP_INACTIF": "The authenticator app is not active.",
     "ACCES_REFUSE": "Access denied from this connection.",
-    "SESSION_EXPIREE": "Your session has ended."
+    "SESSION_EXPIREE": "Your session has ended.",
+    "APPROBATION_PAR_LE_DEMANDEUR": "You made this request: someone else must handle it.",
+    "ACTION_RESERVEE_AU_DEMANDEUR": "Only the person who made the request can cancel it.",
+    "MODIFICATION_EN_ATTENTE": "A change to this setting is already awaiting approval.",
+    "AUCUN_CHANGEMENT": "No value has changed.",
+    "VALEUR_CHANGEE": "The value has changed since this request. Reject it and make a new one.",
+    "RESTAURATION_IMPOSSIBLE": "This change cannot be restored.",
+    "ELEMENT_EXISTANT": "This item already exists.",
+    "ADRESSE_RESERVE_REQUISE": "This network has no reserve address in service. Activate one before turning on the network.",
+    "ADRESSE_NON_TESTEE": "This address must first be tested with a small transfer.",
+    "ADRESSE_EN_SERVICE": "This address is used by an active network. Replace it or turn off the network.",
+    "CANAL_INDISPONIBLE": "Tests are only available for emails."
   },
   "validation": {
     "invalide": "Check this information.",
@@ -585,7 +607,23 @@
     "codeParrainage": "Code format: CE-7Q4K.",
     "motDePasseDifferent": "The two passwords do not match.",
     "motDePasseFaible": "Meet all the requirements.",
-    "codeSecours": "Backup code format: 4F7K-2M9Q."
+    "codeSecours": "Backup code format: 4F7K-2M9Q.",
+    "troisCentsCaracteres": "300 characters at most.",
+    "telephoneInternational": "Full number with the dialling code, for example +243 812 345 678.",
+    "indicatif": "Dialling code in the format +243.",
+    "version": "Version in the format 1.2.0.",
+    "numeroMarchand": "4 to 19 digits.",
+    "adresseCrypto": "Letters and digits only, at least 20 characters.",
+    "symbole": "Letters and digits only, at least 2.",
+    "explorateur": "An https address containing '{txid}'.",
+    "nombre": "Enter a number.",
+    "decimales": "Too many decimal places.",
+    "pourcentage": "100% at most.",
+    "positif": "Enter a value above 0.",
+    "entier": "Enter a whole number.",
+    "horsLimites": "Value outside the accepted range.",
+    "html": "HTML tags are not accepted.",
+    "variable": "A variable is unknown. Use the buttons to insert one."
   },
   "motDePasse": {
     "libelle": "Password",
@@ -672,5 +710,343 @@
     "confirme": "Confirmed",
     "echoue": "Failed",
     "annule": "Cancelled"
+  },
+  "configuration": {
+    "vide": "Not set",
+    "active": "On",
+    "desactive": "Off",
+    "options": {
+      "langues": {
+        "fr": "French",
+        "en": "English"
+      },
+      "themes": {
+        "systeme": "System",
+        "clair": "Light",
+        "sombre": "Dark"
+      }
+    },
+    "unites": {
+      "min": "min",
+      "h": "h",
+      "j": "d",
+      "s": "s",
+      "Mo": "MB"
+    },
+    "champs": {
+      "unitesParUsd": "Units per 1 USD",
+      "inscriptionsOuvertes": "Country open for sign-ups",
+      "indicatifTelephonique": "Dialling code",
+      "montantMinimum": "Minimum",
+      "montantMaximum": "Maximum",
+      "instructionsPaiement": "Payment instructions",
+      "estActif": "Active",
+      "estActive": "Active",
+      "ordreAffichage": "Display order",
+      "nomTitulaire": "Account holder",
+      "seuilAlerte": "Alert threshold",
+      "nom": "Name",
+      "achatActif": "Buy",
+      "venteActive": "Sell",
+      "depotActif": "Deposit",
+      "retraitActif": "Withdrawal",
+      "adresseContrat": "Contract address",
+      "confirmationsRequises": "Required confirmations",
+      "depotMinimum": "Minimum deposit",
+      "fraisRetraitReseau": "Network withdrawal fee",
+      "libelle": "Label",
+      "plafondAchatJourUsd": "Purchases per day",
+      "plafondRetraitJourUsdt": "Withdrawals per day",
+      "code": "Code",
+      "couleurMarque": "Brand colour",
+      "numero": "Merchant number",
+      "symbole": "Symbol",
+      "decimales": "Decimals",
+      "urlExplorateur": "Explorer link",
+      "adresse": "Address"
+    },
+    "sections": {
+      "tauxFrais": "Rates and fees",
+      "reglesLimites": "Rules and limits",
+      "paysOperateurs": "Countries and operators",
+      "cryptosReseaux": "Cryptos and networks",
+      "moyensPaiement": "Payment methods",
+      "parrainage": "Referrals",
+      "parametresGeneraux": "General settings",
+      "versions": "App versions"
+    },
+    "aVerifier": "Check: {champs}.",
+    "barre": "Unsaved changes",
+    "nonEnregistrees": "{nombre, plural, one {# unsaved change} other {# unsaved changes}}",
+    "natures": {
+      "simple": "They apply as soon as you save.",
+      "sensible": "Sensitive changes: a second approval is required.",
+      "mixte": "Sensitive settings wait for another person to approve them; the others apply at once."
+    },
+    "aCorriger": "Fix the highlighted values before you continue.",
+    "soumettre": "Submit for approval",
+    "confirmation": "Review the changes",
+    "motif": "Reason for the change",
+    "motifAide": "Recorded in the audit log",
+    "motifRequis": "Give a reason of at least 3 characters.",
+    "fermerFeuille": "Done",
+    "avant": "Before: {valeur}",
+    "valeurEnAttente": "Awaiting approval: {valeur}",
+    "ligneEnAttente": "A change is already awaiting approval from another person.",
+    "aucunChangement": "No value has changed.",
+    "modifier": "Edit",
+    "modifierElement": "Edit: {nom}",
+    "actions": "Actions",
+    "historique": "History",
+    "ajouter": "Add",
+    "masque": "Hidden for your role",
+    "nonConfigure": "Not configured",
+    "nonConfiguree": "Not configured",
+    "facultatif": "Optional.",
+    "versions": "App update",
+    "resultats": {
+      "appliquees": "{nombre, plural, one {Change saved and applied.} other {# changes saved and applied.}}",
+      "soumises": "{nombre, plural, one {Change submitted. It will apply} other {# changes submitted. They will apply}} once another person approves.",
+      "mixte": "{appliquees, plural, one {# change applied} other {# changes applied}}, {attente} awaiting approval from another person."
+    },
+    "tauxFrais": {
+      "grille": "Fee schedule",
+      "operations": {
+        "achat": "Buy",
+        "vente": "Sell",
+        "depot": "{crypto} deposit ({reseau})",
+        "retrait": "Withdrawal",
+        "conversion": "Convert",
+        "envoi": "Send to a customer"
+      },
+      "aDefinir": "To be defined",
+      "minimum": "Minimum {valeur}",
+      "confirmations": "{nombre, plural, one {# confirmation required} other {# confirmations required}}",
+      "delai": "Announced time: {delai}",
+      "aucune": "No minimum",
+      "regles": {
+        "ajoutes": "Added to the amount paid",
+        "deduits": "Deducted from the amount received",
+        "deduitsConverti": "Deducted from the converted amount",
+        "ajoutesEnvoi": "Added to the amount sent"
+      },
+      "taux": "Exchange rates",
+      "unUsd": "1 USD in {devise}",
+      "colonnes": {
+        "operation": "Operation",
+        "frais": "Fee",
+        "limite": "Limit",
+        "regle": "Rule"
+      },
+      "mettreAJour": "Update the rates",
+      "avertissement": "Orders in progress keep the fee shown when they were created. The change applies once another person approves it.",
+      "avertissementTaux": "Orders in progress keep the rate shown when they were created. The change applies once another person approves it."
+    },
+    "reglesLimites": {
+      "introduction": "The API, the website and the mobile app read all these values. None is written in the code.",
+      "montants": "Amounts",
+      "securite": "Security and timing",
+      "plafonds": "Limits by verification level",
+      "depot": "Minimum {crypto} deposit ({reseau})",
+      "depotTexte": "A smaller deposit is not credited automatically.",
+      "interdit": "Not allowed",
+      "retrait": "Withdrawal: {valeur}",
+      "colonnes": {
+        "niveau": "Level",
+        "condition": "Condition"
+      }
+    },
+    "paysOperateurs": {
+      "pays": "Countries · {nombre}",
+      "rechercher": "Search for a country",
+      "paysActif": "{pays}: country active",
+      "aucunPays": "No country found.",
+      "autres": "and {nombre, plural, one {# other country} other {# other countries}}",
+      "devises": "Display currencies",
+      "devisesTexte": "Offered to the customer.",
+      "taux": "Local rate",
+      "tauxTexte": "Used for the displayed equivalent.",
+      "tauxLe": "Updated on {date}",
+      "tauxPar": "Updated on {date} by {auteur}",
+      "operateurs": "Mobile Money operators",
+      "aucunOperateur": "No operator in this country yet.",
+      "colonnes": {
+        "operateur": "Operator",
+        "numero": "Merchant number"
+      },
+      "instructions": "Instructions",
+      "instructionsDe": "{operateur} payment instructions",
+      "instructionsTexte": "Text shown to the customer on the payment screen (website and app).",
+      "apercu": "Preview",
+      "outils": {
+        "gras": "Bold",
+        "italique": "Italic",
+        "liste": "Numbered list",
+        "lien": "Link",
+        "texteLien": "link text",
+        "variable": "Insert {variable}"
+      },
+      "ajoutOperateur": "Add an operator",
+      "ajoutTexte": "It is created inactive: add its merchant number and instructions before turning it on.",
+      "nouvelOperateur": "New operator",
+      "nouveauTexte": "Once the operator is approved, come back here to add it to the country."
+    },
+    "cryptosReseaux": {
+      "proposees": "Available cryptos",
+      "ajouter": "Add a crypto",
+      "ajoutTexte": "All its services are off when it is created. Then add a network and a reserve address.",
+      "aucunService": "No active service",
+      "colonnes": {
+        "crypto": "Crypto"
+      },
+      "reseaux": "Networks",
+      "reseauxDe": "{nom} ({symbole}) networks",
+      "reseau": "Network",
+      "reseauActif": "{reseau}: network active",
+      "ajouterReseau": "Add a network",
+      "aucunReseau": "No network",
+      "aucunReseauTexte": "Add a network to receive and send this crypto.",
+      "adresse": "Reserve address",
+      "gererAdresse": "{action}: reserve addresses, {reseau}",
+      "changer": "Change",
+      "voir": "View",
+      "codeReseau": "Network code",
+      "explorateurTexte": "Optional. An https address with '{txid}' in place of the transaction ID.",
+      "ajoutReseauTexte": "It is created inactive: it needs a tested reserve address before it can be turned on.",
+      "nouveauReseau": "New network",
+      "nouveauReseauTexte": "Once the network is approved, come back here to add it to the crypto.",
+      "avertissement": "A new reserve address must be tested with a small transfer before it is activated. A network mistake means the funds are lost for good."
+    },
+    "adresses": {
+      "aucune": "No address saved.",
+      "ajouter": "Add an address",
+      "ajoutTexte": "Check that the address belongs to the {reseau} network. It is created inactive: test it with a small transfer before activating it.",
+      "libelleTexte": "To recognise it, for example: Main reserve",
+      "activationTexte": "This address will replace the one in service, once another person approves.",
+      "testeeLe": "Tested on {date}",
+      "jamaisTestee": "Not tested yet. Send a small amount, check that it arrives, then confirm.",
+      "attester": "I have tested this address",
+      "activer": "Activate",
+      "etats": {
+        "active": "Active",
+        "testee": "Tested",
+        "aTester": "To test",
+        "aConfigurer": "To set up"
+      }
+    },
+    "moyensPaiement": {
+      "numeros": "Mobile Money merchant numbers",
+      "aucunNumero": "No merchant number",
+      "aucunNumeroTexte": "An operator without a merchant number cannot receive payments.",
+      "colonnes": {
+        "operateur": "Operator",
+        "numero": "Number"
+      },
+      "ajoutNumero": "Add a merchant number",
+      "ajoutTexte": "Once approved, this number replaces the one in service for this operator. Check it digit by digit.",
+      "numeroTexte": "As the customer dials it",
+      "seuilTexte": "Optional. Warns when the balance falls below it.",
+      "remplacement": "The number {numero} cannot be edited: to change it, add a new one, which will replace it.",
+      "aucunOperateur": "First add an operator in Countries and operators.",
+      "adresses": "Crypto deposit addresses",
+      "note": "Customers see the numbers and addresses on this page. Only a Super administrator can change them, with approval from another person."
+    },
+    "parametresGeneraux": {
+      "maintenance": "Maintenance",
+      "sessions": "Sessions and sign-in",
+      "assistance": "Support",
+      "affichage": "Defaults",
+      "autres": "Files, exports and team"
+    },
+    "modeles": {
+      "liste": "Templates",
+      "langue": "Template language",
+      "canaux": {
+        "email": "Email",
+        "sms": "SMS",
+        "push": "Push",
+        "application": "In-app"
+      },
+      "domaines": {
+        "securite": "Security",
+        "operations": "Operations",
+        "verification": "Verification",
+        "equipe": "Team"
+      },
+      "codes": {
+        "codeVerification": "Verification code",
+        "achatTermine": "Purchase completed",
+        "paiementEnVerification": "Payment under review",
+        "codeRetrait": "Withdrawal code",
+        "identiteRefusee": "Identity rejected",
+        "reinitialisationMotDePasse": "Forgotten password",
+        "motDePasseModifie": "Password changed",
+        "invitationEquipe": "Team invitation"
+      },
+      "objet": "Subject",
+      "message": "Message",
+      "variables": "Available variables:",
+      "inserer": "Insert {variable}",
+      "apercu": "Preview",
+      "essai": "Send a test",
+      "essaiEnvoye": "Test message sent to {email}.",
+      "essaiEchoue": "The test message could not be sent. Check the email setup.",
+      "essaiIndisponible": "Tests are only available for emails.",
+      "requis": "This text is required.",
+      "variableInconnue": "The variable {variable} does not exist for this message."
+    },
+    "modifications": {
+      "quatreYeux": "Four-eyes rule: a sensitive change is approved by someone other than the person who requested it.",
+      "enAttente": "Awaiting approval ({nombre})",
+      "aucune": "No pending request",
+      "aucuneTexte": "Sensitive changes to approve appear here.",
+      "demandee": "{section} · requested by {nom}, {quand}",
+      "motif": "Reason",
+      "dateEffet": "Effective date",
+      "desApprobation": "On approval",
+      "impact": "Estimated impact",
+      "impactOrdres": "New orders only",
+      "approuver": "Approve",
+      "refuser": "Reject",
+      "annuler": "Cancel my request",
+      "maDemande": "This is your request: someone else must approve it.",
+      "refusTexte": "The value of “{nom}” will not change.",
+      "restaurationTexte": "“{nom}” will go back to its previous value. A sensitive setting needs a new approval.",
+      "avant": "Before:",
+      "apres": "After:",
+      "faites": {
+        "approuver": "Change approved and applied: {nom}.",
+        "refuser": "Request rejected: {nom}.",
+        "annuler": "Request cancelled: {nom}."
+      },
+      "statuts": {
+        "enAttente": "Pending",
+        "approuvee": "Approved",
+        "appliquee": "Applied",
+        "refusee": "Rejected",
+        "annulee": "Cancelled"
+      },
+      "historique": "Change history",
+      "historiqueVide": "No changes",
+      "historiqueVideTexte": "Decided changes appear here.",
+      "colonnes": {
+        "date": "Date",
+        "section": "Section",
+        "modification": "Change",
+        "par": "By"
+      },
+      "vers": "{avant} to {apres}",
+      "ajout": "Added: {nom}",
+      "parApprouve": "{nom}, approved by {approbateur}",
+      "parRefuse": "{nom}, rejected by {approbateur}",
+      "restaurer": "Restore",
+      "restaurerElement": "Restore: {nom}",
+      "plus": "Show more"
+    }
+  },
+  "maintenance": {
+    "enCours": "Maintenance in progress. Operations are suspended.",
+    "prevue": "Maintenance scheduled on {jour}, from {debut} to {fin}. Operations will be suspended.",
+    "prevueLongue": "Maintenance scheduled from {debut} to {fin}. Operations will be suspended."
   }
 }

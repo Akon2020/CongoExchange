@@ -87,3 +87,15 @@ export function usePermissions() {
     agir: (code: string) => data?.permissions[code] === 'complet',
   };
 }
+
+/** Demandes de modification à traiter, pour le menu et pour les réglages qu'elles verrouillent. */
+export function useModificationsEnAttente() {
+  const { voir } = usePermissions();
+  return useLecturePartagee({
+    queryKey: ['reglages', 'enAttente'],
+    queryFn: () =>
+      lire(api.equipe.GET('/v1/configuration/modifications', { params: { query: { statut: 'enAttente', limite: 100 } } })),
+    select: ({ donnees }) => donnees,
+    enabled: voir('configuration.voir'),
+  });
+}

@@ -69,3 +69,14 @@ export function LienBouton({
 }: ComponentProps<typeof Link> & Apparence) {
   return <Link {...props} className={classesBouton({ variante, taille }, className)} />;
 }
+
+/** Action écrite en couleur dans une ligne de tableau. */
+export function BoutonTexte(props: Omit<ComponentProps<'button'>, 'className'>) {
+  return (
+    <button
+      type="button"
+      {...props}
+      className="min-h-12 rounded-sm px-3 text-label whitespace-nowrap text-primary-text hover:bg-surface-2 bureau:min-h-10"
+    />
+  );
+}

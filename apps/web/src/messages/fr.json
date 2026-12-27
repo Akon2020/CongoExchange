@@ -334,7 +334,8 @@
       "administration": "Administration",
       "equipe": "Équipe et rôles",
       "audit": "Journal d'audit",
-      "monProfil": "Mon profil"
+      "monProfil": "Mon profil",
+      "aApprouver": "{nombre, plural, one {# demande à approuver} other {# demandes à approuver}}"
     },
     "acces": {
       "etiquette": "Back-office",
@@ -539,8 +540,18 @@
           "annulee": "Invitation annulée",
           "acceptee": "Invitation acceptée",
           "premierSuperAdministrateur": "Premier Super administrateur invité"
+        },
+        "configuration": {
+          "modificationDemandee": "Modification demandée",
+          "modificationAppliquee": "Modification appliquée",
+          "modificationApprouvee": "Modification approuvée",
+          "modificationRefusee": "Modification refusée",
+          "modificationAnnulee": "Demande annulée",
+          "adresseTestee": "Adresse de réserve testée",
+          "modeleModifie": "Modèle de message modifié"
         }
-      }
+      },
+      "configuration": "Configuration"
     }
   },
   "erreursApi": {
@@ -570,11 +581,22 @@
     "PERMISSION_REFUSEE": "Votre rôle ne permet pas cette action.",
     "ACTION_SUR_SOI": "Un autre Super administrateur doit faire cette action.",
     "DERNIER_SUPER_ADMINISTRATEUR": "Il doit rester un Super administrateur actif.",
-    "STATUT_INCOMPATIBLE": "Le statut de ce membre a changé. Actualisez la liste.",
+    "STATUT_INCOMPATIBLE": "Le statut de cet élément a changé. Actualisez la page.",
     "RESSOURCE_INTROUVABLE": "Cet élément n'existe plus.",
     "TOTP_INACTIF": "L'application d'authentification n'est pas active.",
     "ACCES_REFUSE": "Accès refusé depuis cette connexion.",
-    "SESSION_EXPIREE": "Votre session est terminée."
+    "SESSION_EXPIREE": "Votre session est terminée.",
+    "APPROBATION_PAR_LE_DEMANDEUR": "Vous avez fait cette demande : une autre personne doit la traiter.",
+    "ACTION_RESERVEE_AU_DEMANDEUR": "Seule la personne qui a fait la demande peut l'annuler.",
+    "MODIFICATION_EN_ATTENTE": "Une modification de ce réglage attend déjà une approbation.",
+    "AUCUN_CHANGEMENT": "Aucune valeur n'a changé.",
+    "VALEUR_CHANGEE": "La valeur a changé depuis cette demande. Refusez-la et faites-en une nouvelle.",
+    "RESTAURATION_IMPOSSIBLE": "Cette modification ne peut pas être restaurée.",
+    "ELEMENT_EXISTANT": "Cet élément existe déjà.",
+    "ADRESSE_RESERVE_REQUISE": "Ce réseau n'a pas d'adresse de réserve en service. Activez-en une avant d'ouvrir le réseau.",
+    "ADRESSE_NON_TESTEE": "Cette adresse doit d'abord être testée avec un petit envoi.",
+    "ADRESSE_EN_SERVICE": "Cette adresse est utilisée par un réseau actif. Remplacez-la ou fermez le réseau.",
+    "CANAL_INDISPONIBLE": "L'essai n'est disponible que pour les emails."
   },
   "validation": {
     "invalide": "Vérifiez cette information.",
@@ -585,7 +607,23 @@
     "codeParrainage": "Code au format CE-7Q4K.",
     "motDePasseDifferent": "Les deux mots de passe sont différents.",
     "motDePasseFaible": "Respectez tous les critères.",
-    "codeSecours": "Code de secours au format 4F7K-2M9Q."
+    "codeSecours": "Code de secours au format 4F7K-2M9Q.",
+    "troisCentsCaracteres": "300 caractères au maximum.",
+    "telephoneInternational": "Numéro complet avec l'indicatif, par exemple +243 812 345 678.",
+    "indicatif": "Indicatif au format +243.",
+    "version": "Version au format 1.2.0.",
+    "numeroMarchand": "4 à 19 chiffres.",
+    "adresseCrypto": "Lettres et chiffres seulement, 20 caractères au moins.",
+    "symbole": "Lettres et chiffres seulement, 2 au moins.",
+    "explorateur": "Adresse en https qui contient '{txid}'.",
+    "nombre": "Saisissez un nombre.",
+    "decimales": "Trop de chiffres après la virgule.",
+    "pourcentage": "100 % au maximum.",
+    "positif": "Saisissez une valeur supérieure à 0.",
+    "entier": "Saisissez un nombre entier.",
+    "horsLimites": "Valeur hors des limites acceptées.",
+    "html": "Les balises HTML ne sont pas acceptées.",
+    "variable": "Une variable est inconnue. Utilisez les boutons pour en insérer une."
   },
   "motDePasse": {
     "libelle": "Mot de passe",
@@ -672,5 +710,343 @@
     "confirme": "Confirmé",
     "echoue": "Échoué",
     "annule": "Annulé"
+  },
+  "configuration": {
+    "vide": "Non renseigné",
+    "active": "Activé",
+    "desactive": "Désactivé",
+    "options": {
+      "langues": {
+        "fr": "Français",
+        "en": "Anglais"
+      },
+      "themes": {
+        "systeme": "Système",
+        "clair": "Clair",
+        "sombre": "Sombre"
+      }
+    },
+    "unites": {
+      "min": "min",
+      "h": "h",
+      "j": "j",
+      "s": "s",
+      "Mo": "Mo"
+    },
+    "champs": {
+      "unitesParUsd": "Unités pour 1 USD",
+      "inscriptionsOuvertes": "Pays ouvert aux inscriptions",
+      "indicatifTelephonique": "Indicatif téléphonique",
+      "montantMinimum": "Minimum",
+      "montantMaximum": "Maximum",
+      "instructionsPaiement": "Instructions de paiement",
+      "estActif": "Actif",
+      "estActive": "Active",
+      "ordreAffichage": "Ordre d'affichage",
+      "nomTitulaire": "Titulaire",
+      "seuilAlerte": "Seuil d'alerte",
+      "nom": "Nom",
+      "achatActif": "Achat",
+      "venteActive": "Vente",
+      "depotActif": "Dépôt",
+      "retraitActif": "Retrait",
+      "adresseContrat": "Adresse du contrat",
+      "confirmationsRequises": "Confirmations requises",
+      "depotMinimum": "Dépôt minimum",
+      "fraisRetraitReseau": "Frais de retrait réseau",
+      "libelle": "Libellé",
+      "plafondAchatJourUsd": "Achats par jour",
+      "plafondRetraitJourUsdt": "Retraits par jour",
+      "code": "Code",
+      "couleurMarque": "Couleur de la marque",
+      "numero": "Numéro marchand",
+      "symbole": "Symbole",
+      "decimales": "Décimales",
+      "urlExplorateur": "Lien de l'explorateur",
+      "adresse": "Adresse"
+    },
+    "sections": {
+      "tauxFrais": "Taux et frais",
+      "reglesLimites": "Règles et limites",
+      "paysOperateurs": "Pays et opérateurs",
+      "cryptosReseaux": "Cryptos et réseaux",
+      "moyensPaiement": "Moyens de paiement",
+      "parrainage": "Parrainage",
+      "parametresGeneraux": "Paramètres généraux",
+      "versions": "Versions des apps"
+    },
+    "aVerifier": "Vérifiez : {champs}.",
+    "barre": "Modifications non enregistrées",
+    "nonEnregistrees": "{nombre, plural, one {# modification non enregistrée} other {# modifications non enregistrées}}",
+    "natures": {
+      "simple": "Elles s'appliquent dès l'enregistrement.",
+      "sensible": "Modifications sensibles : une seconde approbation est requise.",
+      "mixte": "Les réglages sensibles attendent l'approbation d'une autre personne ; les autres s'appliquent aussitôt."
+    },
+    "aCorriger": "Corrigez les valeurs signalées avant de continuer.",
+    "soumettre": "Soumettre pour approbation",
+    "confirmation": "Vérifier les modifications",
+    "motif": "Motif de la modification",
+    "motifAide": "Écrit dans le journal d'audit",
+    "motifRequis": "Indiquez un motif de 3 caractères au moins.",
+    "fermerFeuille": "Terminé",
+    "avant": "Avant : {valeur}",
+    "valeurEnAttente": "En attente d'approbation : {valeur}",
+    "ligneEnAttente": "Une modification attend déjà l'approbation d'une autre personne.",
+    "aucunChangement": "Aucune valeur n'a changé.",
+    "modifier": "Modifier",
+    "modifierElement": "Modifier : {nom}",
+    "actions": "Actions",
+    "historique": "Historique",
+    "ajouter": "Ajouter",
+    "masque": "Masqué pour votre rôle",
+    "nonConfigure": "Non configuré",
+    "nonConfiguree": "Non configurée",
+    "facultatif": "Facultatif.",
+    "versions": "Mise à jour de l'application",
+    "resultats": {
+      "appliquees": "{nombre, plural, one {Modification enregistrée et appliquée.} other {# modifications enregistrées et appliquées.}}",
+      "soumises": "{nombre, plural, one {Modification soumise. Elle s'appliquera} other {# modifications soumises. Elles s'appliqueront}} après l'approbation d'une autre personne.",
+      "mixte": "{appliquees, plural, one {# modification appliquée} other {# modifications appliquées}}, {attente} en attente de l'approbation d'une autre personne."
+    },
+    "tauxFrais": {
+      "grille": "Grille de frais",
+      "operations": {
+        "achat": "Achat",
+        "vente": "Vente",
+        "depot": "Dépôt {crypto} ({reseau})",
+        "retrait": "Retrait",
+        "conversion": "Conversion",
+        "envoi": "Envoi à un client"
+      },
+      "aDefinir": "À définir",
+      "minimum": "Minimum {valeur}",
+      "confirmations": "{nombre, plural, one {# confirmation requise} other {# confirmations requises}}",
+      "delai": "Délai annoncé : {delai}",
+      "aucune": "Sans minimum",
+      "regles": {
+        "ajoutes": "Ajoutés au montant payé",
+        "deduits": "Déduits du montant reçu",
+        "deduitsConverti": "Déduits du montant converti",
+        "ajoutesEnvoi": "Ajoutés au montant envoyé"
+      },
+      "taux": "Taux de change",
+      "unUsd": "1 USD en {devise}",
+      "colonnes": {
+        "operation": "Opération",
+        "frais": "Frais",
+        "limite": "Limite",
+        "regle": "Règle"
+      },
+      "mettreAJour": "Mettre à jour les taux",
+      "avertissement": "Les opérations en cours gardent les frais affichés à leur création. La modification s'applique après l'approbation d'une autre personne.",
+      "avertissementTaux": "Les opérations en cours gardent le taux affiché à leur création. La modification s'applique après l'approbation d'une autre personne."
+    },
+    "reglesLimites": {
+      "introduction": "Toutes ces valeurs sont lues par l'API, le site et l'application mobile. Aucune n'est écrite dans le code.",
+      "montants": "Montants",
+      "securite": "Sécurité et délais",
+      "plafonds": "Plafonds par niveau de vérification",
+      "depot": "Dépôt minimum {crypto} ({reseau})",
+      "depotTexte": "Un dépôt plus petit n'est pas crédité automatiquement.",
+      "interdit": "Interdit",
+      "retrait": "Retrait : {valeur}",
+      "colonnes": {
+        "niveau": "Niveau",
+        "condition": "Condition"
+      }
+    },
+    "paysOperateurs": {
+      "pays": "Pays · {nombre}",
+      "rechercher": "Rechercher un pays",
+      "paysActif": "{pays} : pays actif",
+      "aucunPays": "Aucun pays trouvé.",
+      "autres": "et {nombre, plural, one {# autre pays} other {# autres pays}}",
+      "devises": "Devises d'affichage",
+      "devisesTexte": "Proposées au client.",
+      "taux": "Taux local",
+      "tauxTexte": "Utilisé pour l'équivalent affiché.",
+      "tauxLe": "Mis à jour le {date}",
+      "tauxPar": "Mis à jour le {date} par {auteur}",
+      "operateurs": "Opérateurs Mobile Money",
+      "aucunOperateur": "Aucun opérateur dans ce pays pour l'instant.",
+      "colonnes": {
+        "operateur": "Opérateur",
+        "numero": "Numéro marchand"
+      },
+      "instructions": "Instructions",
+      "instructionsDe": "Instructions de paiement {operateur}",
+      "instructionsTexte": "Texte affiché au client sur l'écran de paiement (site et application).",
+      "apercu": "Aperçu",
+      "outils": {
+        "gras": "Gras",
+        "italique": "Italique",
+        "liste": "Liste numérotée",
+        "lien": "Lien",
+        "texteLien": "texte du lien",
+        "variable": "Insérer {variable}"
+      },
+      "ajoutOperateur": "Ajouter un opérateur",
+      "ajoutTexte": "Il est créé inactif : ajoutez son numéro marchand et ses instructions avant de l'activer.",
+      "nouvelOperateur": "Nouvel opérateur",
+      "nouveauTexte": "Une fois l'opérateur approuvé, revenez ici pour l'ajouter au pays."
+    },
+    "cryptosReseaux": {
+      "proposees": "Cryptos proposées",
+      "ajouter": "Ajouter une crypto",
+      "ajoutTexte": "Tous ses services sont désactivés à la création. Ajoutez ensuite un réseau et une adresse de réserve.",
+      "aucunService": "Aucun service actif",
+      "colonnes": {
+        "crypto": "Crypto"
+      },
+      "reseaux": "Réseaux",
+      "reseauxDe": "Réseaux de {nom} ({symbole})",
+      "reseau": "Réseau",
+      "reseauActif": "{reseau} : réseau actif",
+      "ajouterReseau": "Ajouter un réseau",
+      "aucunReseau": "Aucun réseau",
+      "aucunReseauTexte": "Ajoutez un réseau pour recevoir et envoyer cette crypto.",
+      "adresse": "Adresse de réserve",
+      "gererAdresse": "{action} : adresses de réserve, {reseau}",
+      "changer": "Changer",
+      "voir": "Voir",
+      "codeReseau": "Code du réseau",
+      "explorateurTexte": "Facultatif. Adresse en https qui contient '{txid}' à la place de l'identifiant de transaction.",
+      "ajoutReseauTexte": "Il est créé inactif : il lui faut une adresse de réserve testée pour être activé.",
+      "nouveauReseau": "Nouveau réseau",
+      "nouveauReseauTexte": "Une fois le réseau approuvé, revenez ici pour l'ajouter à la crypto.",
+      "avertissement": "Une nouvelle adresse de réserve doit être testée avec un petit envoi avant son activation. Une erreur de réseau entraîne une perte définitive des fonds."
+    },
+    "adresses": {
+      "aucune": "Aucune adresse enregistrée.",
+      "ajouter": "Ajouter une adresse",
+      "ajoutTexte": "Vérifiez que l'adresse appartient bien au réseau {reseau}. Elle est créée inactive : testez-la avec un petit envoi avant de l'activer.",
+      "libelleTexte": "Pour la reconnaître, par exemple : Réserve principale",
+      "activationTexte": "Cette adresse remplacera celle qui est en service, après l'approbation d'une autre personne.",
+      "testeeLe": "Testée le {date}",
+      "jamaisTestee": "Pas encore testée. Envoyez un petit montant, vérifiez qu'il arrive, puis confirmez.",
+      "attester": "J'ai testé cette adresse",
+      "activer": "Activer",
+      "etats": {
+        "active": "Active",
+        "testee": "Testée",
+        "aTester": "À tester",
+        "aConfigurer": "À configurer"
+      }
+    },
+    "moyensPaiement": {
+      "numeros": "Numéros marchands Mobile Money",
+      "aucunNumero": "Aucun numéro marchand",
+      "aucunNumeroTexte": "Un opérateur sans numéro marchand ne peut pas recevoir de paiement.",
+      "colonnes": {
+        "operateur": "Opérateur",
+        "numero": "Numéro"
+      },
+      "ajoutNumero": "Ajouter un numéro marchand",
+      "ajoutTexte": "Dès son approbation, ce numéro remplace celui en service chez cet opérateur. Vérifiez-le chiffre par chiffre.",
+      "numeroTexte": "Tel que le client le compose",
+      "seuilTexte": "Facultatif. Prévient quand le solde passe en dessous.",
+      "remplacement": "Le numéro {numero} ne se modifie pas : pour en changer, ajoutez-en un nouveau, qui le remplacera.",
+      "aucunOperateur": "Ajoutez d'abord un opérateur dans Pays et opérateurs.",
+      "adresses": "Adresses de dépôt crypto",
+      "note": "Les numéros et adresses affichés aux clients sont ceux de cette page. Seul un Super administrateur peut les modifier, avec l'approbation d'une autre personne."
+    },
+    "parametresGeneraux": {
+      "maintenance": "Maintenance",
+      "sessions": "Sessions et connexion",
+      "assistance": "Assistance",
+      "affichage": "Valeurs par défaut",
+      "autres": "Fichiers, exports et équipe"
+    },
+    "modeles": {
+      "liste": "Modèles",
+      "langue": "Langue du modèle",
+      "canaux": {
+        "email": "Email",
+        "sms": "SMS",
+        "push": "Push",
+        "application": "Application"
+      },
+      "domaines": {
+        "securite": "Sécurité",
+        "operations": "Opérations",
+        "verification": "Vérification",
+        "equipe": "Équipe"
+      },
+      "codes": {
+        "codeVerification": "Code de vérification",
+        "achatTermine": "Achat terminé",
+        "paiementEnVerification": "Paiement en vérification",
+        "codeRetrait": "Code de retrait",
+        "identiteRefusee": "Identité refusée",
+        "reinitialisationMotDePasse": "Mot de passe oublié",
+        "motDePasseModifie": "Mot de passe modifié",
+        "invitationEquipe": "Invitation dans l'équipe"
+      },
+      "objet": "Objet",
+      "message": "Message",
+      "variables": "Variables disponibles :",
+      "inserer": "Insérer {variable}",
+      "apercu": "Aperçu",
+      "essai": "Envoyer un test",
+      "essaiEnvoye": "Message de test envoyé à {email}.",
+      "essaiEchoue": "Le message de test n'a pas pu partir. Vérifiez la configuration des emails.",
+      "essaiIndisponible": "L'essai n'est disponible que pour les emails.",
+      "requis": "Ce texte est obligatoire.",
+      "variableInconnue": "La variable {variable} n'existe pas pour ce message."
+    },
+    "modifications": {
+      "quatreYeux": "Règle des quatre yeux : une modification sensible est approuvée par une autre personne que celle qui l'a demandée.",
+      "enAttente": "En attente d'approbation ({nombre})",
+      "aucune": "Aucune demande en attente",
+      "aucuneTexte": "Les modifications sensibles à approuver apparaissent ici.",
+      "demandee": "{section} · demandée par {nom}, {quand}",
+      "motif": "Motif",
+      "dateEffet": "Date d'effet",
+      "desApprobation": "Dès l'approbation",
+      "impact": "Impact estimé",
+      "impactOrdres": "Nouvelles opérations seulement",
+      "approuver": "Approuver",
+      "refuser": "Refuser",
+      "annuler": "Annuler ma demande",
+      "maDemande": "C'est votre demande : une autre personne doit l'approuver.",
+      "refusTexte": "La valeur de « {nom} » ne changera pas.",
+      "restaurationTexte": "« {nom} » reprendra sa valeur précédente. Un réglage sensible attend une nouvelle approbation.",
+      "avant": "Avant :",
+      "apres": "Après :",
+      "faites": {
+        "approuver": "Modification approuvée et appliquée : {nom}.",
+        "refuser": "Demande refusée : {nom}.",
+        "annuler": "Demande annulée : {nom}."
+      },
+      "statuts": {
+        "enAttente": "En attente",
+        "approuvee": "Approuvée",
+        "appliquee": "Appliquée",
+        "refusee": "Refusée",
+        "annulee": "Annulée"
+      },
+      "historique": "Historique des modifications",
+      "historiqueVide": "Aucune modification",
+      "historiqueVideTexte": "Les modifications décidées apparaissent ici.",
+      "colonnes": {
+        "date": "Date",
+        "section": "Section",
+        "modification": "Modification",
+        "par": "Par"
+      },
+      "vers": "{avant} vers {apres}",
+      "ajout": "Ajout : {nom}",
+      "parApprouve": "{nom}, approuvé par {approbateur}",
+      "parRefuse": "{nom}, refusé par {approbateur}",
+      "restaurer": "Restaurer",
+      "restaurerElement": "Restaurer : {nom}",
+      "plus": "Afficher plus"
+    }
+  },
+  "maintenance": {
+    "enCours": "Maintenance en cours. Les opérations sont suspendues.",
+    "prevue": "Maintenance prévue {jour}, de {debut} à {fin}. Les opérations seront suspendues.",
+    "prevueLongue": "Maintenance prévue du {debut} au {fin}. Les opérations seront suspendues."
   }
 }

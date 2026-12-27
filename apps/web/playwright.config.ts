@@ -23,8 +23,8 @@ export default defineConfig({
   projects: Object.entries(formats).flatMap(([format, viewport]) =>
     (['light', 'dark'] as const).map((colorScheme) => ({
       name: `${format}-${colorScheme === 'light' ? 'clair' : 'sombre'}`,
-      // La navigation ne dépend pas du thème : elle est vérifiée en clair seulement.
-      testIgnore: colorScheme === 'dark' ? /navigation\.spec/ : [],
+      // Ces parcours ne dépendent pas du thème : ils sont vérifiés en clair seulement.
+      testIgnore: colorScheme === 'dark' ? /(navigation|configuration)\.spec/ : [],
       use: { viewport, colorScheme },
     })),
   ),

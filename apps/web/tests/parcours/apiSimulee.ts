@@ -1,10 +1,11 @@
 import type { BrowserContext, Page, Route } from '@playwright/test';
 import { ESPACES, type Espace } from '../../src/config/espaces';
 import type { components } from '../../src/lib/api/schema';
+import { CONFIGURATION } from './configurationSimulee';
 
 type Schemas = components['schemas'];
 type Reponse = { statut?: number; corps?: unknown };
-type Reponses = Record<string, Reponse | ((requete: { corps: unknown }) => Reponse)>;
+type Reponses = Record<string, Reponse | ((requete: { corps: unknown; adresse: URL }) => Reponse)>;
 
 const ilYA = (minutes: number) => new Date(Date.now() - minutes * 60_000).toISOString();
 const JOUR = 24 * 60;
@@ -54,7 +55,14 @@ const PERMISSIONS: Schemas['Roles']['permissions'] = [
   { code: 'clients.voir', module: 'clients', libelle: 'Voir les clients et leur fiche' },
   { code: 'kyc.voir', module: 'kyc', libelle: "Voir les vérifications d'identité" },
   { code: 'finance.rapprochement', module: 'finance', libelle: 'Importer et clôturer les rapprochements' },
+  { code: 'finance.reserves', module: 'finance', libelle: 'Voir les réserves et les moyens de paiement' },
+  { code: 'finance.moyensPaiement', module: 'finance', libelle: 'Modifier les numéros marchands et les adresses' },
   { code: 'configuration.voir', module: 'configuration', libelle: 'Voir la configuration' },
+  { code: 'configuration.fraisLimites', module: 'configuration', libelle: 'Modifier les taux, les frais et les limites' },
+  { code: 'configuration.paysReseaux', module: 'configuration', libelle: 'Modifier les pays, opérateurs et réseaux' },
+  { code: 'configuration.generaux', module: 'configuration', libelle: 'Modifier les paramètres généraux' },
+  { code: 'configuration.approuver', module: 'configuration', libelle: 'Approuver une modification sensible' },
+  { code: 'croissance.modeles', module: 'croissance', libelle: 'Gérer les modèles de messages' },
   { code: 'supervision.voir', module: 'supervision', libelle: 'Voir la supervision' },
   { code: 'equipe.voir', module: 'equipe', libelle: "Voir l'équipe et les rôles" },
   { code: 'equipe.gerer', module: 'equipe', libelle: 'Inviter, modifier ou désactiver un membre' },
@@ -224,9 +232,9 @@ export const preparation: Schemas['PreparationTotp'] = {
 };
 
 const PAYS = [
-  ['cd', 'Congo (RDC)', '+243'],
-  ['cg', 'Congo', '+242'],
-  ['cm', 'Cameroun', '+237'],
+  ['cd', 'Congo (RDC)', '+243', 'CDF'],
+  ['cg', 'Congo', '+242', 'XAF'],
+  ['cm', 'Cameroun', '+237', 'XAF'],
 ] as const;
 
 const PAR_DEFAUT: Reponses = {
@@ -239,16 +247,19 @@ const PAR_DEFAUT: Reponses = {
         'motDePasse.lienValiditeMinutes': 30,
         'codes.delaiRenvoiSecondes': 60,
       },
+      versionsMobiles: { android: null, ios: null },
     } satisfies Schemas['ConfigurationPublique'],
   },
   'GET /v1/pays': {
     corps: {
-      donnees: PAYS.map(([codeIso2, nom, indicatifTelephonique]) => ({
+      donnees: PAYS.map(([codeIso2, nom, indicatifTelephonique, codeDevise]) => ({
         codeIso2,
         nom,
         indicatifTelephonique,
         region: 'afriqueCentrale' as const,
+        codeDevise,
         inscriptionsOuvertes: codeIso2 !== 'cm',
+        operateurs: [],
       })),
     } satisfies Schemas['ListePays'],
   },
@@ -290,6 +301,7 @@ const PAR_DEFAUT: Reponses = {
   'GET /v1/equipe/invitations': { corps: invitations },
   'GET /v1/audit': { corps: journal },
   'GET /v1/audit/104': { corps: evenement },
+  ...CONFIGURATION,
 };
 
 export const refus = (statut: number, code: string, details: Record<string, unknown> = {}): Reponse => ({
@@ -309,9 +321,10 @@ export async function simulerApi(page: Page, reponses: Reponses = {}): Promise<v
       'Access-Control-Allow-Methods': 'GET, POST, PUT, PATCH, DELETE',
     };
     if (requete.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: entetes });
-    const prevue = toutes[`${requete.method()} ${new URL(requete.url()).pathname}`];
+    const adresse = new URL(requete.url());
+    const prevue = toutes[`${requete.method()} ${adresse.pathname}`];
     const { statut = 200, corps } =
-      (typeof prevue === 'function' ? prevue({ corps: requete.postDataJSON() }) : prevue) ??
+      (typeof prevue === 'function' ? prevue({ corps: requete.postDataJSON(), adresse }) : prevue) ??
       refus(404, 'RESSOURCE_INTROUVABLE');
     return route.fulfill(
       corps === undefined

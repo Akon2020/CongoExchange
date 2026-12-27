@@ -60,7 +60,12 @@ export function JournalAudit() {
     initialPageParam: null as string | null,
     getNextPageParam: ({ curseurSuivant }) => curseurSuivant,
   });
-  const domaines = { client: t('client'), membre: t('membre'), invitation: t('invitation') };
+  const domaines = {
+    client: t('client'),
+    membre: t('membre'),
+    invitation: t('invitation'),
+    configuration: t('configuration'),
+  };
   const nomDansFiltre = (code: (typeof ACTIONS_AUDIT)[number]) =>
     `${domaines[code.split('.')[0] as keyof typeof domaines]} · ${nommerAction(code)}`;
   const evenements = journal.data?.pages.flatMap(({ donnees }) => donnees);

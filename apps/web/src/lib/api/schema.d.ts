@@ -101,7 +101,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Lit les paramètres publics, par clé */
+        /**
+         * Lit les paramètres publics, par clé, et les dernières versions mobiles
+         * @description Sous `mobile.versionMinimale`, l'application est bloquée. Si `mobile.miseAJourForcee` vaut vrai, toute version plus ancienne que la dernière est bloquée ; sinon la mise à jour est proposée.
+         */
         get: {
             parameters: {
                 query?: never;
@@ -111,7 +114,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Paramètres. */
+                /** @description Paramètres et versions. */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -146,7 +149,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Liste les pays servis */
+        /** Liste les pays servis et leurs opérateurs Mobile Money */
         get: {
             parameters: {
                 query?: never;
@@ -178,6 +181,1513 @@ export interface paths {
         };
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/devises": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Liste les devises et leur taux en vigueur */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Devises. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ListeDevises"];
+                    };
+                };
+                /** @description Trop de requêtes, trop de codes ou compte bloqué. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cryptos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Liste les cryptos proposées, leurs opérations et leurs réseaux
+         * @description Un réseau dont `estActif` vaut faux est annoncé, mais ne peut pas être utilisé.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Cryptos, dans l'ordre d'affichage. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ListeCryptos"];
+                    };
+                };
+                /** @description Trop de requêtes, trop de codes ou compte bloqué. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/niveaux-verification": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Liste les niveaux de vérification d'identité et leurs plafonds */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Niveaux. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ListeNiveaux"];
+                    };
+                };
+                /** @description Trop de requêtes, trop de codes ou compte bloqué. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/configuration/parametres": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Liste les paramètres
+         * @description Permission : `configuration.voir`.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Liste. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Parametres"];
+                    };
+                };
+                /** @description Non authentifié, ou identifiants refusés. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Action non autorisée. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Trop de requêtes, trop de codes ou compte bloqué. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/configuration/devises": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Liste les devises et leur taux en vigueur
+         * @description Permission : `configuration.voir`.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Liste. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DevisesGestion"];
+                    };
+                };
+                /** @description Non authentifié, ou identifiants refusés. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Action non autorisée. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Trop de requêtes, trop de codes ou compte bloqué. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/configuration/pays": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Liste les pays, leurs opérateurs et leurs comptes marchands
+         * @description Permission : `configuration.voir`.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Liste. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PaysGestion"];
+                    };
+                };
+                /** @description Non authentifié, ou identifiants refusés. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Action non autorisée. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Trop de requêtes, trop de codes ou compte bloqué. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/configuration/operateurs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Lit le catalogue des opérateurs Mobile Money
+         * @description Permission : `configuration.voir`.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Liste. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Operateurs"];
+                    };
+                };
+                /** @description Non authentifié, ou identifiants refusés. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Action non autorisée. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Trop de requêtes, trop de codes ou compte bloqué. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/configuration/cryptos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Liste les cryptos, leurs réseaux et leurs adresses de réserve
+         * @description Permission : `configuration.voir`.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Liste. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CryptosGestion"];
+                    };
+                };
+                /** @description Non authentifié, ou identifiants refusés. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Action non autorisée. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Trop de requêtes, trop de codes ou compte bloqué. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/configuration/reseaux": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Lit le catalogue des réseaux
+         * @description Permission : `configuration.voir`.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Liste. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Reseaux"];
+                    };
+                };
+                /** @description Non authentifié, ou identifiants refusés. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Action non autorisée. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Trop de requêtes, trop de codes ou compte bloqué. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/configuration/niveaux-verification": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Liste les plafonds par niveau de vérification
+         * @description Permission : `configuration.voir`.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Liste. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["NiveauxGestion"];
+                    };
+                };
+                /** @description Non authentifié, ou identifiants refusés. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Action non autorisée. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Trop de requêtes, trop de codes ou compte bloqué. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/configuration/modeles-messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Liste les modèles de messages
+         * @description Permission : `configuration.voir`.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Liste. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ModelesMessages"];
+                    };
+                };
+                /** @description Non authentifié, ou identifiants refusés. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Action non autorisée. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Trop de requêtes, trop de codes ou compte bloqué. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/configuration/adresses-reserve/{idAdresseReserve}/verification": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Atteste qu'un envoi et une réception ont réussi avec cette adresse
+         * @description Exigé avant d'activer l'adresse.
+         *
+         *     Permission : `finance.moyensPaiement`.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    idAdresseReserve: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Test enregistré. */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Non authentifié, ou identifiants refusés. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Action non autorisée. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Ressource introuvable. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Informations invalides. */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Trop de requêtes, trop de codes ou compte bloqué. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/configuration/modifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Liste les demandes de modification, de la plus récente à la plus ancienne
+         * @description Les moyens de paiement sont absents sans la permission `finance.reserves`.
+         *
+         *     Permission : `configuration.voir`.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    statut?: "enAttente" | "approuvee" | "refusee" | "appliquee" | "annulee";
+                    curseur?: string;
+                    limite?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Demandes. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Modifications"];
+                    };
+                };
+                /** @description Non authentifié, ou identifiants refusés. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Action non autorisée. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Informations invalides. */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Trop de requêtes, trop de codes ou compte bloqué. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /**
+         * Demande une ou plusieurs modifications
+         * @description Tout est accepté ou rien. Un réglage simple est appliqué aussitôt (`appliquee`) ; un réglage sensible attend l'approbation d'une autre personne (`enAttente`). Chaque élément exige aussi la permission de son écran : `configuration.fraisLimites`, `configuration.paysReseaux`, `configuration.generaux`, `croissance.parrainage` ou `finance.moyensPaiement`.
+         *
+         *     Permission : `configuration.voir`.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["DemandeModification"];
+                };
+            };
+            responses: {
+                /** @description Demandes enregistrées. */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ModificationsCreees"];
+                    };
+                };
+                /** @description Non authentifié, ou identifiants refusés. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Action non autorisée. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Ressource introuvable. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Conflit avec l'état actuel. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Informations invalides. */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Trop de requêtes, trop de codes ou compte bloqué. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/configuration/modifications/{idModification}/approbation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Approuve et applique une demande
+         * @description Refusé au demandeur, et si la valeur a changé depuis la demande.
+         *
+         *     Permission : `configuration.approuver`.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    idModification: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Demande à jour. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Modification"];
+                    };
+                };
+                /** @description Non authentifié, ou identifiants refusés. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Action non autorisée. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Ressource introuvable. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Conflit avec l'état actuel. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Informations invalides. */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Trop de requêtes, trop de codes ou compte bloqué. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/configuration/modifications/{idModification}/refus": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Refuse une demande
+         * @description Permission : `configuration.approuver`.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    idModification: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        motif: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Demande à jour. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Modification"];
+                    };
+                };
+                /** @description Non authentifié, ou identifiants refusés. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Action non autorisée. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Ressource introuvable. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Conflit avec l'état actuel. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Informations invalides. */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Trop de requêtes, trop de codes ou compte bloqué. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/configuration/modifications/{idModification}/annulation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Retire sa propre demande
+         * @description Permission : `configuration.voir`.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    idModification: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Demande à jour. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Modification"];
+                    };
+                };
+                /** @description Non authentifié, ou identifiants refusés. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Action non autorisée. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Ressource introuvable. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Conflit avec l'état actuel. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Informations invalides. */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Trop de requêtes, trop de codes ou compte bloqué. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/configuration/modifications/{idModification}/restauration": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Redemande les valeurs d'avant une modification
+         * @description Mêmes contrôles et même approbation que toute autre demande.
+         *
+         *     Permission : `configuration.voir`.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    idModification: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        motif: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Nouvelle demande. */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ModificationsCreees"];
+                    };
+                };
+                /** @description Non authentifié, ou identifiants refusés. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Action non autorisée. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Ressource introuvable. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Conflit avec l'état actuel. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Informations invalides. */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Trop de requêtes, trop de codes ou compte bloqué. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/configuration/modeles-messages/{idModeleMessage}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Modifie le texte d'un modèle de message
+         * @description Appliqué aussitôt et tracé. Seules les variables listées sont acceptées.
+         *
+         *     Permission : `croissance.modeles`.
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    idModeleMessage: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["TexteModele"];
+                };
+            };
+            responses: {
+                /** @description Modèle à jour. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ModeleMessage"];
+                    };
+                };
+                /** @description Non authentifié, ou identifiants refusés. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Action non autorisée. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Ressource introuvable. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Informations invalides. */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Trop de requêtes, trop de codes ou compte bloqué. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/configuration/modeles-messages/{idModeleMessage}/essai": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Envoie un email d'essai au membre connecté
+         * @description Le texte envoyé est celui de la requête, avec des valeurs fictives.
+         *
+         *     Permission : `croissance.modeles`.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    idModeleMessage: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["TexteModele"];
+                };
+            };
+            responses: {
+                /** @description Résultat de l'envoi. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            emailEnvoye: boolean;
+                        };
+                    };
+                };
+                /** @description Non authentifié, ou identifiants refusés. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Action non autorisée. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Ressource introuvable. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Conflit avec l'état actuel. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Informations invalides. */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Trop de requêtes, trop de codes ou compte bloqué. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -4259,6 +5769,17 @@ export interface components {
             parametres: {
                 [key: string]: unknown;
             };
+            /** @description Dernière version publiée sur chaque store. */
+            versionsMobiles: {
+                android: {
+                    numeroVersion: string;
+                    notes: string | null;
+                } | null;
+                ios: {
+                    numeroVersion: string;
+                    notes: string | null;
+                } | null;
+            };
         };
         ListePays: {
             donnees: {
@@ -4270,8 +5791,535 @@ export interface components {
                 indicatifTelephonique: string;
                 /** @enum {string} */
                 region: "afriqueCentrale" | "afriqueOuest" | "afriqueNord" | "afriqueAustrale" | "afriqueEst";
+                /** @example CDF */
+                codeDevise: string;
                 inscriptionsOuvertes: boolean;
+                operateurs: {
+                    /** @example airtel */
+                    code: string;
+                    /** @example Airtel Money */
+                    nom: string;
+                    /** @example #E40000 */
+                    couleurMarque: string | null;
+                    /**
+                     * @description Montant d'un paiement, en USD.
+                     * @example 10.5
+                     */
+                    montantMinimum: string | null;
+                    /** @example 10.5 */
+                    montantMaximum: string | null;
+                }[];
             }[];
+        };
+        ListeDevises: {
+            donnees: {
+                /** @example CDF */
+                code: string;
+                nom: string;
+                /** @example FC */
+                symbole: string;
+                decimales: number;
+                /**
+                 * @description Unités pour 1 USD. null tant que le taux est inconnu.
+                 * @example 2400
+                 */
+                unitesParUsd: string | null;
+            }[];
+        };
+        ListeCryptos: {
+            donnees: {
+                /** @example USDT */
+                symbole: string;
+                nom: string;
+                decimales: number;
+                achatActif: boolean;
+                venteActive: boolean;
+                depotActif: boolean;
+                retraitActif: boolean;
+                reseaux: {
+                    /** @example TRC20 */
+                    code: string;
+                    nom: string;
+                    confirmationsRequises: number;
+                    /** @example 10.5 */
+                    depotMinimum: string;
+                    /** @example 10.5 */
+                    fraisRetraitReseau: string;
+                    estActif: boolean;
+                }[];
+            }[];
+        };
+        ListeNiveaux: {
+            donnees: {
+                niveau: number;
+                libelle: string;
+                conditions: string;
+                /** @example 10.5 */
+                plafondAchatJourUsd: string;
+                /**
+                 * @description 0 : retraits interdits.
+                 * @example 10.5
+                 */
+                plafondRetraitJourUsdt: string;
+            }[];
+        };
+        Parametres: {
+            donnees: {
+                /** @example 12 */
+                idParametre: string;
+                cle: string;
+                valeur?: unknown;
+                /** @enum {string} */
+                typeValeur: "nombre" | "texte" | "booleen" | "duree" | "montant" | "pourcentage" | "json";
+                unite: string | null;
+                groupe: string;
+                /** @enum {string} */
+                section: "tauxFrais" | "reglesLimites" | "paysOperateurs" | "cryptosReseaux" | "moyensPaiement" | "parrainage" | "parametresGeneraux" | "versions";
+                libelle: string;
+                description: string | null;
+                /** @description Exige l'approbation d'une autre personne. */
+                estSensible: boolean;
+                estPublic: boolean;
+                version: number;
+                /**
+                 * Format: date-time
+                 * @example 2026-12-27T09:47:00.000Z
+                 */
+                dateEffet: string;
+                modificateur: string | null;
+            }[];
+        };
+        DevisesGestion: {
+            donnees: {
+                /** @example CDF */
+                code: string;
+                nom: string;
+                /** @example FC */
+                symbole: string;
+                decimales: number;
+                /**
+                 * @description Unités pour 1 USD. null tant que le taux est inconnu.
+                 * @example 2400
+                 */
+                unitesParUsd: string | null;
+                /** @example 12 */
+                idDevise: string;
+                estActive: boolean;
+                /**
+                 * Format: date-time
+                 * @example 2026-12-27T09:47:00.000Z
+                 */
+                dateEffet: string | null;
+                auteur: string | null;
+            }[];
+        };
+        PaysGestion: {
+            donnees: {
+                /** @example 12 */
+                idPays: string;
+                /** @example cd */
+                codeIso2: string;
+                nom: string;
+                indicatifTelephonique: string;
+                /** @enum {string} */
+                region: "afriqueCentrale" | "afriqueOuest" | "afriqueNord" | "afriqueAustrale" | "afriqueEst";
+                /** @example CDF */
+                codeDevise: string;
+                estActif: boolean;
+                inscriptionsOuvertes: boolean;
+                operateurs: {
+                    /** @example airtel */
+                    code: string;
+                    /** @example Airtel Money */
+                    nom: string;
+                    /** @example #E40000 */
+                    couleurMarque: string | null;
+                    /**
+                     * @description Montant d'un paiement, en USD.
+                     * @example 10.5
+                     */
+                    montantMinimum: string | null;
+                    /** @example 10.5 */
+                    montantMaximum: string | null;
+                    /** @example 12 */
+                    idOperateurPays: string;
+                    /** @example 12 */
+                    idOperateur: string;
+                    instructionsPaiement: string | null;
+                    estActif: boolean;
+                    ordreAffichage: number;
+                    /** @description null sans la permission `finance.reserves`. */
+                    comptesMarchands: {
+                        /** @example 12 */
+                        idCompteMarchand: string;
+                        numero: string;
+                        nomTitulaire: string;
+                        /** @example 10.5 */
+                        seuilAlerte: string | null;
+                        estActif: boolean;
+                    }[] | null;
+                }[];
+            }[];
+        };
+        Operateurs: {
+            donnees: {
+                /** @example 12 */
+                idOperateur: string;
+                code: string;
+                nom: string;
+                couleurMarque: string | null;
+            }[];
+        };
+        CryptosGestion: {
+            donnees: {
+                /** @example USDT */
+                symbole: string;
+                nom: string;
+                decimales: number;
+                achatActif: boolean;
+                venteActive: boolean;
+                depotActif: boolean;
+                retraitActif: boolean;
+                /** @example 12 */
+                idCrypto: string;
+                ordreAffichage: number;
+                reseaux: {
+                    /** @example TRC20 */
+                    code: string;
+                    nom: string;
+                    confirmationsRequises: number;
+                    /** @example 10.5 */
+                    depotMinimum: string;
+                    /** @example 10.5 */
+                    fraisRetraitReseau: string;
+                    estActif: boolean;
+                    /** @example 12 */
+                    idCryptoReseau: string;
+                    /** @example 12 */
+                    idReseau: string;
+                    adresseContrat: string | null;
+                    /** @description null sans la permission `finance.reserves`. */
+                    adressesReserve: {
+                        /** @example 12 */
+                        idAdresseReserve: string;
+                        adresse: string;
+                        libelle: string;
+                        estActive: boolean;
+                        /**
+                         * Format: date-time
+                         * @example 2026-12-27T09:47:00.000Z
+                         */
+                        dateDerniereVerification: string | null;
+                    }[] | null;
+                }[];
+            }[];
+        };
+        Reseaux: {
+            donnees: {
+                /** @example 12 */
+                idReseau: string;
+                code: string;
+                nom: string;
+                urlExplorateur: string | null;
+            }[];
+        };
+        NiveauxGestion: {
+            donnees: {
+                niveau: number;
+                libelle: string;
+                conditions: string;
+                /** @example 10.5 */
+                plafondAchatJourUsd: string;
+                /**
+                 * @description 0 : retraits interdits.
+                 * @example 10.5
+                 */
+                plafondRetraitJourUsdt: string;
+                /** @example 12 */
+                idNiveauVerification: string;
+            }[];
+        };
+        ModelesMessages: {
+            donnees: components["schemas"]["ModeleMessage"][];
+        };
+        ModeleMessage: {
+            /** @example 12 */
+            idModeleMessage: string;
+            code: string;
+            /** @enum {string} */
+            canal: "email" | "sms" | "push" | "application";
+            /** @enum {string} */
+            langue: "fr" | "en";
+            objet: string | null;
+            contenu: string;
+            variables: {
+                nom: string;
+                exemple: string;
+            }[];
+            /**
+             * Format: date-time
+             * @example 2026-12-27T09:47:00.000Z
+             */
+            dateModification: string;
+        };
+        Modifications: {
+            donnees: components["schemas"]["Modification"][];
+            /** @example 12 */
+            curseurSuivant: string | null;
+        };
+        Modification: {
+            /** @example 12 */
+            idModification: string;
+            /** @example parametres */
+            entite: string;
+            /** @example 12 */
+            idEntite: string | null;
+            /** @enum {string} */
+            nature: "modification" | "creation";
+            /** @enum {string} */
+            section: "tauxFrais" | "reglesLimites" | "paysOperateurs" | "cryptosReseaux" | "moyensPaiement" | "parrainage" | "parametresGeneraux" | "versions";
+            libelle: string;
+            /** @description Présent si `entite` vaut `parametres`. */
+            parametre: {
+                cle: string;
+                typeValeur: string;
+                unite: string | null;
+            } | null;
+            /**
+             * @example {
+             *       "valeur": "1000"
+             *     }
+             */
+            avant: {
+                [key: string]: unknown;
+            };
+            /**
+             * @example {
+             *       "valeur": "2000"
+             *     }
+             */
+            apres: {
+                [key: string]: unknown;
+            };
+            motif: string;
+            /** @enum {string} */
+            statut: "enAttente" | "approuvee" | "refusee" | "appliquee" | "annulee";
+            demandeur: {
+                /** @example 12 */
+                idMembre: string;
+                nom: string;
+            };
+            approbateur: {
+                /** @example 12 */
+                idMembre: string;
+                nom: string;
+            } | null;
+            motifRefus: string | null;
+            /** @example 12 */
+            idModificationRestauree: string | null;
+            estRestaurable: boolean;
+            /**
+             * Format: date-time
+             * @example 2026-12-27T09:47:00.000Z
+             */
+            dateCreation: string;
+            /**
+             * Format: date-time
+             * @example 2026-12-27T09:47:00.000Z
+             */
+            dateDecision: string | null;
+        };
+        ModificationsCreees: {
+            donnees: components["schemas"]["Modification"][];
+        };
+        DemandeModification: {
+            motif: string;
+            /** @default [] */
+            modifications: ({
+                /** @enum {string} */
+                entite: "parametres";
+                /** @example frais.achat.pourcentage */
+                cle: string;
+                /** @description Valeur du même type que la valeur actuelle. */
+                valeur?: unknown;
+            } | {
+                /** @enum {string} */
+                entite: "devises";
+                /** @example 12 */
+                idEntite: string;
+                valeurs: {
+                    /** @example 12.5 */
+                    unitesParUsd?: string;
+                };
+            } | {
+                /** @enum {string} */
+                entite: "pays";
+                /** @example 12 */
+                idEntite: string;
+                valeurs: {
+                    estActif?: boolean;
+                    inscriptionsOuvertes?: boolean;
+                    indicatifTelephonique?: string;
+                };
+            } | {
+                /** @enum {string} */
+                entite: "operateursPays";
+                /** @example 12 */
+                idEntite: string;
+                valeurs: {
+                    /** @example 12.5 */
+                    montantMinimum?: string | null;
+                    /** @example 12.5 */
+                    montantMaximum?: string | null;
+                    instructionsPaiement?: string | null;
+                    estActif?: boolean;
+                    ordreAffichage?: number;
+                };
+            } | {
+                /** @enum {string} */
+                entite: "comptesMarchands";
+                /** @example 12 */
+                idEntite: string;
+                valeurs: {
+                    nomTitulaire?: string;
+                    /** @example 12.5 */
+                    seuilAlerte?: string | null;
+                    estActif?: boolean;
+                };
+            } | {
+                /** @enum {string} */
+                entite: "cryptomonnaies";
+                /** @example 12 */
+                idEntite: string;
+                valeurs: {
+                    nom?: string;
+                    achatActif?: boolean;
+                    venteActive?: boolean;
+                    depotActif?: boolean;
+                    retraitActif?: boolean;
+                    ordreAffichage?: number;
+                };
+            } | {
+                /** @enum {string} */
+                entite: "cryptoReseaux";
+                /** @example 12 */
+                idEntite: string;
+                valeurs: {
+                    adresseContrat?: string | null;
+                    confirmationsRequises?: number;
+                    /** @example 12.5 */
+                    depotMinimum?: string;
+                    /** @example 12.5 */
+                    fraisRetraitReseau?: string;
+                    estActif?: boolean;
+                };
+            } | {
+                /** @enum {string} */
+                entite: "adressesReserve";
+                /** @example 12 */
+                idEntite: string;
+                valeurs: {
+                    libelle?: string;
+                    estActive?: boolean;
+                };
+            } | {
+                /** @enum {string} */
+                entite: "niveauxVerification";
+                /** @example 12 */
+                idEntite: string;
+                valeurs: {
+                    /** @example 12.5 */
+                    plafondAchatJourUsd?: string;
+                    /** @example 12.5 */
+                    plafondRetraitJourUsdt?: string;
+                };
+            })[];
+            /** @default [] */
+            creations: ({
+                /** @enum {string} */
+                entite: "operateursMobileMoney";
+                valeurs: {
+                    code: string;
+                    nom: string;
+                    couleurMarque: string;
+                };
+            } | {
+                /** @enum {string} */
+                entite: "operateursPays";
+                valeurs: {
+                    /** @example 12 */
+                    idPays: string;
+                    /** @example 12 */
+                    idOperateur: string;
+                    /** @example 12.5 */
+                    montantMinimum?: string | null;
+                    /** @example 12.5 */
+                    montantMaximum?: string | null;
+                    /** @default null */
+                    instructionsPaiement: string | null;
+                    /** @default false */
+                    estActif: boolean;
+                };
+            } | {
+                /** @enum {string} */
+                entite: "comptesMarchands";
+                valeurs: {
+                    /** @example 12 */
+                    idOperateurPays: string;
+                    numero: string;
+                    nomTitulaire: string;
+                    /** @example 12.5 */
+                    seuilAlerte?: string | null;
+                    /** @default true */
+                    estActif: boolean;
+                };
+            } | {
+                /** @enum {string} */
+                entite: "cryptomonnaies";
+                valeurs: {
+                    symbole: string;
+                    nom: string;
+                    decimales: number;
+                };
+            } | {
+                /** @enum {string} */
+                entite: "reseaux";
+                valeurs: {
+                    code: string;
+                    nom: string;
+                    /** @default null */
+                    urlExplorateur: string | null;
+                };
+            } | {
+                /** @enum {string} */
+                entite: "cryptoReseaux";
+                valeurs: {
+                    /** @example 12 */
+                    idCrypto: string;
+                    /** @example 12 */
+                    idReseau: string;
+                    /** @default null */
+                    adresseContrat: string | null;
+                    confirmationsRequises: number;
+                    /** @example 12.5 */
+                    depotMinimum: string;
+                    /** @example 12.5 */
+                    fraisRetraitReseau: string;
+                };
+            } | {
+                /** @enum {string} */
+                entite: "adressesReserve";
+                valeurs: {
+                    /** @example 12 */
+                    idCryptoReseau: string;
+                    adresse: string;
+                    libelle: string;
+                };
+            })[];
+        };
+        TexteModele: {
+            objet: string | null;
+            contenu: string;
         };
         EtapeAttendue: {
             /**

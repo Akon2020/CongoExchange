@@ -29,6 +29,15 @@ async function rejoindre(page: Page, lien: string) {
   return application;
 }
 
+async function inviter(nom: string, email: string, role: RegExp) {
+  await admin.getByRole('button', { name: 'Inviter' }).click();
+  await admin.getByLabel('Nom complet').fill(nom);
+  await admin.getByLabel('Email professionnel').fill(email);
+  await admin.getByRole('radio', { name: role }).check();
+  await admin.getByRole('button', { name: "Envoyer l'invitation" }).click();
+  await expect(admin.getByText(`Invitation envoyée à ${email}.`)).toBeVisible();
+}
+
 test.describe.configure({ mode: 'serial' });
 
 test.beforeAll(async ({ browser }) => {
@@ -47,12 +56,7 @@ test('le premier Super administrateur rejoint le back-office', async () => {
 test('il invite un agent, qui ne voit que ce que son rôle permet', async ({ browser }) => {
   await admin.goto('/admin/administration/equipe');
   await expect(admin.getByRole('heading', { name: 'Membres · 1' })).toBeVisible();
-  await admin.getByRole('button', { name: 'Inviter' }).click();
-  await admin.getByLabel('Nom complet').fill('Awa Diallo');
-  await admin.getByLabel('Email professionnel').fill(emailAgent);
-  await admin.getByRole('radio', { name: /^Agent de validation/ }).check();
-  await admin.getByRole('button', { name: "Envoyer l'invitation" }).click();
-  await expect(admin.getByText(`Invitation envoyée à ${emailAgent}.`)).toBeVisible();
+  await inviter('Awa Diallo', emailAgent, /^Agent de validation/);
   await expect(admin.getByRole('heading', { name: 'Invitations en attente · 1' })).toBeVisible();
 
   const page = await browser.newPage();
@@ -119,6 +123,80 @@ test("le journal d'audit retrace ces actions et reste intact", async () => {
   await admin.getByRole('link', { name: 'Retour au journal' }).click();
   await admin.getByRole('button', { name: "Vérifier l'intégrité" }).click();
   await expect(admin.getByText(/^Journal intact : \d+ entrées vérifiées\.$/)).toBeVisible();
+});
+
+test("un réglage sensible change après l'approbation d'une autre personne", async ({ browser, page }) => {
+  const achatMinimum = () =>
+    page.evaluate(async (url) => {
+      const reponse = await fetch(`${url}/v1/config/public`);
+      const { parametres } = (await reponse.json()) as { parametres: Record<string, unknown> };
+      return parametres['limites.achat.minimum'];
+    }, URL_API);
+  const email = `finance-${Date.now()}@exemple.com`;
+  await admin.goto('/admin/administration/equipe');
+  await inviter('Grace Mbuyi', email, /^Finance/);
+  const finance = await browser.newPage();
+  await rejoindre(finance, await attendreCourriel(email, /(http\S+#jeton=[\w.-]+)/, lus));
+  await page.goto('/');
+  const avant = String(await achatMinimum());
+  const apres = String(Number(avant) + 5);
+
+  await finance.goto('/admin/configuration/regles-et-limites');
+  const champ = finance.getByRole('textbox', { name: 'Achat minimum', exact: true });
+  await champ.fill(apres);
+  await finance.getByRole('button', { name: 'Soumettre pour approbation' }).click();
+  const fenetre = finance.getByRole('dialog', { name: 'Vérifier les modifications' });
+  await fenetre.getByLabel('Motif de la modification').fill('Frais de réseau en hausse');
+  await fenetre.getByRole('button', { name: 'Soumettre pour approbation' }).click();
+  await expect(finance.getByText(/^Modification soumise/)).toBeVisible();
+  await expect(champ).toBeDisabled();
+  await finance.goto('/admin/configuration/modifications');
+  await expect(finance.getByRole('button', { name: 'Annuler ma demande' })).toBeVisible();
+  await expect(finance.getByRole('button', { name: 'Approuver' })).toHaveCount(0);
+  expect(await achatMinimum()).toBe(avant);
+
+  await admin.goto('/admin/configuration/modifications');
+  await admin.getByRole('button', { name: 'Approuver' }).click();
+  await expect(admin.getByText('Modification approuvée et appliquée : Achat minimum.')).toBeVisible();
+  expect(await achatMinimum()).toBe(apres);
+
+  await admin.getByRole('button', { name: 'Restaurer : Achat minimum' }).first().click();
+  await admin.getByLabel('Motif de la modification').fill('Retour à la valeur initiale');
+  await admin.getByRole('dialog').getByRole('button', { name: 'Restaurer' }).click();
+  await finance.reload();
+  await finance.getByRole('button', { name: 'Approuver' }).click();
+  await expect(finance.getByText('Modification approuvée et appliquée : Achat minimum.')).toBeVisible();
+  expect(await achatMinimum()).toBe(avant);
+  await finance.close();
+});
+
+test("la maintenance s'annonce aux clients dès son enregistrement", async ({ page }) => {
+  const regler = async (annonce: string) => {
+    await admin.goto('/admin/configuration/parametres-generaux');
+    await admin.getByRole('switch', { name: 'Mode maintenance' }).click();
+    await admin.getByRole('textbox', { name: 'Message de maintenance' }).fill(annonce);
+    await admin.getByRole('button', { name: 'Enregistrer' }).click();
+    const fenetre = admin.getByRole('dialog', { name: 'Vérifier les modifications' });
+    await fenetre.getByLabel('Motif de la modification').fill('Entretien prévu');
+    await fenetre.getByRole('button', { name: 'Enregistrer' }).click();
+    await expect(admin.getByText('2 modifications enregistrées et appliquées.')).toBeVisible();
+  };
+  await regler('Retour vers 4 h.');
+  await page.goto('/');
+  await expect(page.getByText('Retour vers 4 h.')).toBeVisible();
+  await regler('');
+  await page.reload();
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await expect(page.getByText('Retour vers 4 h.')).toHaveCount(0);
+});
+
+test('un message modifié est envoyé en essai', async () => {
+  await admin.goto('/admin/configuration/modeles-de-messages');
+  await admin.getByRole('button', { name: /^Mot de passe modifié/ }).click();
+  await admin.getByLabel('Objet').fill('Mot de passe changé (essai)');
+  await admin.getByRole('button', { name: 'Envoyer un test' }).click();
+  await expect(admin.getByText('Message de test envoyé à admin@exemple.com.')).toBeVisible();
+  await attendreCourriel('admin@exemple.com', /changé.*essai|essai/i, lus);
 });
 
 test('un membre règle son profil', async () => {

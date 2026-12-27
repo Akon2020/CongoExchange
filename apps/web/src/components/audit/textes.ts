@@ -25,6 +25,13 @@ export const ACTIONS_AUDIT = [
   'invitation.annulee',
   'invitation.acceptee',
   'invitation.premierSuperAdministrateur',
+  'configuration.modificationDemandee',
+  'configuration.modificationAppliquee',
+  'configuration.modificationApprouvee',
+  'configuration.modificationRefusee',
+  'configuration.modificationAnnulee',
+  'configuration.adresseTestee',
+  'configuration.modeleModifie',
 ] as const;
 
 type ActionConnue = (typeof ACTIONS_AUDIT)[number];

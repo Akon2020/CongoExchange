@@ -2,7 +2,7 @@
 
 Application web de Congo Exchange : site public, espace client et back-office (`/admin`).
 
-État : socle technique (phase 1.2) et écrans de la phase 2 en place : comptes clients, sécurité, connexion de l'équipe, équipe et rôles, mon profil, journal d'audit. Les autres écrans ne sont pas développés : leurs liens mènent à la page 404. Les conventions et la feuille de route sont dans `CLAUDE.md`, à la racine du dépôt.
+État : socle technique (phase 1.2) et écrans de la phase 2 en place : comptes clients, sécurité, connexion de l'équipe, équipe et rôles, mon profil, journal d'audit. Ceux de la phase 3 aussi : configuration du back-office, moyens de paiement, version de l'application, bandeaux de maintenance. Les autres écrans ne sont pas développés : leurs liens mènent à la page 404. Les conventions et la feuille de route sont dans `CLAUDE.md`, à la racine du dépôt.
 
 Cette application est indépendante : elle ne communique avec les données qu'à travers l'API documentée, et n'importe aucun fichier de `apps/api` ou `apps/mobile`.
 
