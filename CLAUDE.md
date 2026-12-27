@@ -189,9 +189,9 @@ Pilotage, opérations (file de validation, achats, ventes, dépôts, retraits, e
 ```text
 CongoExchange/
   apps/
-    api/                 API (non initialisée)
-    web/                 Application web (non initialisée)
-    mobile/              Application mobile (non initialisée)
+    api/                 API (socle en place)
+    web/                 Application web (modèle par défaut, à construire)
+    mobile/              Application mobile (modèle par défaut, à construire)
   docs/
     README.md            Organisation de la documentation
     design/              Branding, design system, maquettes (PNG hors Git), index
@@ -486,7 +486,7 @@ Pays, opérateurs Mobile Money (numéros marchands, minimums, maximums, instruct
 | Fichiers TypeScript | camelCase, suffixe de rôle | `operations.service.ts`, `argent.ts` |
 | Composants React | PascalCase | `CarteSolde.tsx`, `LigneOperation.tsx` |
 | Hooks | `use` et camelCase | `useSolde` |
-| Variables d'environnement | MAJUSCULES et soulignés | `DATABASE_URL`, `EXPO_PUBLIC_API_URL` |
+| Variables d'environnement | MAJUSCULES et soulignés | `BD_HOTE`, `EXPO_PUBLIC_API_URL` |
 | Dossiers de routes web | Français, kebab-case | `mot-de-passe-oublie` |
 | Sequelize | `tableName` explicite, `freezeTableName: true`, `createdAt: 'dateCreation'`, `updatedAt: 'dateModification'` (`dateInscription` pour utilisateurs) | |
 
@@ -536,7 +536,7 @@ Seuils : 100 % des fonctions d'argent, de registre et de transition de statut ; 
 | Production | Clients | Base de production | `api.congo-exchange.com`, `congo-exchange.com` |
 
 - Chaque application a son `.env.example` versionné et ses fichiers `.env` non versionnés.
-- API : `NODE_ENV`, `PORT`, `DATABASE_URL` (ou hôte, base, utilisateur, mot de passe), `JWT_SECRET_ACCES`, `JWT_SECRET_RAFRAICHISSEMENT`, `CLE_CHIFFREMENT`, `CORS_ORIGINES`, `URL_WEB`, `STOCKAGE_*`, `SMTP_*`, `SMS_*`, `COURS_*`, `TRON_*`, `EXPO_PUSH_*`. Variables validées au démarrage ; l'API refuse de démarrer si l'une manque.
+- API : en place : `NODE_ENV`, `PORT`, `BD_HOTE`, `BD_PORT`, `BD_NOM`, `BD_UTILISATEUR`, `BD_MOT_DE_PASSE`, `BD_MIGRATION_*` (compte des migrations, facultatif), `CORS_ORIGINES`, `PROXYS_DE_CONFIANCE`, `LIMITE_REQUETES_PAR_MINUTE`, `NIVEAU_JOURNAL` ; ajoutées avec leur module : `JWT_SECRET_ACCES`, `JWT_SECRET_RAFRAICHISSEMENT`, `CLE_CHIFFREMENT`, `URL_WEB`, `STOCKAGE_*`, `SMTP_*`, `SMS_*`, `COURS_*`, `TRON_*`, `EXPO_PUSH_*`. Variables validées au démarrage ; l'API refuse de démarrer si l'une manque.
 - Web : `API_URL` (serveur), `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_URL_SITE`.
 - Mobile : `EXPO_PUBLIC_API_URL`, `EXPO_PUBLIC_ENVIRONNEMENT` ; profils EAS `development`, `preview`, `production`. Aucun secret dans l'application.
 - Sur cPanel, les variables de production se saisissent dans « Setup Node.js App », jamais dans un fichier du dossier public.
@@ -614,7 +614,7 @@ docs: met à jour la feuille de route
 
 ## 17. État actuel du développement
 
-Au 27 décembre 2026, la conception est terminée et aucune application n'est initialisée.
+Au 27 décembre 2026, la conception est terminée et le socle de l'API est en place. Le web et le mobile n'ont que les modèles par défaut de leurs outils.
 
 | Élément | État | Emplacement |
 | --- | --- | --- |
@@ -624,8 +624,9 @@ Au 27 décembre 2026, la conception est terminée et aucune application n'est in
 | Maquettes mobiles | 107 écrans, clair et sombre | `docs/design/03-ecrans-mobile` |
 | Maquettes web | 116 écrans, 3 formats, 2 thèmes | `docs/design/04-ecrans-web` |
 | Base de données v1.0 | Schéma chargé et testé sur MySQL 8.0 dans un environnement de test, pas encore en production | `docs/base-de-donnees` |
-| `apps/api`, `apps/web`, `apps/mobile` | Dossiers vides avec README, aucune ligne de code | `apps/` |
-| CI, déploiement, configuration cPanel | Non commencés | |
+| `apps/api` | Socle de la phase 1.1, vérifié en local ; CI écrite, pas encore exécutée sur GitHub | `apps/api` |
+| `apps/web`, `apps/mobile` | Modèles par défaut (Next.js, Expo), non versionnés | `apps/` |
+| CI du web et du mobile, déploiement, configuration cPanel | Non commencés | |
 
 Incohérences repérées, à traiter en phase 0 :
 
@@ -638,7 +639,9 @@ Incohérences repérées, à traiter en phase 0 :
 
 ## 18. Fonctionnalités déjà implémentées
 
-Aucune fonctionnalité n'est implémentée dans le code. Les livrables existants sont des livrables de conception :
+Aucune fonctionnalité métier n'est implémentée. Le code se limite au socle de l'API : configuration validée au démarrage, connexion MySQL, migration et données de référence identiques au SQL de référence, erreurs, journaux masqués, CORS, limitation, `/health/live`, `/health/ready`, contrat OpenAPI et Swagger UI (hors production).
+
+Les autres livrables sont des livrables de conception :
 
 - maquettes validées de toutes les fonctionnalités des sections 2.2 et 2.3 ;
 - schéma MySQL complet avec contraintes, déclencheurs, vues et données de référence, et sa documentation ;
@@ -652,7 +655,7 @@ Tout reste à développer, dans les trois applications. Le détail, l'ordre et l
 
 | Module | API | Web client | Back-office | Mobile |
 | --- | --- | --- | --- | --- |
-| Socle (structure, configuration, erreurs, journaux, CI) | À faire | À faire | À faire | À faire |
+| Socle (structure, configuration, erreurs, journaux, CI) | Fait (CI à confirmer sur GitHub) | À faire | À faire | À faire |
 | Authentification et sessions | À faire | À faire | À faire | À faire |
 | Équipe, rôles, permissions, audit | À faire | | À faire | |
 | Configuration et référentiels | À faire | | À faire | Lecture seule |
@@ -782,7 +785,7 @@ Chaque phase indique l'application concernée, ses dépendances et ses critères
 
 | N° | Décision | Proposition | Bloque |
 | --- | --- | --- | --- |
-| D1 | Hébergement cPanel : version Node.js, SSH, mémoire, cron, nombre d'applications Node | Vérifier chez l'hébergeur avant la phase 1 | Phase 1 |
+| D1 | Hébergement cPanel : version Node.js (22.13 au minimum), SSH, mémoire, cron, nombre d'applications Node ; MySQL 8.0 et non MariaDB, droit de créer des déclencheurs | Vérifier chez l'hébergeur ; le socle de l'API vise Node.js 22 et 24 en attendant | Phase 11 |
 | D2 | Domaines et back-office | Web sur `congo-exchange.com`, API sur `api.congo-exchange.com`, back-office sous `/admin` ou sur `admin.congo-exchange.com` | Phases 1 et 11 |
 | D3 | File de tâches et tâches planifiées | File en table MySQL et cron cPanel, faute de Redis | Phases 1 et 6 |
 | D4 | Outil de supervision | Service externe pour journaux, traces et erreurs | Phase 9 |
@@ -795,6 +798,7 @@ Chaque phase indique l'application concernée, ses dépendances et ses critères
 | D11 | Langue des commits | Français (règle actuelle), même si la convention Conventional Commits est souvent illustrée en anglais | Toutes |
 | D12 | Valeurs par défaut estimées | Confirmer les frais de conversion et d'envoi, les taux XAF et XOF, les plafonds, les seuils, les réglages BEP20 | Phases 3 et 6 |
 | D13 | Visibilité du dépôt GitHub | Le dépôt répond sans authentification ; le passer en privé s'il ne doit pas être public | Immédiat |
+| D14 | Limite de requêtes de l'API | 300 par minute et par adresse IP (`LIMITE_REQUETES_PAR_MINUTE`), valeur estimée | Phase 11 |
 
 ---
 
@@ -815,3 +819,5 @@ Chaque phase indique l'application concernée, ses dépendances et ses critères
 | 27/12/2026 | API et web hébergés sur un serveur cPanel. |
 | 27/12/2026 | Dépôt unique `Akon2020/CongoExchange` ; racine réorganisée en `apps/` et `docs/`. |
 | 27/12/2026 | Maquettes PNG, captures d'audit et inspirations conservées hors Git ; index, planches de contrôle, branding, tokens et base de données versionnés. |
+| 27/12/2026 | API : TypeScript 6.0 compilé en CommonJS (compatible Passenger), migrations en TypeScript qui exécutent des fichiers SQL figés, lancées depuis `dist/`. |
+| 27/12/2026 | Contrat OpenAPI et Swagger UI fermés en production jusqu'à l'authentification de l'équipe (phase 2). |

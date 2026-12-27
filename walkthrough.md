@@ -22,11 +22,23 @@ Conception (livrables documentaires, aucun code) :
 | Base de données v1.0 | 82 tables, 150 clés étrangères, 6 déclencheurs, 2 vues, données de référence ; documentation Word de 63 pages | `docs/base-de-donnees` |
 | Référence technique | `CLAUDE.md` : architecture, conventions, feuille de route | racine |
 
+### Socle de l'API (phase 1.1)
+
+| Élément | Vérification exécutée le 27 décembre 2026 |
+| --- | --- |
+| Lint, types, `docs:check`, build | Réussis |
+| Tests | 28 unitaires et 10 d'intégration réussis |
+| Migration initiale | Structure (tables, colonnes, index, clés, contraintes, déclencheurs, vues) identique au SQL de référence ; montée, descente et remontée réussies |
+| Données de référence | Identiques au SQL de référence |
+| API compilée | `/health/ready` et `/api/docs` contrôlés sur l'API démarrée |
+
+Ces vérifications ont utilisé une instance MySQL 8.0.43 temporaire. La base locale `congoexchange` n'a pas encore été migrée, et la CI (`.github/workflows/api.yml`) n'a pas encore tourné sur GitHub.
+
 ### Éléments techniques configurés
 
 - Dépôt Git initialisé, branche `develop`, distant `https://github.com/Akon2020/CongoExchange.git`.
 - `.gitignore` (dépendances, builds, secrets, maquettes PNG, références), `.gitattributes` (fins de ligne LF), `.editorconfig`.
-- Dossiers `apps/api`, `apps/web`, `apps/mobile` créés, chacun avec un README ; aucune application initialisée.
+- `apps/web` (Next.js) et `apps/mobile` (Expo) : modèles par défaut créés, non versionnés, à adapter en phases 1.2 et 1.3.
 
 ### Réorganisé le 27 décembre 2026
 
@@ -54,14 +66,16 @@ Les chemins cités dans `docs/design/INDEX.md`, `docs/design/04-ecrans-web/INDEX
 - Clés de statut des tokens en anglais, différentes des valeurs de la base (décision D10).
 - Tokens absents pour le web (Tailwind et variables CSS).
 - Maquettes au format Android uniquement ; adaptations iOS à définir (D9).
-- Décisions D1 à D13 de `CLAUDE.md` (annexe A) en attente, dont la visibilité du dépôt GitHub (D13).
+- `npm audit` signale 7 vulnérabilités modérées dans les dépendances de Sequelize 6 et sequelize-cli (`uuid`, `minimatch`) ; la seule correction proposée est un retour à d'anciennes versions.
+- Les fichiers `AGENTS.md` et `apps/mobile/.claude/`, générés par les outils, contredisent la règle d'identité neutre : à trancher avant de versionner le web et le mobile.
+- Décisions D1 à D14 de `CLAUDE.md` (annexe A) en attente, dont la visibilité du dépôt GitHub (D13).
 - Les PNG des maquettes ne sont pas dans Git : un espace de partage pour l'équipe reste à choisir.
 
 ---
 
 ## B. Travail en cours
 
-Aucun développement en cours. La phase 0 (décisions et préparation) est ouverte : elle attend les validations de l'annexe A de `CLAUDE.md`.
+Phase 1.1 (API) : reste à migrer la base locale et à confirmer la CI sur GitHub. La phase 0 reste ouverte : elle attend les validations de l'annexe A de `CLAUDE.md`.
 
 ---
 
@@ -71,15 +85,15 @@ Aucun développement en cours. La phase 0 (décisions et préparation) est ouver
 
 | Tâche | Prérequis | Résultat attendu |
 | --- | --- | --- |
-| Valider les décisions D1 à D13 | Retour du propriétaire, informations de l'hébergeur | Décisions inscrites dans l'annexe B de `CLAUDE.md` |
+| Valider les décisions D1 à D14 | Retour du propriétaire, informations de l'hébergeur | Décisions inscrites dans l'annexe B de `CLAUDE.md` |
 | Vérifier l'hébergement cPanel | Accès cPanel | Fiche : version Node.js, SSH, cron, mémoire, AutoSSL, sauvegardes |
 | Aligner les statuts des tokens sur la base | D10 | `tokens.json` et `theme.ts` cohérents avec `operations.statut` |
 | Produire les tokens web | D8 | `tokens.css` et configuration Tailwind relus |
 | Exporter les icônes et l'écran de démarrage | Identité v1.0 | Icônes Android et iOS, favicon, image de partage |
 
-### Phase 1 : socles techniques (ensuite)
+### Phase 1 : socles techniques
 
-API, web et mobile initialisés selon `CLAUDE.md` section 20, avec CI, lint, types, tests et builds qui passent, et une première migration identique au SQL de référence.
+API en place. Restent le web (1.2) et le mobile (1.3), initialisés selon `CLAUDE.md` section 20, avec CI, lint, types, tests et builds qui passent.
 
 ---
 
@@ -96,3 +110,4 @@ API, web et mobile initialisés selon `CLAUDE.md` section 20, avec CI, lint, typ
 | 18/12/2026 | Litiges, rapprochement, comptes de l'équipe, données personnelles ; 9 écrans mobiles ajoutés (107 au total). |
 | 26/12/2026 | Base de données MySQL v1.0 testée sur MySQL 8.0 et sa documentation Word. |
 | 27/12/2026 | Audit du dossier, réorganisation de la racine (`apps/`, `docs/`), suppression des archives en double, initialisation du dépôt Git sur `develop`, réécriture de `CLAUDE.md` en référence technique et plan directeur, création de ce document. |
+| 27/12/2026 | Socle de l'API : Express, configuration, migration et données de référence, erreurs, journaux, santé, contrat OpenAPI, tests et CI. |
