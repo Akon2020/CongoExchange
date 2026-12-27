@@ -1,0 +1,65 @@
+{
+  "commun": {
+    "retour": "Retour",
+    "fermer": "Fermer",
+    "reessayer": "Réessayer",
+    "retourAccueil": "Retour à l'accueil",
+    "enConstruction": {
+      "titre": "Écran en cours de construction",
+      "texte": "Le contenu de cette page n'est pas encore disponible."
+    }
+  },
+  "navigation": {
+    "accueil": "Accueil",
+    "marches": "Marchés",
+    "echanger": "Échanger",
+    "portefeuille": "Portefeuille",
+    "profil": "Profil"
+  },
+  "reseau": {
+    "horsConnexion": "Hors connexion",
+    "operationsIndisponibles": "Les achats, ventes et retraits sont indisponibles hors connexion. Aucune opération n'est envoyée tant que vous n'êtes pas reconnecté."
+  },
+  "echanger": {
+    "titre": "Que voulez-vous faire ?",
+    "acheter": { "titre": "Acheter", "texte": "Avec Mobile Money" },
+    "vendre": { "titre": "Vendre", "texte": "Vers Mobile Money" },
+    "convertir": { "titre": "Convertir", "texte": "Une crypto en une autre" },
+    "envoyer": { "titre": "Envoyer", "texte": "Transfert entre pays" },
+    "deposer": { "titre": "Déposer", "texte": "Des USDT depuis un portefeuille" },
+    "retirer": { "titre": "Retirer", "texte": "Vers Mobile Money ou crypto" }
+  },
+  "profil": {
+    "preferences": "Préférences",
+    "apparence": {
+      "titre": "Apparence et langue",
+      "theme": "Thème",
+      "systeme": "Système",
+      "clair": "Clair",
+      "sombre": "Sombre",
+      "aide": "« Système » suit le réglage de votre téléphone.",
+      "langue": "Langue"
+    }
+  },
+  "erreurs": {
+    "introuvable": {
+      "titre": "Cette page n'existe pas",
+      "texte": "Le lien que vous avez ouvert est incorrect ou n'est plus valable."
+    },
+    "inattendue": {
+      "titre": "Une erreur est survenue",
+      "texte": "Rien n'a été débité. Réessayez ; si le problème persiste, contactez l'assistance."
+    }
+  },
+  "statuts": {
+    "initie": "Initié",
+    "enAttentePaiement": "En attente de paiement",
+    "paiementDeclare": "Paiement déclaré",
+    "enVerification": "En vérification",
+    "enTraitement": "En traitement",
+    "termine": "Terminé",
+    "confirme": "Confirmé",
+    "echoue": "Échoué",
+    "annule": "Annulé"
+  }
+}

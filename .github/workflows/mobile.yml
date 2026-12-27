@@ -1,0 +1,39 @@
+name: Mobile
+
+on:
+  push:
+    branches: [develop]
+    paths: ['apps/mobile/**', 'docs/design/02-design-system/tokens/**', '.github/workflows/mobile.yml']
+  pull_request:
+    paths: ['apps/mobile/**', 'docs/design/02-design-system/tokens/**', '.github/workflows/mobile.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mobile-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: apps/mobile
+
+env:
+  EXPO_NO_TELEMETRY: 1
+
+jobs:
+  verification:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: apps/mobile/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run bundle

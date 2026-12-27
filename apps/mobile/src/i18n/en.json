@@ -1,0 +1,65 @@
+{
+  "commun": {
+    "retour": "Back",
+    "fermer": "Close",
+    "reessayer": "Try again",
+    "retourAccueil": "Back to home",
+    "enConstruction": {
+      "titre": "Screen under construction",
+      "texte": "The content of this page is not available yet."
+    }
+  },
+  "navigation": {
+    "accueil": "Home",
+    "marches": "Markets",
+    "echanger": "Trade",
+    "portefeuille": "Wallet",
+    "profil": "Profile"
+  },
+  "reseau": {
+    "horsConnexion": "Offline",
+    "operationsIndisponibles": "Buying, selling and withdrawing are unavailable offline. No transaction is sent until you are back online."
+  },
+  "echanger": {
+    "titre": "What would you like to do?",
+    "acheter": { "titre": "Buy", "texte": "With Mobile Money" },
+    "vendre": { "titre": "Sell", "texte": "To Mobile Money" },
+    "convertir": { "titre": "Convert", "texte": "One crypto to another" },
+    "envoyer": { "titre": "Send", "texte": "Transfer between countries" },
+    "deposer": { "titre": "Deposit", "texte": "USDT from a wallet" },
+    "retirer": { "titre": "Withdraw", "texte": "To Mobile Money or crypto" }
+  },
+  "profil": {
+    "preferences": "Preferences",
+    "apparence": {
+      "titre": "Appearance and language",
+      "theme": "Theme",
+      "systeme": "System",
+      "clair": "Light",
+      "sombre": "Dark",
+      "aide": "\"System\" follows your phone's setting.",
+      "langue": "Language"
+    }
+  },
+  "erreurs": {
+    "introuvable": {
+      "titre": "This page does not exist",
+      "texte": "The link you opened is incorrect or no longer valid."
+    },
+    "inattendue": {
+      "titre": "Something went wrong",
+      "texte": "Nothing was charged. Try again; if the problem persists, contact support."
+    }
+  },
+  "statuts": {
+    "initie": "Initiated",
+    "enAttentePaiement": "Awaiting payment",
+    "paiementDeclare": "Payment declared",
+    "enVerification": "Under review",
+    "enTraitement": "Processing",
+    "termine": "Completed",
+    "confirme": "Confirmed",
+    "echoue": "Failed",
+    "annule": "Cancelled"
+  }
+}

@@ -1,0 +1,168 @@
+import { useEffect } from 'react';
+import { View, type DimensionValue } from 'react-native';
+import Animated, {
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withRepeat,
+  withTiming,
+} from 'react-native-reanimated';
+import { creerStyles, radius, space, useTheme } from '@/theme';
+import { Texte } from './Texte';
+import { CheckIcon, type Icone } from './icones';
+
+interface PropsSquelette {
+  largeur: DimensionValue;
+  hauteur: number;
+}
+
+export function Squelette({ largeur, hauteur }: PropsSquelette) {
+  const styles = useStyles();
+  const mouvementReduit = useReducedMotion();
+  const opacite = useSharedValue(1);
+
+  useEffect(() => {
+    if (!mouvementReduit) opacite.set(withRepeat(withTiming(0.5, { duration: 900 }), -1, true));
+  }, [mouvementReduit, opacite]);
+
+  const anime = useAnimatedStyle(() => ({ opacity: opacite.get() }));
+  return (
+    <Animated.View
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      style={[styles.squelette, { width: largeur, height: hauteur }, anime]}
+    />
+  );
+}
+
+interface PropsEtatVide {
+  icone: Icone;
+  titre: string;
+  texte: string;
+}
+
+export function EtatVide({ icone: IconeVide, titre, texte }: PropsEtatVide) {
+  const styles = useStyles();
+  const { couleurs } = useTheme();
+  return (
+    <View style={styles.vide}>
+      <View style={styles.rondVide}>
+        <IconeVide size={28} color={couleurs.text2} />
+      </View>
+      <Texte variante="h3" centre accessibilityRole="header">
+        {titre}
+      </Texte>
+      <Texte variante="bodySmall" couleur="text2" centre>
+        {texte}
+      </Texte>
+    </View>
+  );
+}
+
+interface PropsProgression {
+  etape: number;
+  total: number;
+  /** Texte complet, par exemple « Étape 2 sur 3 ». */
+  libelle: string;
+  nomEtape: string;
+}
+
+export function Progression({ etape, total, libelle, nomEtape }: PropsProgression) {
+  const styles = useStyles();
+  return (
+    <View
+      accessible
+      accessibilityRole="progressbar"
+      accessibilityLabel={nomEtape}
+      accessibilityValue={{ min: 0, max: total, now: etape, text: libelle }}
+    >
+      <View style={styles.barres}>
+        {Array.from({ length: total }, (_, i) => (
+          <View key={i} style={[styles.barre, i < etape && styles.barreFaite]} />
+        ))}
+      </View>
+      <View style={styles.legende}>
+        <Texte variante="caption" couleur="text2">
+          {libelle}
+        </Texte>
+        <Texte variante="caption" style={styles.nomEtape}>
+          {nomEtape}
+        </Texte>
+      </View>
+    </View>
+  );
+}
+
+export interface EtapeSuivi {
+  titre: string;
+  detail?: string;
+  etat: 'faite' | 'enCours' | 'aVenir';
+}
+
+export function SuiviEtapes({ etapes }: { etapes: EtapeSuivi[] }) {
+  const styles = useStyles();
+  const { couleurs } = useTheme();
+  return (
+    <View>
+      {etapes.map(({ titre, detail, etat }, i) => {
+        const derniere = i === etapes.length - 1;
+        return (
+          <View key={titre} accessible style={styles.etape}>
+            <View style={styles.colonne}>
+              <View style={[styles.point, styles[etat]]}>
+                {etat === 'faite' && <CheckIcon size={16} color={couleurs.surface} weight="bold" />}
+                {etat === 'enCours' && <View style={styles.pointInterieur} />}
+              </View>
+              {!derniere && <View style={[styles.trait, etat === 'faite' && styles.traitFait]} />}
+            </View>
+            <View style={!derniere && styles.contenuEtape}>
+              <Texte variante="subtitle" couleur={etat === 'aVenir' ? 'text2' : 'text'}>
+                {titre}
+              </Texte>
+              {detail && (
+                <Texte variante="caption" couleur="text3">
+                  {detail}
+                </Texte>
+              )}
+            </View>
+          </View>
+        );
+      })}
+    </View>
+  );
+}
+
+const useStyles = creerStyles(({ couleurs }) => ({
+  squelette: { borderRadius: radius.full, backgroundColor: couleurs.surface3 },
+  vide: { alignItems: 'center', gap: space[1], paddingHorizontal: space[3], paddingVertical: space[7] },
+  rondVide: {
+    width: 64,
+    height: 64,
+    marginBottom: space[1],
+    borderRadius: radius.full,
+    backgroundColor: couleurs.surface2,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  barres: { flexDirection: 'row', gap: 4 },
+  barre: { flex: 1, height: 4, borderRadius: radius.full, backgroundColor: couleurs.surface3 },
+  barreFaite: { backgroundColor: couleurs.primary },
+  legende: { marginTop: space[1], flexDirection: 'row', justifyContent: 'space-between' },
+  nomEtape: { fontFamily: 'Figtree_700Bold' },
+  etape: { flexDirection: 'row', gap: space[2] },
+  colonne: { alignItems: 'center' },
+  point: {
+    width: 28,
+    height: 28,
+    borderRadius: radius.full,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  faite: { backgroundColor: couleurs.success },
+  enCours: { backgroundColor: couleurs.infoSoft },
+  aVenir: { backgroundColor: couleurs.surface2, borderWidth: 2, borderColor: couleurs.surface3 },
+  pointInterieur: { width: 8, height: 8, borderRadius: radius.full, backgroundColor: couleurs.info },
+  trait: { flex: 1, width: 2, backgroundColor: couleurs.surface3 },
+  traitFait: { backgroundColor: couleurs.success },
+  contenuEtape: { paddingBottom: space[4] },
+}));
