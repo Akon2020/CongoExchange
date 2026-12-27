@@ -1,3 +1,5 @@
+process.env.EXPO_PUBLIC_API_URL = 'http://api.test';
+
 jest.mock('@react-native-async-storage/async-storage', () =>
   jest.requireActual('@react-native-async-storage/async-storage/jest/async-storage-mock'),
 );
@@ -15,4 +17,33 @@ jest.mock('@gorhom/bottom-sheet', () => jest.requireActual('./feuilleSimulee'));
 // Reanimated 4.7 installe ici un écouteur d'animations natif, absent sous Jest, et lève une erreur.
 jest.mock('react-native-reanimated/src/initializers', () => ({
   initializeReanimatedModule: () => undefined,
+}));
+
+// Stockage sécurisé en mémoire, vidé avant chaque fichier de test avec les modules.
+jest.mock('expo-secure-store', () => {
+  const valeurs = new Map<string, string>();
+  return {
+    WHEN_UNLOCKED_THIS_DEVICE_ONLY: 6,
+    getItemAsync: jest.fn((cle: string) => Promise.resolve(valeurs.get(cle) ?? null)),
+    setItemAsync: jest.fn((cle: string, valeur: string) => Promise.resolve(void valeurs.set(cle, valeur))),
+    deleteItemAsync: jest.fn((cle: string) => Promise.resolve(void valeurs.delete(cle))),
+  };
+});
+
+jest.mock('expo-local-authentication', () => ({
+  SecurityLevel: { NONE: 0, SECRET: 1, BIOMETRIC_WEAK: 2, BIOMETRIC_STRONG: 3 },
+  hasHardwareAsync: jest.fn(() => Promise.resolve(true)),
+  getEnrolledLevelAsync: jest.fn(() => Promise.resolve(3)),
+  authenticateAsync: jest.fn(() => Promise.resolve({ success: true })),
+}));
+
+jest.mock('expo-device', () => ({ brand: null, modelName: null }));
+
+jest.mock('expo-clipboard', () => ({ setStringAsync: jest.fn(() => Promise.resolve(true)) }));
+
+// Jest n'évalue pas app.config.ts : la version est fournie ici.
+jest.mock('expo-constants', () => ({
+  ...jest.requireActual<object>('expo-constants'),
+  __esModule: true,
+  default: { expoConfig: { version: '1.0.0' } },
 }));

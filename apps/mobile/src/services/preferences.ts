@@ -11,17 +11,19 @@ export type Langue = (typeof LANGUES)[number];
 interface Preferences {
   theme: ChoixTheme;
   langue: Langue;
+  /** Faux jusqu'à ce que la présentation du premier lancement ait été vue. */
+  presentationVue: boolean;
   /** Vrai quand les préférences enregistrées ont été lues, ou que leur lecture a échoué. */
   pretes: boolean;
 }
 
 /** Préférences d'affichage gardées sur l'appareil. Aucune donnée personnelle ici. */
 export const usePreferences = create<Preferences>()(
-  persist((): Preferences => ({ theme: 'systeme', langue: 'fr', pretes: false }), {
+  persist((): Preferences => ({ theme: 'systeme', langue: 'fr', presentationVue: false, pretes: false }), {
     name: 'preferences',
     version: 1,
     storage: createJSONStorage(() => AsyncStorage),
-    partialize: ({ theme, langue }) => ({ theme, langue }),
+    partialize: ({ theme, langue, presentationVue }) => ({ theme, langue, presentationVue }),
     onRehydrateStorage: () => () => usePreferences.setState({ pretes: true }),
   }),
 );

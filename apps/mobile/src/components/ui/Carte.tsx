@@ -48,6 +48,28 @@ export function LigneListe({ visuel, titre, detail, fin, derniere = false, onPre
   );
 }
 
+interface PropsInformation extends Pick<PropsLigne, 'visuel' | 'fin' | 'derniere'> {
+  libelle: string;
+  valeur: string;
+}
+
+/** Ligne d'information : le libellé en petit, la valeur en dessous. */
+export function LigneInformation({ visuel, libelle, valeur, fin, derniere = false }: PropsInformation) {
+  const styles = useStyles();
+  return (
+    <View accessible style={[styles.ligne, !derniere && styles.separateur]}>
+      {visuel}
+      <View style={styles.textes}>
+        <Texte variante="label" couleur="text3" style={styles.detail}>
+          {libelle}
+        </Texte>
+        <Texte variante="subtitle">{valeur}</Texte>
+      </View>
+      {fin}
+    </View>
+  );
+}
+
 export function PastilleIcone({ icone: IconePastille }: { icone: Icone }) {
   const styles = useStyles();
   const { couleurs } = useTheme();

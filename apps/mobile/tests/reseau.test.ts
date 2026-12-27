@@ -1,12 +1,6 @@
 import { MutationObserver, onlineManager } from '@tanstack/react-query';
-import { creerClientApi } from '@/services/api/client';
+import { api, nommerAppareil } from '@/services/api/client';
 import { clientRequetes } from '@/services/reseau';
-
-// Jest n'évalue pas app.config.ts : la version est fournie ici.
-jest.mock('expo-constants', () => ({
-  __esModule: true,
-  default: { expoConfig: { version: '1.0.0' } },
-}));
 
 afterEach(() => {
   onlineManager.setOnline(true);
@@ -26,17 +20,25 @@ it("n'envoie qu'une fois une opération, sans la garder en attente hors connexio
   expect(envoyer).toHaveBeenCalledTimes(1);
 });
 
-it("identifie la version et la plateforme auprès de l'API, sans cookie", async () => {
-  process.env.EXPO_PUBLIC_API_URL = 'http://api.test';
+it("identifie la version, la plateforme et l'appareil auprès de l'API, sans cookie", async () => {
   const appel = jest
     .spyOn(globalThis, 'fetch')
     .mockResolvedValue(new Response('{}', { headers: { 'Content-Type': 'application/json' } }));
 
-  await creerClientApi().GET('/health/live');
+  await api.GET('/health/live');
 
-  const requete = appel.mock.calls[0]?.[0] as Request;
-  expect(requete.url).toBe('http://api.test/health/live');
-  expect(requete.headers.get('X-Platform')).toBe('ios');
-  expect(requete.headers.get('X-App-Version')).toBe('1.0.0');
-  expect(requete.credentials).toBe('omit');
+  const [adresse, options] = appel.mock.calls[0] ?? [];
+  expect(adresse).toBe('http://api.test/health/live');
+  expect(options).toMatchObject({
+    method: 'GET',
+    credentials: 'omit',
+    headers: { 'X-Platform': 'ios', 'X-App-Version': '1.0.0', 'X-Device-Name': 'iPhone' },
+  });
+});
+
+it("nomme l'appareil par sa marque et son modèle, en caractères simples", () => {
+  expect(nommerAppareil('Samsung', 'SM-A546B')).toBe('Samsung SM-A546B');
+  expect(nommerAppareil('TECNO', 'TECNO Spark 20')).toBe('TECNO Spark 20');
+  expect(nommerAppareil('Itel', 'Modèle é')).toBe('Itel Modle');
+  expect(nommerAppareil(null, null)).toBe('iPhone');
 });

@@ -17,6 +17,8 @@ interface PropsFeuille {
   ouverte: boolean;
   surFermeture: () => void;
   titre: string;
+  /** Hauteur fixe, en part de l'écran. Sans elle, la feuille prend la taille de son contenu. */
+  hauteur?: `${number}%`;
   children: ReactNode;
 }
 
@@ -24,7 +26,7 @@ const ArrierePlan = (props: BottomSheetBackdropProps) => (
   <BottomSheetBackdrop {...props} appearsOnIndex={0} disappearsOnIndex={-1} />
 );
 
-export function Feuille({ ouverte, surFermeture, titre, children }: PropsFeuille) {
+export function Feuille({ ouverte, surFermeture, titre, hauteur, children }: PropsFeuille) {
   const styles = useStyles();
   const { t } = useTranslation();
   const { bottom, top } = useSafeAreaInsets();
@@ -51,6 +53,7 @@ export function Feuille({ ouverte, surFermeture, titre, children }: PropsFeuille
       // Sinon iOS lit la feuille comme un seul élément et ses boutons deviennent inaccessibles.
       accessible={false}
       topInset={top}
+      {...(hauteur ? { snapPoints: [hauteur], enableDynamicSizing: false } : {})}
       backdropComponent={ArrierePlan}
       backgroundStyle={styles.fond}
       handleIndicatorStyle={styles.poignee}
@@ -58,6 +61,7 @@ export function Feuille({ ouverte, surFermeture, titre, children }: PropsFeuille
     >
       <BottomSheetScrollView
         accessibilityViewIsModal
+        keyboardShouldPersistTaps="handled"
         contentContainerStyle={[styles.contenu, { paddingBottom: bottom + space[4] }]}
       >
         <View style={styles.entete}>

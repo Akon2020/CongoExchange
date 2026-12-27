@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { creerStyles, motion, radius, size, space, useTheme } from '@/theme';
@@ -7,12 +8,18 @@ import { CheckIcon } from './icones';
 
 interface PropsBascule {
   libelle: string;
+  detail?: string;
   valeur: boolean;
   surChangement: (valeur: boolean) => void;
   desactive?: boolean;
 }
 
-export function CaseACocher({ libelle, valeur, surChangement, desactive }: PropsBascule) {
+interface PropsCase extends PropsBascule {
+  /** Texte mis en forme, affiché à la place du libellé. */
+  children?: ReactNode;
+}
+
+export function CaseACocher({ libelle, valeur, surChangement, desactive, children }: PropsCase) {
   const styles = useStyles();
   const { couleurs } = useTheme();
   return (
@@ -28,26 +35,32 @@ export function CaseACocher({ libelle, valeur, surChangement, desactive }: Props
         {valeur && <CheckIcon size={14} color={couleurs.onPrimary} weight="bold" />}
       </View>
       <Texte variante="bodySmall" style={styles.libelle}>
-        {libelle}
+        {children ?? libelle}
       </Texte>
     </Pression>
   );
 }
 
-export function Interrupteur({ libelle, valeur, surChangement, desactive }: PropsBascule) {
+export function Interrupteur({ libelle, detail, valeur, surChangement, desactive }: PropsBascule) {
   const styles = useStyles();
   return (
     <Pression
       accessibilityRole="switch"
       accessibilityLabel={libelle}
+      accessibilityHint={detail}
       accessibilityState={{ checked: valeur, disabled: Boolean(desactive) }}
       disabled={desactive}
       onPress={() => surChangement(!valeur)}
       style={[styles.ligne, desactive && styles.desactive]}
     >
-      <Texte variante="subtitle" style={styles.libelle}>
-        {libelle}
-      </Texte>
+      <View style={styles.libelle}>
+        <Texte variante="subtitle">{libelle}</Texte>
+        {detail && (
+          <Texte variante="label" couleur="text3" style={styles.detail}>
+            {detail}
+          </Texte>
+        )}
+      </View>
       <View style={[styles.piste, valeur && styles.pisteActive]}>
         <Animated.View
           style={[
@@ -130,6 +143,7 @@ const useStyles = creerStyles(({ couleurs, sombre, relief }) => ({
   ligne: { minHeight: size.touchMin, flexDirection: 'row', alignItems: 'center', gap: space[2] },
   desactive: { opacity: 0.5 },
   libelle: { flex: 1 },
+  detail: { fontFamily: 'Figtree_400Regular' },
   case: {
     width: 22,
     height: 22,

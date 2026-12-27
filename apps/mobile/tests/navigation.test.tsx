@@ -3,19 +3,26 @@ import { act, fireEvent, renderRouter, screen } from 'expo-router/testing-librar
 import { StyleSheet } from 'react-native';
 import { usePreferences } from '@/services/preferences';
 import { darkColors, lightColors } from '@/theme';
+import { connecter, simulerApi } from './apiSimulee';
 
-const ouvrir = (initialUrl = '/') => renderRouter('./app', { initialUrl });
+async function ouvrir(initialUrl = '/') {
+  await renderRouter('./app', { initialUrl });
+  // L'application lit d'abord la session. renderRouter utilise des horloges simulées.
+  await act(() => jest.advanceTimersByTimeAsync(50));
+}
 const appuyer = (role: string, name: string | RegExp) =>
   fireEvent.press(screen.getByRole(role as 'button', { name }));
 
 // Le premier affichage charge et compile toute l'application : il a son propre délai,
 // pour que chaque test garde celui de Jest.
 beforeAll(async () => {
+  simulerApi();
   await ouvrir();
 }, 180_000);
 
-beforeEach(() => {
-  usePreferences.setState({ theme: 'clair', langue: 'fr' });
+beforeEach(async () => {
+  await connecter();
+  usePreferences.setState({ theme: 'clair', langue: 'fr', presentationVue: true });
 });
 
 afterEach(async () => {

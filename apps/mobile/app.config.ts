@@ -15,6 +15,7 @@ const { suffixe, nom } = VARIANTES[environnement as keyof typeof VARIANTES];
 const identifiant = `com.congoexchange.app${suffixe}`;
 
 const NUIT_CONGO = '#0E1B3D';
+const TEXTE_FACE_ID = "Face ID sert à déverrouiller l'application sans saisir votre mot de passe.";
 
 const config: ExpoConfig = {
   name: nom,
@@ -51,6 +52,9 @@ const config: ExpoConfig = {
         dark: { image: './assets/images/logo.png', backgroundColor: '#070D1D' },
       },
     ],
+    // Les deux modules écrivent le même texte : `false` pour l'un effacerait celui de l'autre.
+    ['expo-secure-store', { faceIDPermission: TEXTE_FACE_ID }],
+    ['expo-local-authentication', { faceIDPermission: TEXTE_FACE_ID }],
   ],
   experiments: { typedRoutes: true, reactCompiler: true },
   extra: { eas: { projectId: '3e8eda49-7aa8-4794-a303-53f3613c4651' } },

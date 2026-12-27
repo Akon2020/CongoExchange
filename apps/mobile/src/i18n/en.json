@@ -7,7 +7,15 @@
     "enConstruction": {
       "titre": "Screen under construction",
       "texte": "The content of this page is not available yet."
-    }
+    },
+    "continuer": "Continue",
+    "annuler": "Cancel",
+    "enregistrer": "Save",
+    "copier": "Copy",
+    "copie": "Copied",
+    "changerLangue": "Switch to French",
+    "contacterAssistance": "Contact support",
+    "chargement": "Loading"
   },
   "navigation": {
     "accueil": "Home",
@@ -22,12 +30,30 @@
   },
   "echanger": {
     "titre": "What would you like to do?",
-    "acheter": { "titre": "Buy", "texte": "With Mobile Money" },
-    "vendre": { "titre": "Sell", "texte": "To Mobile Money" },
-    "convertir": { "titre": "Convert", "texte": "One crypto to another" },
-    "envoyer": { "titre": "Send", "texte": "Transfer between countries" },
-    "deposer": { "titre": "Deposit", "texte": "USDT from a wallet" },
-    "retirer": { "titre": "Withdraw", "texte": "To Mobile Money or crypto" }
+    "acheter": {
+      "titre": "Buy",
+      "texte": "With Mobile Money"
+    },
+    "vendre": {
+      "titre": "Sell",
+      "texte": "To Mobile Money"
+    },
+    "convertir": {
+      "titre": "Convert",
+      "texte": "One crypto to another"
+    },
+    "envoyer": {
+      "titre": "Send",
+      "texte": "Transfer between countries"
+    },
+    "deposer": {
+      "titre": "Deposit",
+      "texte": "USDT from a wallet"
+    },
+    "retirer": {
+      "titre": "Withdraw",
+      "texte": "To Mobile Money or crypto"
+    }
   },
   "profil": {
     "preferences": "Preferences",
@@ -39,6 +65,31 @@
       "sombre": "Dark",
       "aide": "\"System\" follows your phone's setting.",
       "langue": "Language"
+    },
+    "compte": "Account",
+    "nonVerifie": "Not verified",
+    "verifie": "Identity verified",
+    "identite": {
+      "titre": "Identity verification",
+      "aFaire": "To do",
+      "invitation": "Verify your identity",
+      "avantage": "Unlock withdrawals and higher limits",
+      "verifier": "Verify"
+    },
+    "informations": {
+      "titre": "Personal details",
+      "nom": "Full name",
+      "nonModifiable": "Cannot be changed",
+      "telephone": "Phone",
+      "pays": "Country of residence",
+      "inscription": "Customer since",
+      "nonRenseigne": "Not provided",
+      "note": "To correct a detail, contact support."
+    },
+    "deconnexion": {
+      "action": "Log out",
+      "titre": "Log out?",
+      "texte": "You will need to enter your email and password again. Your ongoing transactions continue."
     }
   },
   "erreurs": {
@@ -61,5 +112,290 @@
     "confirme": "Confirmed",
     "echoue": "Failed",
     "annule": "Cancelled"
+  },
+  "temps": {
+    "instant": "Just now",
+    "minutes_one": "{{count}} minute ago",
+    "minutes_other": "{{count}} minutes ago",
+    "heures_one": "{{count}} hour ago",
+    "heures_other": "{{count}} hours ago",
+    "jours_one": "{{count}} day ago",
+    "jours_other": "{{count}} days ago",
+    "mois_one": "{{count}} month ago",
+    "mois_other": "{{count}} months ago"
+  },
+  "erreursApi": {
+    "INCONNUE": "Something went wrong. Try again in a moment.",
+    "RESEAU": "The service is not responding. Check your connection and try again.",
+    "SERVICE_INDISPONIBLE": "The service is temporarily unavailable.",
+    "VALIDATION_ECHOUEE": "Some of the information is invalid.",
+    "TROP_DE_REQUETES": "Too many requests. Try again in a minute.",
+    "IDENTIFIANTS_INVALIDES": "Incorrect email or password.",
+    "COMPTE_BLOQUE": "Too many attempts. Try again in {{minutes}} min.",
+    "COMPTE_SUSPENDU": "Your account is suspended. Contact support.",
+    "EMAIL_DEJA_UTILISE": "An account already exists with this email.",
+    "EMAIL_NON_ENVOYE": "The email could not be sent. Try again in a minute.",
+    "CODE_INVALIDE": "Incorrect code.",
+    "CODE_EXPIRE": "This code has expired. Request a new one.",
+    "CODE_REQUIS": "Enter the code from your authenticator app.",
+    "CODE_DEJA_ENVOYE": "A code was just sent. Wait {{secondes}} seconds before asking again.",
+    "TROP_DE_CODES": "Too many codes requested. Try again in an hour.",
+    "ETAPE_EXPIREE": "Time ran out. Start again.",
+    "LIEN_EXPIRE": "Time ran out. Request a new code.",
+    "MOT_DE_PASSE_TROP_FAIBLE": "This password does not meet all the requirements.",
+    "MOT_DE_PASSE_INCORRECT": "Incorrect password.",
+    "RESSOURCE_INTROUVABLE": "This item no longer exists.",
+    "TOTP_INACTIF": "The authenticator app is not active.",
+    "SESSION_EXPIREE": "Your session has ended."
+  },
+  "essais": {
+    "IDENTIFIANTS_INVALIDES_one": "Incorrect email or password. You have {{count}} attempt left before a {{minutes}} minute lock.",
+    "IDENTIFIANTS_INVALIDES_other": "Incorrect email or password. You have {{count}} attempts left before a {{minutes}} minute lock.",
+    "MOT_DE_PASSE_INCORRECT_one": "Incorrect password. You have {{count}} attempt left before a {{minutes}} minute lock.",
+    "MOT_DE_PASSE_INCORRECT_other": "Incorrect password. You have {{count}} attempts left before a {{minutes}} minute lock.",
+    "CODE_INVALIDE_one": "Incorrect code. You have {{count}} attempt left.",
+    "CODE_INVALIDE_other": "Incorrect code. You have {{count}} attempts left."
+  },
+  "validation": {
+    "invalide": "Check this information.",
+    "requis": "This field is required.",
+    "nom": "Letters, spaces, apostrophes and hyphens only.",
+    "email": "Incomplete email address.",
+    "telephone": "Incomplete number.",
+    "codeParrainage": "Code format: CE-7Q4K.",
+    "conditions": "Accept the terms to continue.",
+    "motDePasseDifferent": "The two passwords do not match.",
+    "motDePasseFaible": "Meet all the requirements.",
+    "codeApplication": "6-digit code, or backup code in the format 4F7K-2M9Q.",
+    "codeSecours": "Backup code format: 4F7K-2M9Q."
+  },
+  "motDePasse": {
+    "libelle": "Password",
+    "exemple": "Your password",
+    "actuel": "Current password",
+    "nouveau": "New password",
+    "confirmer": "Confirm the password",
+    "confirmerNouveau": "Confirm the new password",
+    "confirmerExemple": "Enter it again",
+    "afficher": "Show the password",
+    "masquer": "Hide the password",
+    "force": {
+      "faible": "Security: weak",
+      "moyenne": "Security: medium",
+      "forte": "Security: strong"
+    },
+    "criteres": {
+      "longueur": "At least {{nombre}} characters",
+      "casse": "One uppercase and one lowercase letter",
+      "chiffre": "One digit"
+    },
+    "respecte": "Requirement met",
+    "nonRespecte": "Requirement not met"
+  },
+  "session": {
+    "titre": "Session expired",
+    "inactivite": "For your security, you were logged out after {{minutes}} minutes of inactivity. Log in again to continue.",
+    "expiree": "Your session has ended. Log in again to continue.",
+    "seReconnecter": "Log in again"
+  },
+  "verrou": {
+    "titre": "App locked",
+    "texte": "Unlock the app to get back to your wallet.",
+    "deverrouiller": "Unlock",
+    "motDePasse": "Use my password",
+    "invite": "Unlock Congo Exchange",
+    "echec": "We did not recognise you. Try again or use your password.",
+    "indisponible": "Biometric unlock is no longer available on this phone. Use your password."
+  },
+  "presentation": {
+    "passer": "Skip",
+    "suivant": "Next",
+    "dejaCompte": "I already have an account",
+    "position": "Page {{page}} of {{total}}",
+    "pages": {
+      "acheter": {
+        "titre": "Buy your crypto with Mobile Money",
+        "texte": "Airtel Money, M-Pesa, Orange Money, MTN MoMo and Wave, in {{pays}} African countries. Fees are shown before every transaction."
+      },
+      "suivre": {
+        "titre": "Every step is tracked",
+        "texte": "You always know where your transaction stands. Nothing is shown as successful before we confirm it."
+      },
+      "inviter": {
+        "titre": "Invite your friends, earn USDT",
+        "texte": "Share your referral link and receive a commission for each friend who signs up."
+      }
+    },
+    "exemple": {
+      "titre": "Purchase of 50 USDT",
+      "cree": "Order created",
+      "declare": "Payment declared",
+      "verification": "Under review",
+      "delai": "About 5 to 10 min",
+      "envoyes": "USDT sent"
+    },
+    "plusieurs": "several"
+  },
+  "authentification": {
+    "email": "Email address",
+    "emailExemple": "you@example.com",
+    "seConnecter": "Log in",
+    "creerCompte": "Create an account",
+    "connexion": {
+      "titre": "Welcome back",
+      "texte": "Log in to get back to your wallet.",
+      "seSouvenir": "Remember me",
+      "motDePasseOublie": "Forgot your password?",
+      "pasDeCompte": "No account yet?"
+    },
+    "blocage": {
+      "titre": "Login temporarily blocked",
+      "texte": "Too many incorrect password attempts. Try again in {{minutes}} minutes or reset your password.",
+      "fin": "Unlocks automatically at {{heure}}",
+      "reinitialiser": "Reset the password"
+    },
+    "inscription": {
+      "etape": "Step {{etape}} of {{total}}",
+      "etapes": {
+        "compte": "Account",
+        "coordonnees": "Contact details",
+        "verification": "Verification"
+      },
+      "compte": {
+        "titre": "Create your account",
+        "texte": "A few details to secure your access."
+      },
+      "coordonnees": {
+        "titre": "Your contact details",
+        "texte": "We use them for your Mobile Money payments."
+      },
+      "prenom": "First name",
+      "nom": "Last name",
+      "pays": "Country of residence",
+      "choisirPays": "Choose a country",
+      "rechercherPays": "Search for a country",
+      "aucunPays": "No matching country.",
+      "paysFerme": "Sign-ups closed",
+      "telephone": "Phone number",
+      "whatsapp": "This is also my WhatsApp number",
+      "whatsappDetail": "For support and alerts",
+      "conditions": "I accept the <fort>Terms and conditions</fort> and the <fort>Privacy policy</fort>.",
+      "conditionsLibelle": "I accept the Terms and conditions and the Privacy policy.",
+      "codeParrainage": "Referral code (optional)",
+      "exempleParrainage": "E.g. CE-7Q4K",
+      "recevoirCode": "Get the verification code"
+    },
+    "verification": {
+      "titreEmail": "Check your email",
+      "titreConnexion": "Confirm your login",
+      "texteEmail": "Enter the 6-digit code sent to <fort>{{destination}}</fort>.",
+      "texteConnexion": "This is a new device. Enter the 6-digit code sent to <fort>{{destination}}</fort>.",
+      "code": "6-digit code",
+      "verifier": "Verify",
+      "renvoyerDans": "No code? Resend in {{temps}}",
+      "renvoyer": "Resend the code",
+      "modifierEmail": "Change the email address",
+      "nouvelEmail": "New email address",
+      "envoyerCode": "Send the code"
+    },
+    "deuxEtapes": {
+      "titre": "Two-step verification",
+      "texte": "Enter the 6-digit code from your authenticator app.",
+      "texteSecours": "Enter one of your backup codes. Each code works only once.",
+      "codeSecours": "Backup code",
+      "utiliserSecours": "Use a backup code",
+      "utiliserApplication": "Use the app"
+    },
+    "bienvenue": {
+      "titre": "Your account is ready",
+      "texte": "Welcome to Congo Exchange. Verify your identity to unlock withdrawals and higher limits.",
+      "verifier": "Verify my identity",
+      "plusTard": "Later"
+    },
+    "oubli": {
+      "titre": "Forgot your password",
+      "texte": "Enter your account email. We will send you a code to choose a new password.",
+      "recevoirCode": "Get a code",
+      "titreCode": "Reset code",
+      "texteCode": "If an account exists for <fort>{{destination}}</fort>, a 6-digit code was just sent to it.",
+      "titreNouveau": "New password",
+      "texteNouveau": "Choose a password you do not use anywhere else.",
+      "titreSucces": "Password changed",
+      "texteSucces": "You can log in with your new password. For your security, your other devices were logged out."
+    }
+  },
+  "securite": {
+    "titre": "Security",
+    "connexion": "Login",
+    "changerMotDePasse": "Change the password",
+    "autresDeconnectes": "Your other devices will be logged out after the change.",
+    "motDePasseModifie": "Password changed. Your other devices were logged out.",
+    "application": {
+      "titre": "Authenticator app",
+      "active": "On",
+      "inactive": "Off, recommended",
+      "activer": "Turn on the app",
+      "desactiver": "Turn off the app",
+      "texteDesactiver": "Your account will be less protected. Your backup codes will stop working.",
+      "activee": "Authenticator app turned on.",
+      "desactivee": "Authenticator app turned off.",
+      "confirmez": "Confirm with your password to continue.",
+      "code": "App code",
+      "codeAide": "Or one of your backup codes.",
+      "etapes": {
+        "confirmation": "Confirmation",
+        "liaison": "Linking",
+        "codes": "Backup codes"
+      },
+      "liaison": {
+        "titre": "Link your app",
+        "texte": "Add the account in Google Authenticator, Microsoft Authenticator or a similar app.",
+        "ouvrir": "Open my app",
+        "absente": "No authenticator app responded. Install one, or enter the key.",
+        "cle": "Or enter this key",
+        "saisir": "Then enter the 6-digit code shown",
+        "activer": "Verify and activate"
+      }
+    },
+    "codes": {
+      "titre": "Backup codes",
+      "restants": "{{restants}} of {{total}} codes left",
+      "regenerer": "Regenerate the codes",
+      "texteRegenerer": "Your current codes will stop working.",
+      "gardez": "Keep your backup codes",
+      "texte": "They replace your app if you lose your phone. Keep them somewhere other than this phone.",
+      "avertissement": "These codes will not be shown again. Each code works only once.",
+      "enregistres": "I have saved my backup codes",
+      "terminer": "Finish",
+      "regeneres": "Your new backup codes are active."
+    },
+    "biometrie": {
+      "titre": "Biometric unlock",
+      "detail": "Fingerprint or face to open the app",
+      "absente": "Not available on this phone",
+      "nonConfiguree": "First add a fingerprint or face in your phone settings",
+      "confirmer": "Confirm to turn on"
+    },
+    "confirmation": "Confirming transactions",
+    "codeRetrait": "Email code for withdrawals",
+    "codeRetraitDetail": "Required, cannot be turned off",
+    "codeAppareil": "Email code at login",
+    "codeAppareilDetail": "Sent for each new device",
+    "multiAppareils": "Multi-device login",
+    "multiAppareilsDetail": "Stay logged in on several phones",
+    "multiAppareilsTitre": "Keep only one device?",
+    "multiAppareilsTexte": "Your other devices will be logged out now, then at each new login.",
+    "multiAppareilsAction": "Keep this device only",
+    "appareils": {
+      "titre": "Connected devices",
+      "courant": "This device",
+      "actif": "Active",
+      "retirer": "Remove",
+      "retirerNom": "Remove {{appareil}}",
+      "toutRetirer": "Log out other devices",
+      "titreRetirer": "Log out other devices?",
+      "texteRetirer": "They will need to log in again. This device stays logged in."
+    },
+    "deconnexionAutomatique": "For your security, the app closes after {{minutes}} minutes without activity."
   }
 }

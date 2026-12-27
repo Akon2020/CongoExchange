@@ -3,30 +3,41 @@ import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Texte } from '@/components/ui/Texte';
 import type { Icone } from '@/components/ui/icones';
-import { creerStyles, radius, space, useTheme } from '@/theme';
+import { creerStyles, radius, space, useTheme, type ThemeColors } from '@/theme';
+
+type Ton = 'neutre' | 'marque' | 'succes' | 'danger';
+
+const TONS: Record<Ton, { fond?: keyof ThemeColors; couleur: keyof ThemeColors }> = {
+  neutre: { couleur: 'text2' },
+  marque: { fond: 'primarySoft', couleur: 'primaryText' },
+  succes: { fond: 'successSoft', couleur: 'success' },
+  danger: { fond: 'dangerSoft', couleur: 'danger' },
+};
 
 interface PropsEcranEtat {
   icone: Icone;
-  ton?: 'neutre' | 'danger';
+  ton?: Ton;
   titre: string;
   texte: string;
+  /** Précision sous le texte, par exemple l'heure de déblocage. */
+  note?: string;
   /** Boutons placés en bas de l'écran. */
   children: ReactNode;
 }
 
 /** État qui occupe tout l'écran : lien introuvable, erreur, maintenance. */
-export function EcranEtat({ icone: IconeEtat, ton = 'neutre', titre, texte, children }: PropsEcranEtat) {
+export function EcranEtat({ icone: IconeEtat, ton = 'neutre', titre, texte, note, children }: PropsEcranEtat) {
   const styles = useStyles();
   const { couleurs } = useTheme();
   const { top, bottom } = useSafeAreaInsets();
-  const danger = ton === 'danger';
+  const { fond, couleur } = TONS[ton];
   return (
     <View style={[styles.ecran, { paddingTop: top, paddingBottom: Math.max(bottom, space[4]) }]}>
       <ScrollView contentContainerStyle={styles.contenu}>
         <View style={styles.contour}>
           <View style={styles.disque}>
-            <View style={[styles.centre, danger && styles.centreDanger]}>
-              <IconeEtat size={44} color={danger ? couleurs.danger : couleurs.text2} weight="fill" />
+            <View style={[styles.centre, fond && { backgroundColor: couleurs[fond] }]}>
+              <IconeEtat size={44} color={couleurs[couleur]} weight="fill" />
             </View>
           </View>
         </View>
@@ -36,6 +47,11 @@ export function EcranEtat({ icone: IconeEtat, ton = 'neutre', titre, texte, chil
         <Texte couleur="text2" centre>
           {texte}
         </Texte>
+        {note && (
+          <Texte variante="caption" couleur="text3" centre>
+            {note}
+          </Texte>
+        )}
       </ScrollView>
       <View style={styles.pied}>{children}</View>
     </View>
@@ -74,6 +90,5 @@ const useStyles = creerStyles(({ couleurs }) => ({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  centreDanger: { backgroundColor: couleurs.dangerSoft },
   pied: { paddingHorizontal: space.screenPadding, gap: space[2] },
 }));

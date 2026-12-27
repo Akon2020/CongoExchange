@@ -1,14 +1,20 @@
-import { useState } from 'react';
+import { useState, type ComponentProps, type ReactNode } from 'react';
 import { TextInput, View, type TextInputProps } from 'react-native';
 import { creerStyles, radius, size, space, typography, useTheme } from '@/theme';
 import { Texte } from './Texte';
 import { CheckCircleIcon, LockSimpleIcon, WarningCircleIcon, type Icone } from './icones';
 
-interface PropsChamp extends Omit<TextInputProps, 'style' | 'editable'> {
+export interface PropsChamp extends Omit<TextInputProps, 'style' | 'editable'> {
+  ref?: ComponentProps<typeof TextInput>['ref'];
   libelle: string;
   icone?: Icone;
+  /** Remplace l'icône, par exemple par l'indicatif du pays. */
+  avant?: ReactNode;
+  /** À droite de la saisie, par exemple le bouton qui montre le mot de passe. */
+  apres?: ReactNode;
   aide?: string;
-  erreur?: string;
+  /** Message, ou `true` pour signaler le champ quand le message est ailleurs. */
+  erreur?: string | true;
   valide?: boolean;
   desactive?: boolean;
 }
@@ -16,6 +22,8 @@ interface PropsChamp extends Omit<TextInputProps, 'style' | 'editable'> {
 export function Champ({
   libelle,
   icone: IconeChamp,
+  avant,
+  apres,
   aide,
   erreur,
   valide = false,
@@ -27,7 +35,7 @@ export function Champ({
   const styles = useStyles();
   const { couleurs } = useTheme();
   const [actif, setActif] = useState(false);
-  const message = erreur ?? aide;
+  const message = typeof erreur === 'string' ? erreur : aide;
 
   return (
     <View style={styles.bloc}>
@@ -43,7 +51,7 @@ export function Champ({
           desactive && styles.desactive,
         ]}
       >
-        {IconeChamp && <IconeChamp size={20} color={couleurs.text2} />}
+        {avant ?? (IconeChamp && <IconeChamp size={20} color={couleurs.text2} />)}
         <TextInput
           {...props}
           editable={!desactive}
@@ -67,11 +75,12 @@ export function Champ({
         ) : (
           valide && <CheckCircleIcon size={20} color={couleurs.success} weight="fill" />
         )}
+        {apres}
       </View>
       {message && (
-        <View style={styles.message} accessibilityLiveRegion={erreur ? 'polite' : 'none'}>
-          {erreur && <WarningCircleIcon size={16} color={couleurs.danger} weight="fill" />}
-          <Texte variante="caption" couleur={erreur ? 'danger' : 'text3'} style={styles.texteMessage}>
+        <View style={styles.message} accessibilityLiveRegion={message === erreur ? 'polite' : 'none'}>
+          {message === erreur && <WarningCircleIcon size={16} color={couleurs.danger} weight="fill" />}
+          <Texte variante="caption" couleur={message === erreur ? 'danger' : 'text3'} style={styles.texteMessage}>
             {message}
           </Texte>
         </View>
