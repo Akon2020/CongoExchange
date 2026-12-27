@@ -7,6 +7,7 @@ import { transactionTracee } from '../../lib/transaction';
 import type { ServiceAudit } from '../audit/audit.service';
 import type { ServiceDoubleAuthentification } from '../auth/doubleAuthentification.service';
 import type { ServiceSessions } from '../auth/sessions.service';
+import type { ServiceConfiguration } from '../configuration/configuration.service';
 import type { ServicePermissions } from './permissions.service';
 
 const SUPER_ADMINISTRATEUR = 'superAdministrateur';
@@ -37,6 +38,7 @@ interface ContexteAction {
 export class ServiceMembres {
   constructor(
     private readonly sequelize: Sequelize,
+    private readonly configuration: ServiceConfiguration,
     private readonly permissions: ServicePermissions,
     private readonly sessions: ServiceSessions,
     private readonly doubleAuthentification: ServiceDoubleAuthentification,
@@ -133,6 +135,7 @@ export class ServiceMembres {
       dateCreation: membre.dateCreation,
       role: { code: role.code, nom: role.nom },
       permissions: await this.permissions.duRole(membre.idRole),
+      minutesInactivite: await this.configuration.lire('sessions.inactiviteEquipeMinutes'),
     };
   }
 

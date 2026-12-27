@@ -134,6 +134,7 @@ export const schemaProfil = z
     dateCreation: champDate,
     role: z.object({ code: z.string(), nom: z.string() }),
     permissions: z.record(z.string(), niveau),
+    minutesInactivite: z.number().int().openapi({ description: 'Délai avant la déconnexion automatique.' }),
   })
   .openapi('ProfilMembre');
 

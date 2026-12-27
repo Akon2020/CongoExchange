@@ -95,7 +95,7 @@ export function creerContexte(env: Env, journal: Journal, remplacements: Remplac
       doubleAuthentification,
       audit,
     ),
-    membres: new ServiceMembres(sequelize, permissions, sessions, doubleAuthentification, audit),
+    membres: new ServiceMembres(sequelize, configuration, permissions, sessions, doubleAuthentification, audit),
     /** Attend les tâches de fond, puis ferme les connexions. */
     fermer: async () => {
       await taches.attendre();
