@@ -210,49 +210,49 @@ export const motion = {
   pressScale: 0.97,
 } as const;
 
-export type OperationStatus = "initiated" | "awaitingPayment" | "paymentDeclared" | "inReview" | "processing" | "completed" | "confirmed" | "failed" | "cancelled";
+export type OperationStatus = "initie" | "enAttentePaiement" | "paiementDeclare" | "enVerification" | "enTraitement" | "termine" | "confirme" | "echoue" | "annule";
 export const operationStatus = {
-  initiated: {
+  initie: {
     label: "Initié",
     icon: "CircleDashed",
     tone: "neutral",
   },
-  awaitingPayment: {
+  enAttentePaiement: {
     label: "En attente de paiement",
     icon: "HourglassMedium",
     tone: "warning",
   },
-  paymentDeclared: {
+  paiementDeclare: {
     label: "Paiement déclaré",
     icon: "PaperPlaneTilt",
     tone: "info",
   },
-  inReview: {
+  enVerification: {
     label: "En vérification",
     icon: "ShieldCheck",
     tone: "info",
   },
-  processing: {
+  enTraitement: {
     label: "En traitement",
     icon: "ArrowsClockwise",
     tone: "info",
   },
-  completed: {
+  termine: {
     label: "Terminé",
     icon: "CheckCircle",
     tone: "success",
   },
-  confirmed: {
+  confirme: {
     label: "Confirmé",
     icon: "CheckCircle",
     tone: "success",
   },
-  failed: {
+  echoue: {
     label: "Échoué",
     icon: "XCircle",
     tone: "danger",
   },
-  cancelled: {
+  annule: {
     label: "Annulé",
     icon: "Prohibit",
     tone: "muted",
