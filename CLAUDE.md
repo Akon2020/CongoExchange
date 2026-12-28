@@ -2,7 +2,7 @@
 
 Document de référence technique et plan directeur du projet Congo Exchange. Il s'applique aux trois applications du dépôt (`apps/api`, `apps/web`, `apps/mobile`) et doit être lu avant toute intervention. Il évolue avec le projet : chaque décision est reportée dans l'annexe B, « Journal des décisions », et chaque intervention significative dans `walkthrough.md`.
 
-Dernière mise à jour : 27 décembre 2026 · Design v1.0 · Base de données v1.0
+Dernière mise à jour : 28 décembre 2026 · Design v1.0 · Base de données v1.0
 
 ---
 
@@ -265,7 +265,6 @@ apps/mobile/
     echanger/        achat, vente, conversion, envoi, dépôt, retrait (plein écran)
     portefeuille/    activité, détail, dépôt, retrait, actif
     profil/          sécurité, identité, parrainage, aide, données et compte, légal
-    etats/           maintenance, mise à jour, hors connexion
     composants.tsx   galerie interne, inaccessible en production
   src/
     theme/  components/ui/  components/metier/  config/  features/  services/api/  hooks/  i18n/  utils/
@@ -631,7 +630,7 @@ docs: met à jour la feuille de route
 
 ## 17. État actuel du développement
 
-Au 27 décembre 2026, la conception est terminée, les socles de l'API, du web et du mobile sont en place, et la phase 2 (comptes, équipe, permissions, audit) est écrite pour l'API, le web et le mobile. La phase 3 (configuration et référentiels) est écrite pour l'API et le web ; le mobile reste à faire. Le mobile a été essayé sur un téléphone Android, pas encore sur iOS.
+Au 28 décembre 2026, la conception est terminée, les socles de l'API, du web et du mobile sont en place, et la phase 2 (comptes, équipe, permissions, audit) est écrite pour l'API, le web et le mobile. La phase 3 (configuration et référentiels) est écrite pour les trois applications. Le mobile a été essayé sur un téléphone Android, pas encore sur iOS.
 
 | Élément | État | Emplacement |
 | --- | --- | --- |
@@ -643,7 +642,7 @@ Au 27 décembre 2026, la conception est terminée, les socles de l'API, du web e
 | Base de données v1.0 | Schéma chargé et testé sur MySQL 8.0 dans un environnement de test, pas encore en production | `docs/base-de-donnees` |
 | `apps/api` | Socle de la phase 1.1, phase 2 (CI réussie sur Node.js 22 et 24) et phase 3 | `apps/api` |
 | `apps/web` | Socle de la phase 1.2, écrans de la phase 2 (CI réussie sur Node.js 22 et 24) et de la phase 3 | `apps/web` |
-| `apps/mobile` | Socle de la phase 1.3 et écrans de la phase 2, CI réussie sur Node.js 24, essayés sur un téléphone Android ; restent le build et l'essai iOS | `apps/mobile` |
+| `apps/mobile` | Socle de la phase 1.3, écrans de la phase 2 (CI réussie sur Node.js 24, essayés sur un téléphone Android) et de la phase 3 ; restent le build et l'essai iOS | `apps/mobile` |
 | Déploiement, configuration cPanel | Non commencés | |
 
 Incohérences repérées, à traiter en phase 0 :
@@ -668,6 +667,8 @@ Les écrans de la phase 3 aussi : taux et frais, règles et limites, pays et op�
 
 Côté mobile, les écrans de la phase 2 utilisent cette API : présentation, inscription, connexion, mot de passe oublié, profil, informations, sécurité (mot de passe, appareils, application d'authentification, codes de secours), déverrouillage biométrique et verrouillage après inactivité. La vérification d'identité affiche « en cours de construction ».
 
+Ceux de la phase 3 aussi : la configuration est lue au lancement et suivie pendant l'usage ; écran et bandeaux de maintenance, mise à jour obligatoire qui bloque l'application, mise à jour proposée.
+
 Le socle de l'API comprend : configuration validée au démarrage, connexion MySQL, migration et données de référence identiques au SQL de référence, erreurs, journaux masqués, CORS, limitation, `/health/live`, `/health/ready`, contrat OpenAPI et Swagger UI (réservés à l'équipe connectée en production).
 
 Côté web, le socle comprend : tokens et thèmes, français et anglais, composants de base, gabarits public, authentification, client et back-office, page 404, client d'API typé. L'accueil, le tableau de bord client et celui du back-office ne montrent que le gabarit ; les liens vers les écrans à venir mènent à la page 404.
@@ -691,7 +692,7 @@ Le détail, l'ordre et les dépendances sont dans la section 20.
 | Socle (structure, configuration, erreurs, journaux, CI) | Fait | Fait | Fait | Fait sur Android, à valider sur iOS |
 | Authentification et sessions | Fait | Fait | Fait | Fait sur Android, à valider sur iOS |
 | Équipe, rôles, permissions, audit | Fait | | Fait (export du journal à faire) | |
-| Configuration et référentiels | Fait | Fait (bandeaux de maintenance) | Fait | À faire (maintenance, mise à jour) |
+| Configuration et référentiels | Fait | Fait (bandeaux de maintenance) | Fait | Fait, à essayer sur un téléphone |
 | Cours et marchés | À faire | À faire | | À faire |
 | Registre et portefeuille | À faire | À faire | À faire | À faire |
 | KYC et fichiers | À faire | À faire | À faire | À faire |
@@ -880,3 +881,4 @@ Chaque phase indique l'application concernée, ses dépendances et ses critères
 | 27/12/2026 | Mobile : sous la version minimale, l'application est bloquée ; « mise à jour forcée » bloque aussi toute version plus ancienne que la dernière publiée. |
 | 27/12/2026 | Web : les réglages modifiés sur un écran sont envoyés ensemble, avec un seul motif ; un réglage en attente d'approbation est verrouillé jusqu'à la décision. |
 | 27/12/2026 | Web : dans les textes mis en forme, l'italique s'écrit entre tirets bas ; l'étoile simple reste un caractère, car les codes à composer en contiennent (`*501#`). |
+| 28/12/2026 | Mobile : la maintenance et la mise à jour obligatoire couvrent l'application au lieu d'être des adresses ; sans réponse de l'API, l'application s'ouvre normalement. |

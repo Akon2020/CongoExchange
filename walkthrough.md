@@ -2,7 +2,7 @@
 
 Journal de progression et guide de suivi. Il décrit l'état réel du dépôt : une fonctionnalité n'y figure comme terminée que si elle est implémentée et vérifiée. Il est mis à jour à chaque intervention significative.
 
-Dernière mise à jour : 27 décembre 2026
+Dernière mise à jour : 28 décembre 2026
 
 ---
 
@@ -124,6 +124,8 @@ La CI (`.github/workflows/web.yml`) réussit sur GitHub, y compris la nouvelle �
 | Quatre yeux | Une demande de Finance ne change rien tant qu'un Super administrateur ne l'a pas approuvée ; le demandeur ne voit pas le bouton « Approuver » |
 | Interface | 9 écrans comparés aux maquettes (1440, 768 et 390 px, clair et sombre) |
 
+La CI de l'API et celle du web réussissent sur GitHub (commit `7809e90`).
+
 Écrans : taux et frais, règles et limites, pays et opérateurs, cryptos et réseaux, paramètres généraux, modèles de messages, modifications, moyens de paiement, version de l'application. Un bandeau annonce la maintenance prévue ou en cours sur le site public, à la connexion et dans l'espace client.
 
 Écarts avec les maquettes, à valider, en plus de ceux de l'API :
@@ -175,6 +177,29 @@ Défaut trouvé et corrigé dans l'API pendant ces essais : deux clients qui s'i
 - Profil : les rubriques des modules à venir sont absentes, et les informations sont en lecture seule.
 - Les noms de pays viennent de l'API, en français seulement.
 
+### Configuration, côté mobile (phase 3)
+
+| Élément | Vérification exécutée le 28 décembre 2026 |
+| --- | --- |
+| Lint, types, tokens | Réussis |
+| Tests | 78 réussis, dont 23 pour la configuration : versions, maintenance prévue ou en cours, blocage, reprise |
+| JavaScript d'Android et d'iOS | Compilé (`npm run bundle`) |
+| Version minimale | Une version inférieure est bloquée, même sans connexion au compte ou application verrouillée ; aucune action ne permet de passer |
+| Interface | 4 écrans comparés aux maquettes dans un navigateur, 412 x 915, clair et sombre, avec une API simulée |
+
+L'application lit la configuration au lancement, puis toutes les 5 minutes et au retour au premier plan ; chaque minute pendant une maintenance. Sans réponse de l'API, elle s'ouvre normalement. Pendant une maintenance, le compte reste consultable et la feuille « Échanger » est désactivée ; l'API ne refuse pas encore les opérations (phase 6).
+
+Non vérifié : ces écrans sur un téléphone, et le bouton « Mettre à jour » vers Google Play, où l'application n'est pas encore publiée.
+
+Écarts avec les maquettes, à valider :
+
+- La feuille « Nouvelle version » montre le message réglé dans le back-office, avec le numéro dans le titre. Les nouveautés viennent des notes de la version, une par ligne, avec la même icône.
+- La nouvelle version est proposée une seule fois par version, sur l'accueil.
+- Le message de maintenance du back-office remplace « Nous améliorons Congo Exchange. » ; l'heure de reprise n'est affichée que si elle est réglée et à venir.
+- Ajoutés sans maquette dédiée : bandeau de maintenance sur la connexion et les quatre onglets.
+- iOS : l'adresse de l'App Store n'est connue qu'à la création de l'application ; en attendant, l'écran de blocage propose l'assistance.
+- Les messages saisis dans le back-office n'existent qu'en une langue.
+
 ### Éléments techniques configurés
 
 - Dépôt Git initialisé, branche `develop`, distant `https://github.com/Akon2020/CongoExchange.git`.
@@ -200,11 +225,11 @@ Les chemins cités dans `docs/design/INDEX.md`, `docs/design/04-ecrans-web/INDEX
 ### Corrigé
 
 - Tableau des paramètres (`CLAUDE.md`) et annexe A du document de la base : le point était remplacé par une virgule dans les adresses, les numéros de version et les textes (« support@congo-exchange,com », « 1,0,0 »). Seuls les nombres utilisent désormais la virgule décimale.
+- La CI de l'API a échoué sur le commit `c48ab44` : selon le fuseau horaire du serveur, le taux de change en vigueur était mal choisi. Corrigé dans `480dd67` ; la CI réussit depuis `7809e90`.
 
 ### Problèmes encore présents
 
 - La documentation Word de la base ne décrit pas encore les ajouts des phases 2 et 3 (table `verrous`, colonnes de sécurité, 8 paramètres, colonnes de `modificationsParametres`) ; le schéma SQL est à jour.
-- La CI de l'API a échoué sur le commit `c48ab44` : selon le fuseau horaire du serveur, le taux de change en vigueur était mal choisi. Corrigé dans `480dd67`, à confirmer par la prochaine exécution.
 - Aucun serveur d'envoi d'emails n'est choisi (D16) : en développement, les emails sont écrits dans `apps/api/tmp/courriels`.
 - Maquettes au format Android uniquement ; adaptations iOS à définir (D9).
 - `npm audit` signale 7 vulnérabilités modérées dans les dépendances de Sequelize 6 et sequelize-cli (`uuid`, `minimatch`) ; la seule correction proposée est un retour à d'anciennes versions.
@@ -218,7 +243,9 @@ Les chemins cités dans `docs/design/INDEX.md`, `docs/design/04-ecrans-web/INDEX
 
 ## B. Travail en cours
 
-Phase 3 (configuration et référentiels) : l'API et le web sont écrits et testés ; suivent les écrans de maintenance et de mise à jour du mobile.
+Phase 4 (cours, marchés, registre et portefeuille) : à commencer par l'API.
+
+Phase 3 (configuration et référentiels) : l'API, le web et le mobile sont écrits et testés ; restent l'essai du mobile sur un téléphone et la validation des écarts avec les maquettes.
 
 Phase 2 (identité, accès et équipe) : l'API, le web et le mobile sont écrits et testés, et le mobile est essayé sur un téléphone Android ; restent l'essai iOS et la validation des écarts avec les maquettes.
 
@@ -260,7 +287,7 @@ API et web en place. Pour terminer le mobile (1.3) :
 | --- | --- | --- |
 | Valider les écarts des écrans de configuration avec les maquettes | Retour du propriétaire | Écarts confirmés ou corrigés |
 | Décider du frais de dépôt (D17) | Retour du propriétaire | Gratuit, ou nouveau paramètre |
-| Écrans mobiles de maintenance et de mise à jour | API de la phase 3 | Version inférieure à la version minimale bloquée |
+| Essayer les écrans de maintenance et de mise à jour sur un téléphone | Build Android | Écrans, bouton retour et feuille contrôlés |
 | Confirmer les valeurs estimées (D12) | Retour du propriétaire | Valeurs corrigées dans le back-office |
 | Saisir les taux manquants (GNF, NGN, AOA, DZD, MAD, TND) | Retour de Finance | Un taux par devise |
 | Saisir les numéros marchands et l'adresse de réserve TRC20 | Retour du propriétaire | Moyens de paiement en service |
@@ -292,3 +319,4 @@ API et web en place. Pour terminer le mobile (1.3) :
 | 27/12/2026 | API de la phase 3 : réglages publics, demandes de modification avec approbation et restauration, référentiels, moyens de paiement, modèles de messages. |
 | 27/12/2026 | API : le taux de change en vigueur ne dépend plus du fuseau horaire du serveur. |
 | 27/12/2026 | Web de la phase 3 : écrans de configuration du back-office, moyens de paiement, approbation des modifications, bandeaux de maintenance ; parcours testés contre la véritable API. |
+| 28/12/2026 | Mobile de la phase 3 : configuration lue au lancement, écran et bandeaux de maintenance, mise à jour obligatoire ou proposée. |
