@@ -353,12 +353,49 @@ Chaque photo est réduite à 2 000 pixels et réécrite en JPEG, ce qui retire l
 
 Non vérifié : la vraie caméra et la galerie sur un téléphone. Quatre modules natifs ont été ajoutés (`expo-camera`, `expo-file-system`, `expo-image-manipulator`, `expo-image-picker`) : l'application de développement installée ne les contient pas, il faut un nouveau build.
 
+La CI (`.github/workflows/mobile.yml`) réussit sur GitHub (commit `238b2c7`).
+
 Écarts avec les maquettes, à valider :
 
 - Les promesses « en 2 minutes » et « souvent en 1 h » sont retirées ; le délai affiché est celui du back-office (`kyc.delaiCibleHeures`).
 - Le selfie se prend seulement dans l'application, comme l'annonce la présentation : pas de bouton de galerie, ni de lampe.
 - La relecture d'une photo, la caméra refusée ou indisponible, le refus et l'identité vérifiée n'ont pas de maquette : ils reprennent les composants existants.
 - La consigne « Cadrez toute la carte » devient « Cadrez tout le document », valable aussi pour un passeport ou un permis.
+
+### Opérations, côté API (phase 6)
+
+| Élément | Vérification exécutée le 28 décembre 2026 |
+| --- | --- |
+| `npm run lint`, `npm run typecheck`, `npm run docs:check`, `npm run build` | Réussis |
+| `npm test` | 339 réussis (136 unitaires, 203 d'intégration) sur MySQL 8.0 |
+| Calculs, mouvements du registre et transitions de statut | Toutes les lignes, branches et fonctions sont couvertes par les tests unitaires |
+| Double soumission | Cinq achats envoyés ensemble avec la même clé n'en créent qu'un ; la même clé avec un autre montant est refusée |
+| Frais | Ceux de la création : un changement de réglage ne touche pas un ordre ouvert ; un montant que le client n'a pas vu est refusé |
+| Retrait | Une même personne ne peut pas donner les deux validations, même Super administrateur ; au-dessus du seuil, la seconde lui revient |
+| Paiement | Un identifiant Mobile Money ou un TXID ne termine qu'un seul ordre, même avec deux validations simultanées |
+| Registre | Équilibré et sans solde client négatif à la fin de chaque série de tests ; montant bloqué rendu après une annulation, un rejet ou une expiration |
+| Migration | Structure et données identiques au SQL de référence ; montée, descente et remontée réussies |
+
+Routes du client : `/v1/cotations`, `/v1/comptes-mobile-money` et `/v1/operations` (achats, ventes, conversions, envois, retraits, puis paiement, preuve, annulation, code et confirmation). Routes de l'équipe : `/v1/ordres`, `/v1/retraits`, `/v1/envois`. La tâche `ordres.expirer` annule les opérations restées sans réponse du client.
+
+Choix à confirmer :
+
+- Le code qui confirme un numéro Mobile Money est envoyé par email, faute de fournisseur de SMS (D6). Le numéro n'est donc pas marqué comme vérifié : l'équipe contrôle le numéro et le nom à chaque ordre.
+- Frais de retrait : le plus élevé entre le pourcentage, le minimum et les frais du réseau (D12).
+- Les plafonds par jour portent sur les 24 dernières heures : minuit n'est pas le même dans les 17 pays.
+- Un cours plus ancien que `cours.dureeValiditeMinutes` n'est jamais utilisé : l'opération est refusée.
+- Nouveau paramètre `ordres.validiteAdresseMinutes` (30 min, valeur des maquettes) : délai pour envoyer les cryptos d'une vente.
+- La taille maximale d'une preuve de paiement est celle des photos d'identité (`fichiers.tailleMaxKycMo`).
+- Un ordre n'a qu'un responsable dans l'équipe ; un collègue peut le reprendre, et la reprise est inscrite dans le journal d'audit.
+- Un envoi reçu apparaît dans l'activité du destinataire, avec le prénom et l'initiale de l'expéditeur ; les maquettes ne le montrent pas.
+
+Écarts avec les maquettes et reste à faire :
+
+- La première validation d'un retrait revient à un agent de validation, comme l'annonce le bandeau de la maquette et la matrice des rôles ; la même maquette montre pourtant le bouton « Valider » à la Finance sur un retrait sans validation.
+- Le volume et les frais des transferts du jour sont comptés en USD, car les cryptos envoyées peuvent être différentes ; la maquette les montre en USDT.
+- Faute d'accès au réseau Tron (D6), un membre de l'équipe contrôle les confirmations d'une vente et envoie lui-même les cryptos d'un achat externe ou d'un retrait, puis saisit le TXID.
+- Les dépôts attendent la création des adresses et la garde des clés privées (D6).
+- Un paiement reçu puis rejeté se traite par un litige (phase 7) : l'API ne le rembourse pas encore.
 
 ### Éléments techniques configurés
 
@@ -389,7 +426,7 @@ Les chemins cités dans `docs/design/INDEX.md`, `docs/design/04-ecrans-web/INDEX
 
 ### Problèmes encore présents
 
-- La documentation Word de la base ne décrit pas encore les ajouts des phases 2 à 5 (table `verrous`, colonnes de sécurité, 8 paramètres, colonnes de `modificationsParametres`, de `coursCrypto`, de `cryptomonnaies` et de `verificationsIdentite`) ; le schéma SQL est à jour.
+- La documentation Word de la base ne décrit pas encore les ajouts des phases 2 à 6 (table `verrous`, colonnes de sécurité, 8 paramètres, colonnes de `modificationsParametres`, de `coursCrypto`, de `cryptomonnaies` et de `verificationsIdentite`) ; le schéma SQL est à jour.
 - Aucun serveur d'envoi d'emails n'est choisi (D16) : en développement, les emails sont écrits dans `apps/api/tmp/courriels`.
 - Maquettes au format Android uniquement ; adaptations iOS à définir (D9).
 - `npm audit` signale 7 vulnérabilités modérées dans les dépendances de Sequelize 6 et sequelize-cli (`uuid`, `minimatch`) ; la seule correction proposée est un retour à d'anciennes versions.
@@ -402,6 +439,8 @@ Les chemins cités dans `docs/design/INDEX.md`, `docs/design/04-ecrans-web/INDEX
 ---
 
 ## B. Travail en cours
+
+Phase 6 (opérations) : l'API est écrite et testée, sauf les dépôts (D6) ; le web et le mobile restent à faire.
 
 Phase 5 (vérification d'identité et fichiers) : l'API, le web et le mobile sont écrits et testés ; restent l'essai de la caméra sur un téléphone, la validation des écarts avec les maquettes et les décisions D5, D18 et D19.
 
@@ -472,6 +511,15 @@ API et web en place. Pour terminer le mobile (1.3) :
 | Confirmer le stockage des fichiers (D5) | Retour du propriétaire, informations de l'hébergeur | Dossier privé et sauvegardé, ou stockage objet |
 | Fixer la conservation des pièces (D18) et la règle de risque (D19) | Retour du propriétaire et du service juridique | Valeurs inscrites dans les paramètres |
 
+### Phase 6 : opérations
+
+| Tâche | Prérequis | Résultat attendu |
+| --- | --- | --- |
+| Écrans du web : parcours du client, file de validation, retraits, transferts | API en place | Parcours complets joués contre la véritable API |
+| Écrans du mobile : Échanger et Portefeuille | API en place | Parcours complets joués contre la véritable API |
+| Ouvrir les opérations | Taux, comptes marchands et adresse de réserve réels, fournisseur de cours (D6) | Premier achat et première vente d'essai |
+| Écrire les dépôts | Décision D6 (adresses et clés privées) | Dépôt détecté et crédité |
+
 ---
 
 ## D. Historique de progression
@@ -506,3 +554,4 @@ API et web en place. Pour terminer le mobile (1.3) :
 | 28/12/2026 | API de la phase 5 : fichiers chiffrés, vérification d'identité (photos, demande, examen, décision), liste et fiche des clients, suspension, notes internes. |
 | 28/12/2026 | Web de la phase 5 : vérification d'identité du client, file et examen des identités, liste et fiche des clients, suspension, notes internes. |
 | 28/12/2026 | Mobile de la phase 5 : vérification d'identité avec la caméra (document et selfie), relecture, envoi et suivi de la demande. |
+| 28/12/2026 | API de la phase 6 : cotations, comptes Mobile Money, achat, vente, conversion, envoi, retrait, file de validation, double validation des retraits, contrôle des envois. |

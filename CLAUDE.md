@@ -406,6 +406,7 @@ Les référentiels (taux, pays, opérateurs, comptes marchands, cryptos, réseau
 | `retraits.seuilSuperAdmin` | 1 000 USDT | Quatre yeux | Non |
 | `envois.seuilControle` | 300 USDT | Quatre yeux | Non |
 | `ordres.delaiPaiementMinutes` | 15 min | Quatre yeux | Oui |
+| `ordres.validiteAdresseMinutes` | 30 min | Quatre yeux | Oui |
 | `cours.dureeValiditeMinutes` | 15 min | Quatre yeux | Oui |
 | `ordres.delaiCibleMinutes` | 30 min | Simple | Non |
 | `retraits.delaiAnnonce` | 24 à 48 h | Simple | Oui |
@@ -631,7 +632,7 @@ docs: met à jour la feuille de route
 
 ## 17. État actuel du développement
 
-Au 28 décembre 2026, la conception est terminée, les socles de l'API, du web et du mobile sont en place, et la phase 2 (comptes, équipe, permissions, audit) est écrite pour l'API, le web et le mobile. La phase 3 (configuration et référentiels) est écrite pour les trois applications, de même que la phase 4 (cours, marchés, registre et portefeuille), sauf les adresses de dépôt. La phase 5 (vérification d'identité et fichiers) est écrite pour les trois applications. Le mobile a été essayé sur un téléphone Android, pas encore sur iOS.
+Au 28 décembre 2026, la conception est terminée, les socles de l'API, du web et du mobile sont en place, et la phase 2 (comptes, équipe, permissions, audit) est écrite pour l'API, le web et le mobile. La phase 3 (configuration et référentiels) est écrite pour les trois applications, de même que la phase 4 (cours, marchés, registre et portefeuille), sauf les adresses de dépôt. La phase 5 (vérification d'identité et fichiers) est écrite pour les trois applications. La phase 6 (opérations) est écrite pour l'API, sauf les dépôts. Le mobile a été essayé sur un téléphone Android, pas encore sur iOS.
 
 | Élément | État | Emplacement |
 | --- | --- | --- |
@@ -641,7 +642,7 @@ Au 28 décembre 2026, la conception est terminée, les socles de l'API, du web e
 | Maquettes mobiles | 107 écrans, clair et sombre | `docs/design/03-ecrans-mobile` |
 | Maquettes web | 116 écrans, 3 formats, 2 thèmes | `docs/design/04-ecrans-web` |
 | Base de données v1.0 | Schéma chargé et testé sur MySQL 8.0 dans un environnement de test, pas encore en production | `docs/base-de-donnees` |
-| `apps/api` | Socle de la phase 1.1, phase 2 (CI réussie sur Node.js 22 et 24), phase 3, phase 4 (sans les adresses de dépôt, D6) et phase 5 | `apps/api` |
+| `apps/api` | Socle de la phase 1.1, phase 2 (CI réussie sur Node.js 22 et 24), phase 3, phase 4 (sans les adresses de dépôt, D6), phase 5 et phase 6 (sans les dépôts, D6) | `apps/api` |
 | `apps/web` | Socle de la phase 1.2, écrans de la phase 2 (CI réussie sur Node.js 22 et 24), de la phase 3, de la phase 4 et de la phase 5 | `apps/web` |
 | `apps/mobile` | Socle de la phase 1.3, écrans de la phase 2 (CI réussie sur Node.js 24, essayés sur un téléphone Android), de la phase 3, de la phase 4 et de la phase 5 ; restent le build et l'essai iOS | `apps/mobile` |
 | Déploiement, configuration cPanel | Non commencés | |
@@ -660,11 +661,13 @@ Incohérences repérées, à traiter en phase 0 :
 
 Côté API, la phase 2 est implémentée et testée : inscription, vérification de l'email, connexion, code sur nouvel appareil, sessions et appareils, mot de passe oublié, blocage, application d'authentification et codes de secours ; équipe (invitation, première connexion, rôles, suspension), permissions sur chaque route, journal d'audit chaîné et vérifiable, « Mon profil ».
 
-La phase 3 de l'API est aussi implémentée et testée : lecture publique des paramètres, pays, opérateurs, devises, cryptos, réseaux et plafonds ; pour l'équipe, demandes de modification, approbation, refus, annulation, historique et restauration, sur les paramètres et les référentiels ; modèles de messages avec envoi d'essai. Le mode maintenance est un réglage lu par les applications : le blocage des opérations par l'API vient avec elles (phase 6).
+La phase 3 de l'API est aussi implémentée et testée : lecture publique des paramètres, pays, opérateurs, devises, cryptos, réseaux et plafonds ; pour l'équipe, demandes de modification, approbation, refus, annulation, historique et restauration, sur les paramètres et les référentiels ; modèles de messages avec envoi d'essai. Pendant la maintenance, l'API refuse les nouvelles opérations.
 
-La phase 4 de l'API est implémentée et testée, sauf les adresses de dépôt : registre en partie double, soldes et contrôle nocturne ; relevé et allègement des cours, lancés par cron ; marchés, historique des cours et favoris ; portefeuille estimé dans la devise du client ; lecture de l'activité et du détail d'une opération ; préférences du compte. Aucune opération ne peut encore être créée (phase 6), et aucun cours n'est relevé tant que `COURS_FOURNISSEUR` n'est pas renseigné (D6).
+La phase 4 de l'API est implémentée et testée, sauf les adresses de dépôt : registre en partie double, soldes et contrôle nocturne ; relevé et allègement des cours, lancés par cron ; marchés, historique des cours et favoris ; portefeuille estimé dans la devise du client ; lecture de l'activité et du détail d'une opération ; préférences du compte. Aucun cours n'est relevé tant que `COURS_FOURNISSEUR` n'est pas renseigné (D6).
 
 La phase 5 de l'API est implémentée et testée : fichiers chiffrés dans un dossier privé, envoi des photos, demande de vérification, file et examen par l'équipe, décision qui change le niveau et prévient le client par email ; liste et fiche des clients, suspension, notes internes. La relance des vérifications incomplètes, l'export des clients et le message envoyé depuis la fiche viennent avec la phase 7.
+
+La phase 6 de l'API est implémentée et testée, sauf les dépôts : cotations, comptes Mobile Money, achat, vente, conversion, envoi entre clients et retrait avec code ; clé d'idempotence, plafonds, expiration, écritures du registre ; pour l'équipe, file de validation avec contrôles et preuves, double validation des retraits, contrôle des envois bloqués. Sans fournisseur du réseau Tron (D6), l'équipe vérifie les confirmations et saisit le TXID. Les écrans du web et du mobile restent à faire.
 
 Côté web, les écrans de la phase 2 utilisent cette API : inscription, connexion, mot de passe oublié, profil et sécurité du client (mot de passe, appareils, application d'authentification, codes de secours) ; connexion et invitation de l'équipe, menu selon les permissions, équipe et rôles, « Mon profil », journal d'audit et son détail.
 
@@ -709,9 +712,9 @@ Le détail, l'ordre et les dépendances sont dans la section 20.
 | Cours et marchés | Fait (fournisseur à valider, D6) | Fait | | Fait, à essayer sur un téléphone |
 | Registre et portefeuille | Fait (adresses de dépôt à faire) | Fait (reçu et export à faire) | À faire | Fait, à essayer sur un téléphone |
 | KYC, fichiers et fiche client | Fait | Fait | Fait | Fait, à essayer sur un téléphone |
-| Achat et vente | À faire | À faire | À faire | À faire |
-| Conversion et envoi | À faire | À faire | À faire | À faire |
-| Dépôt et retrait | À faire | À faire | À faire | À faire |
+| Achat et vente | Fait | À faire | À faire | À faire |
+| Conversion et envoi | Fait | À faire | À faire | À faire |
+| Dépôt et retrait | Retrait fait, dépôt à faire (D6) | À faire | À faire | À faire |
 | Notifications | À faire | À faire | À faire | À faire |
 | Parrainage | À faire | À faire | À faire | À faire |
 | Support, litiges, remboursements | À faire | À faire | À faire | À faire |
@@ -841,7 +844,7 @@ Chaque phase indique l'application concernée, ses dépendances et ses critères
 | D7 | Publication mobile | Identifiant proposé `com.congoexchange.app` et nom « Congo Exchange » (définitifs après la première publication), comptes développeurs au nom de Fold Company SARL, autorisations réglementaires par pays | Phases 1.3 et 11 |
 | D9 | Adaptations iOS | Appliquer les maquettes Android avec les conventions iOS, sans nouvelles maquettes complètes | Phase 1.3 |
 | D11 | Langue des commits | Français (règle actuelle), même si la convention Conventional Commits est souvent illustrée en anglais | Toutes |
-| D12 | Valeurs par défaut estimées | Confirmer les frais de conversion et d'envoi, les taux XAF et XOF, les plafonds, les seuils, les réglages BEP20 | Phases 3 et 6 |
+| D12 | Valeurs par défaut estimées | Confirmer les frais de conversion et d'envoi, les taux XAF et XOF, les plafonds, les seuils, les réglages BEP20, et le calcul des frais de retrait (le plus élevé entre le pourcentage, le minimum et les frais du réseau) | Phases 3 et 6 |
 | D13 | Visibilité du dépôt GitHub | Le dépôt répond sans authentification ; le passer en privé s'il ne doit pas être public | Immédiat |
 | D14 | Limites de requêtes de l'API | Par minute et par adresse IP : 300 (`LIMITE_REQUETES_PAR_MINUTE`) et 20 pour la connexion et les codes (`LIMITE_AUTHENTIFICATION_PAR_MINUTE`), valeurs estimées | Phase 11 |
 | D15 | Règles des comptes | Confirmer les valeurs estimées : session de 30 jours au maximum, 5 essais par code, 5 codes par heure | Phase 11 |
@@ -906,3 +909,8 @@ Chaque phase indique l'application concernée, ses dépendances et ses critères
 | 28/12/2026 | API : une identité n'est validée que si tous les contrôles sont cochés ; chaque lecture d'une pièce par l'équipe est inscrite dans le journal d'audit. |
 | 28/12/2026 | Base : pays d'émission du document ajouté à `verificationsIdentite`. |
 | 28/12/2026 | Mobile : une photo d'identité est réduite, débarrassée de son lieu et de sa date, puis effacée du téléphone après l'envoi ; le selfie se prend seulement dans l'application. |
+| 28/12/2026 | API : une opération se crée avec les montants que le client a vus ; s'ils ont changé, elle est refusée. Les frais et le cours sont figés à la création. |
+| 28/12/2026 | API : les plafonds par jour portent sur les 24 dernières heures. |
+| 28/12/2026 | API : un numéro Mobile Money est confirmé par email en attendant un fournisseur de SMS ; il reste signalé comme non vérifié. |
+| 28/12/2026 | API : un paiement Mobile Money ou un TXID ne termine qu'une seule opération ; un ordre n'a qu'un responsable dans l'équipe, sauf reprise explicite. |
+| 28/12/2026 | API : le montant d'un retrait est bloqué dès la demande et rendu si elle expire, est annulée ou rejetée ; la seconde validation revient au Super administrateur au-dessus du seuil. |
