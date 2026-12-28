@@ -1,11 +1,13 @@
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { ErreurApi } from '@/lib/api/erreurs';
+import { formaterDecimal } from '@/lib/format';
 
 const nombre = (valeur: unknown) => (typeof valeur === 'number' ? valeur : 0);
 
 /** Traduit une erreur de l'API : son message, en français, n'est jamais affiché tel quel. */
 export function useMessageErreur() {
   const t = useTranslations('erreursApi');
+  const langue = useLocale();
   return (erreur: unknown): string => {
     if (!(erreur instanceof ErreurApi)) return t('INCONNUE');
     const { code, details } = erreur;
@@ -21,6 +23,14 @@ export function useMessageErreur() {
       return t(code, { minutes: Math.max(1, Math.ceil(nombre(details.secondesAvantDeblocage) / 60)) });
     }
     if (code === 'CODE_DEJA_ENVOYE') return t(code, { secondes: nombre(details.secondesAvantRenvoi) });
+    // Limites d'une opération, avec leur unité.
+    const montant = (valeur: unknown) =>
+      typeof valeur === 'string' ? `${formaterDecimal(valeur, langue)}\u00a0${String(details.unite ?? '')}`.trim() : '';
+    if (code === 'MONTANT_TROP_FAIBLE') return t(code, { montant: montant(details.minimum) });
+    if (code === 'MONTANT_TROP_ELEVE') return t(code, { montant: montant(details.maximum) });
+    if (code === 'PLAFOND_DEPASSE') {
+      return t(code, { plafond: montant(details.plafond), montant: montant(details.reste) });
+    }
     return t.has(code as 'INCONNUE') ? t(code as 'INCONNUE') : t('INCONNUE');
   };
 }

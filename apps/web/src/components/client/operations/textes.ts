@@ -23,6 +23,12 @@ export const ICONES_OPERATION = {
 
 export const lienOperation = (reference: string) => `/activite/${reference.toLowerCase()}`;
 
+/** Conversation avec l'équipe, absente tant que le numéro n'est pas réglé dans le back-office. */
+export function lienWhatsapp(parametres: Record<string, unknown> | undefined): string | null {
+  const numero = parametres?.['assistance.whatsapp'];
+  return typeof numero === 'string' && numero ? `https://wa.me/${numero.replace(/\D/g, '')}` : null;
+}
+
 /** Une opération sans suite n'a rien changé aux soldes : son montant n'a pas de signe. */
 export const estSansSuite = ({ statut }: Pick<Operation, 'statut'>) => statut === 'annule' || statut === 'echoue';
 
@@ -33,11 +39,11 @@ export function useDecrireOperation() {
   const crypto = (montant: string, symbole: string) => `${formaterQuantite(montant, langue)}\u00a0${symbole}`;
 
   return (operation: Operation) => {
-    const { type, symbole, reseau, tiers, cible, codeDevise, montantCrypto, montantFiat, motifEchec } = operation;
+    const { type, symbole, reseau, tiers, cible, codeDevise, montantCrypto, montantFiat, motifEchec, estRecu } = operation;
     const fiat = (montant: string) => codeDevise && formaterMontant(montant, codeDevise, langue);
     const frais = t('frais', { montant: crypto(operation.montantFrais, operation.uniteFrais) });
     const base = {
-      titre: cible ? t('titreConversion', { symbole, cible: cible.symbole }) : t(`titres.${type}`, { symbole }),
+      titre: cible ? t('titreConversion', { symbole, cible: cible.symbole }) : t(`titres.${estRecu ? 'recu' : type}`, { symbole }),
       moyen: tiers ?? reseau?.code ?? t('portefeuille'),
     };
     if (estSansSuite(operation)) {
@@ -51,10 +57,10 @@ export function useDecrireOperation() {
         contrepartie: `-${crypto(montantCrypto, symbole)}`,
       };
     }
-    const signe = type === 'achat' || type === 'depot' ? '+' : '-';
+    const signe = type === 'achat' || type === 'depot' || estRecu ? '+' : '-';
     const contrepartie =
       (type === 'achat' && fiat(operation.montantTotal)) || (type === 'vente' && montantFiat && fiat(montantFiat));
-    return { ...base, montant: signe + crypto(montantCrypto, symbole), contrepartie: contrepartie || frais };
+    return { ...base, montant: signe + crypto(montantCrypto, symbole), contrepartie: contrepartie || (estRecu ? '' : frais) };
   };
 }
 

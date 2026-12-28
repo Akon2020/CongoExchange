@@ -38,19 +38,81 @@ export type DecisionIdentite = Schemas['DecisionIdentite'];
 export type LigneClient = Schemas['Clients']['donnees'][number];
 export type FicheClient = Schemas['Client'];
 export type ModeleMessage = Schemas['ModeleMessage'];
+export type Crypto = Schemas['ListeCryptos']['donnees'][number];
+export type Cotation = Schemas['Cotation'];
+export type CompteMobileMoney = Schemas['ComptesMobileMoney']['donnees'][number];
+export type Destinataire = Schemas['Destinataire'];
+export type PaiementDeclare = Schemas['PaiementDeclare'];
+export type LigneOrdre = Schemas['Ordres']['donnees'][number];
+export type Ordre = Schemas['Ordre'];
+export type LigneRetrait = Schemas['Retraits']['donnees'][number];
+export type Retrait = Schemas['Retrait'];
+export type LigneEnvoi = Schemas['Envois']['donnees'][number];
+export type Envoi = Schemas['Envoi'];
+export type Rejet = Schemas['RejetOperation'];
 
 const { client, equipe } = api;
 
 /** Envoie le fichier tel quel : le contrat décrit une image par une chaîne binaire. */
+const corpsImage = (image: File) => ({
+  headers: { 'Content-Type': image.type },
+  body: '',
+  bodySerializer: () => image,
+});
+
 export const envoyerImageIdentite = (face: FaceDocument, image: File) =>
-  lire(
-    client.POST('/v1/identite/images/{face}', {
-      params: { path: { face } },
-      headers: { 'Content-Type': image.type },
-      body: '',
-      bodySerializer: () => image,
-    }),
-  );
+  lire(client.POST('/v1/identite/images/{face}', { params: { path: { face } }, ...corpsImage(image) }));
+
+/** Opération à créer, avec les montants que le client a vus (`attendu`). */
+export type NouvelleOperation =
+  | { type: 'achat'; corps: Schemas['NouvelAchat'] }
+  | { type: 'vente'; corps: Schemas['NouvelleVente'] }
+  | { type: 'conversion'; corps: Schemas['NouvelleConversion'] }
+  | { type: 'envoi'; corps: Schemas['NouvelEnvoi'] }
+  | { type: 'retrait'; corps: Schemas['NouveauRetrait'] };
+
+/** La même clé, renvoyée après une coupure, ne crée pas de seconde opération. */
+export function creerOperation({ type, corps }: NouvelleOperation, cle: string): Promise<DetailOperation> {
+  const params = { header: { 'Idempotency-Key': cle } };
+  switch (type) {
+    case 'achat':
+      return lire(client.POST('/v1/operations/achats', { params, body: corps }));
+    case 'vente':
+      return lire(client.POST('/v1/operations/ventes', { params, body: corps }));
+    case 'conversion':
+      return lire(client.POST('/v1/operations/conversions', { params, body: corps }));
+    case 'envoi':
+      return lire(client.POST('/v1/operations/envois', { params, body: corps }));
+    case 'retrait':
+      return lire(client.POST('/v1/operations/retraits', { params, body: corps }));
+  }
+}
+
+const cible = (reference: string) => ({ params: { path: { reference } } });
+
+export const servicesOperation = {
+  declarer: (reference: string, body: PaiementDeclare) =>
+    lire(client.POST('/v1/operations/{reference}/paiement', { ...cible(reference), body })),
+  joindrePreuve: (reference: string, image: File) =>
+    lire(client.POST('/v1/operations/{reference}/preuve', { ...cible(reference), ...corpsImage(image) })),
+  annuler: (reference: string) => lire(client.POST('/v1/operations/{reference}/annulation', cible(reference))),
+  confirmer: (reference: string, code: string) =>
+    lire(client.POST('/v1/operations/{reference}/confirmation', { ...cible(reference), body: { code } })),
+  renvoyerCode: (reference: string) => lire(client.POST('/v1/operations/{reference}/code', cible(reference))),
+};
+
+const cibleCompte = (idCompteMobileMoney: string) => ({ params: { path: { idCompteMobileMoney } } });
+
+export const servicesMobileMoney = {
+  demanderCode: (body: { operateur: string; numero: string }) =>
+    lire(client.POST('/v1/comptes-mobile-money/codes', { body })),
+  ajouter: (body: { operateur: string; numero: string; code: string }) =>
+    lire(client.POST('/v1/comptes-mobile-money', { body })),
+  choisirParDefaut: (idCompte: string) =>
+    lire(client.POST('/v1/comptes-mobile-money/{idCompteMobileMoney}/par-defaut', cibleCompte(idCompte))),
+  retirer: (idCompte: string) =>
+    lire(client.DELETE('/v1/comptes-mobile-money/{idCompteMobileMoney}', cibleCompte(idCompte))),
+};
 
 /** Les mêmes actions existent pour un client et pour un membre, à deux adresses. */
 export const servicesSecurite = {

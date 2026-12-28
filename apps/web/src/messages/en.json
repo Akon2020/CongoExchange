@@ -425,7 +425,8 @@
         "envoi": "Send {symbole}",
         "depot": "Deposit {symbole}",
         "retrait": "Withdraw {symbole}",
-        "retraitParrainage": "Withdraw {symbole} earnings"
+        "retraitParrainage": "Withdraw {symbole} earnings",
+        "recu": "{symbole} received"
       },
       "titreConversion": "Convert {symbole} to {cible}",
       "portefeuille": "Wallet",
@@ -502,7 +503,10 @@
         "transaction": "Transaction",
         "copierTransaction": "Copy the transaction",
         "nouvelOnglet": "(new tab)",
-        "confirmations": "Confirmations"
+        "confirmations": "Confirmations",
+        "statut": "Status",
+        "expediteur": "Sender",
+        "montantARecevoir": "Amount to receive"
       },
       "suivi": {
         "titre": "Progress",
@@ -516,6 +520,31 @@
           "depot": "{symbole} credited",
           "retrait": "{symbole} sent",
           "retraitParrainage": "Earnings sent"
+        },
+        "etapes": {
+          "vente": {
+            "initie": "Sale created",
+            "enAttentePaiement": "Send your {symbole}",
+            "paiementDeclare": "{symbole} sent"
+          },
+          "conversion": {
+            "initie": "Conversion requested"
+          },
+          "envoi": {
+            "initie": "Transfer requested",
+            "enVerification": "Check by the team"
+          },
+          "retrait": {
+            "initie": "Request received",
+            "enVerification": "Check by the team",
+            "enTraitement": "Sending on the network"
+          },
+          "depot": {
+            "initie": "Deposit detected"
+          },
+          "retraitParrainage": {
+            "initie": "Request received"
+          }
         }
       },
       "aide": {
@@ -523,6 +552,62 @@
         "texte": "A question about this transaction? Our team answers on WhatsApp.",
         "texteHoraires": "A question about this transaction? Our team answers on WhatsApp, {horaires}.",
         "whatsapp": "Write on WhatsApp"
+      },
+      "titreMontant": {
+        "achat": "Purchase of {montant}",
+        "vente": "Sale of {montant}",
+        "conversion": "Conversion of {montant}",
+        "envoi": "Transfer of {montant}",
+        "depot": "Deposit of {montant}",
+        "retrait": "Withdrawal of {montant}",
+        "retraitParrainage": "Earnings withdrawal of {montant}"
+      },
+      "details": "Details",
+      "confirmerRetrait": "Confirm the withdrawal",
+      "enCours": {
+        "achat": {
+          "titre": "Payment being checked",
+          "texte": "We are confirming receipt of {paye}. Your {symbole} will be sent right after."
+        },
+        "vente": {
+          "titre": "Receiving your {symbole}",
+          "texte": "Once your {symbole} are confirmed on the network, we send {recu} to your {tiers}."
+        },
+        "ventePortefeuille": {
+          "titre": "Sale being processed",
+          "texte": "Your {symbole} are reserved. We are sending {recu} to your {tiers}."
+        },
+        "conversion": {
+          "titre": "Conversion in progress",
+          "texte": "You will receive {recu}."
+        },
+        "envoi": {
+          "titre": "Transfer being checked",
+          "texte": "For your security, our team is checking this transfer. {tiers} will receive {recu} once it is approved."
+        },
+        "depot": {
+          "titre": "Deposit being confirmed",
+          "texte": "Your {recu} will be credited once the network confirms the transaction."
+        },
+        "retrait": {
+          "titre": "Withdrawal being processed",
+          "texte": "For your security, our team checks every withdrawal before sending it."
+        },
+        "retraitDelai": {
+          "titre": "Withdrawal being processed",
+          "texte": "For your security, our team checks every withdrawal before sending it. Usual time: {delai}."
+        },
+        "retraitParrainage": {
+          "titre": "Earnings withdrawal in progress",
+          "texte": "Our team checks your request before sending."
+        },
+        "tableauDeBord": "Back to dashboard",
+        "portefeuille": "View my wallet",
+        "assistance": "Contact support",
+        "confirmations": "{nombre} of {requises}",
+        "precision": "Message from our team",
+        "completerAchat": "Complete my payment details",
+        "completerVente": "Add the transaction ID"
       }
     },
     "identite": {
@@ -587,6 +672,229 @@
         "texte": "You can send your documents again.",
         "renvoyer": "Send my documents again"
       }
+    },
+    "echange": {
+      "etape": "Step {etape} of {total}",
+      "sens": "Buy or sell",
+      "max": "Max",
+      "toutUtiliser": "Use the whole available balance",
+      "montantIllisible": "Enter a valid amount.",
+      "soldeInsuffisant": "Your available balance is too low.",
+      "tropDeDecimales": "Invalid amount: too many decimal places.",
+      "cours": "Rate",
+      "coursApplique": "Rate applied",
+      "montant": "Amount",
+      "frais": "Fee ({pourcentage})",
+      "fraisService": "Service fee ({pourcentage})",
+      "totalAPayer": "Total to pay",
+      "totalDebite": "Total debited",
+      "vousPayez": "You pay",
+      "vousVendez": "You sell",
+      "vousRecevez": "You receive",
+      "recu": "Received",
+      "crypto": "Crypto",
+      "reseau": "Network",
+      "delai": "Time",
+      "reference": "Reference",
+      "minimum": "Minimum {montant}",
+      "disponible": "Available: {montant}",
+      "moyenPaiement": "Payment method",
+      "recevoirSur": "Receive the money on",
+      "adresseReception": "Receiving address",
+      "monPortefeuille": "My Congo Exchange wallet",
+      "autreAdresse": "Another address",
+      "adresseDe": "{symbole} address · {reseau}",
+      "adressePlausible": "{reseau} format recognised",
+      "adresseInvalide": "This is not a valid {reseau} address.",
+      "collerAdresse": "Paste the address",
+      "reseauUnique": "Check that this address accepts the {reseau} network. A wrong address or network cannot be undone.",
+      "recapitulatif": "Summary",
+      "continuer": "Continue",
+      "modifier": "Edit",
+      "changer": "Change",
+      "utiliser": "Use this address",
+      "passerVente": "Switch to sell",
+      "passerAchat": "Switch to buy",
+      "voirPortefeuille": "View my wallet",
+      "voirDetail": "View details",
+      "termine": "Done",
+      "ferme": {
+        "titre": "No crypto available",
+        "texte": "This operation is closed for now. Please come back later."
+      },
+      "acheter": {
+        "titre": "Buy crypto",
+        "etapeMontant": "Amount and payment",
+        "etapeConfirmation": "Confirmation",
+        "coursBloque": "The rate is locked once you confirm. You then have {minutes} minutes to pay.",
+        "adresseVerifiee": "I have checked the receiving address and its network.",
+        "confirmer": "Confirm and pay"
+      },
+      "vendre": {
+        "titre": "Sell crypto",
+        "etapeMontant": "Amount and payout",
+        "confirmer": "Confirm the sale",
+        "nomDuCompte": "The Mobile Money account must be in your name.",
+        "source": {
+          "libelle": "Where are your {symbole}?",
+          "portefeuille": {
+            "titre": "My wallet",
+            "texte": "Congo Exchange balance"
+          },
+          "externe": {
+            "titre": "Another wallet",
+            "texte": "You send them to our address"
+          }
+        }
+      },
+      "convertir": {
+        "titre": "Convert",
+        "de": "From",
+        "vers": "To",
+        "cryptoDe": "Crypto to convert",
+        "cryptoVers": "Crypto to receive",
+        "inverser": "Swap the two cryptos",
+        "confirmer": "Convert",
+        "actualiser": "Refresh the rate",
+        "actualise": "Rate refreshes in <fort>{secondes} s</fort>",
+        "terminee": "Conversion complete",
+        "termineeTexte": "{montant} have been added to your wallet.",
+        "converti": "Converted",
+        "nouvelle": "New conversion"
+      },
+      "envoyer": {
+        "titre": "Send to a user",
+        "destinataire": "Recipient",
+        "emailExemple": "Their email address",
+        "compteVerifie": "{nom} · verified account",
+        "compteTrouve": "{nom} · Congo Exchange customer",
+        "recherche": "Looking for the account...",
+        "aSoi": "You cannot send crypto to yourself.",
+        "message": "Message (optional)",
+        "messageExemple": "For the market",
+        "recents": "Recent recipients",
+        "definitif": "The transfer is immediate and cannot be cancelled.",
+        "confirmer": "Send",
+        "termine": "Transfer complete",
+        "termineTexte": "{nom} received {montant} in their Congo Exchange wallet.",
+        "controle": "Transfer being checked",
+        "controleTexte": "For your security, our team is checking this transfer. {nom} will receive {montant} once it is approved.",
+        "montantEnvoye": "Amount sent"
+      },
+      "retirer": {
+        "titre": "Withdraw {symbole}",
+        "titreSeul": "Withdraw",
+        "adresse": "Destination address",
+        "frais": "Fee ({pourcentage}, minimum {minimum})",
+        "attention": "Check the address and the network. A withdrawal cannot be undone once sent.",
+        "codeAVenir": "A confirmation code will be sent to you by email.",
+        "confirmer": "Confirm the withdrawal",
+        "annuler": "Cancel the withdrawal",
+        "code": "6-digit code",
+        "codeEnvoye": "Enter the code sent to <fort>{email}</fort> to withdraw <fort>{montant}</fort> to <fort>{adresse}</fort>.",
+        "renvoyer": "Resend the code",
+        "renvoyerDans": "Resend the code in {temps}",
+        "identite": {
+          "titre": "Verify your identity to withdraw",
+          "texte": "Verification protects your account and your funds. You need an identity document and a selfie.",
+          "verifier": "Verify my identity",
+          "plusTard": "Later"
+        }
+      },
+      "paiement": {
+        "titre": "Payment",
+        "payezExactement": "Pay exactly",
+        "expireDans": "Expires in",
+        "delaiPasse": "Time is up",
+        "numeroMarchand": "{operateur} number",
+        "copierNumero": "Copy the number",
+        "reference": "Reference to include",
+        "copierReference": "Copy the reference",
+        "beneficiaire": "Beneficiary name: {titulaire}",
+        "comment": "How to pay",
+        "etapes": {
+          "ouvrir": "Open {operateur} on your phone",
+          "choisir": "Choose Send money",
+          "saisir": "Enter the number and the exact amount",
+          "valider": "Confirm with your secret code, then come back here"
+        },
+        "memeNumero": "Pay from {numero}, the number registered in your name.",
+        "jaiPaye": "I have paid",
+        "votreCommande": "Your order",
+        "commande": "Order",
+        "achat": "Purchase",
+        "total": "Total",
+        "declarer": "Report my payment",
+        "completerEnvoi": "Complete my transfer details",
+        "idTransaction": "Transaction ID (optional)",
+        "idTransactionAide": "You will find it in the SMS from your operator.",
+        "idTransactionInvalide": "Invalid ID. Copy the one from the SMS.",
+        "preuve": "Payment screenshot (optional)",
+        "preuveInvite": "Drop an image or click. JPG or PNG.",
+        "preuveRemplacer": "A screenshot is already attached. A new one replaces it.",
+        "confirmerPaiement": "Confirm the payment",
+        "envoyer": "Send"
+      },
+      "envoiVente": {
+        "etape": "Sending {symbole}",
+        "envoyezExactement": "Send exactly",
+        "adresseValable": "Address valid for",
+        "qr": "Address QR code",
+        "adresse": "{reseau} address",
+        "copierAdresse": "Copy the address",
+        "copierMontant": "Copy the amount",
+        "reseauUnique": "Send only on the {reseau} network. Anything sent on another network is lost.",
+        "txid": "Transaction ID, TXID (optional)",
+        "txidExemple": "Paste the TXID",
+        "txidInvalide": "This TXID is invalid.",
+        "jaiEnvoye": "I have sent the {symbole}",
+        "votreVente": "Your sale"
+      },
+      "annulation": {
+        "achat": {
+          "bouton": "Cancel the order",
+          "titre": "Cancel the order?",
+          "texte": "If you have already paid, do not cancel: report your payment.",
+          "continuer": "Continue the payment",
+          "confirmer": "Cancel the order"
+        },
+        "vente": {
+          "bouton": "Cancel the sale",
+          "titre": "Cancel the sale?",
+          "texte": "If you have already sent your crypto, do not cancel: report your transfer.",
+          "continuer": "Continue the sale",
+          "confirmer": "Cancel the sale"
+        },
+        "expiration": "Without any action, it expires at {heure}."
+      }
+    },
+    "mobileMoney": {
+      "titre": "Mobile Money accounts",
+      "aucun": "Add a number to buy and sell.",
+      "ajouter": "Add a number",
+      "ajouterNumero": "Add a number",
+      "changer": "Change the number",
+      "modifier": "Edit",
+      "modifierCompte": "Edit {nom} {numero}",
+      "parDefaut": "Default",
+      "indisponible": "Unavailable for now",
+      "utiliserParDefaut": "Set as default",
+      "supprimer": "Delete the number",
+      "supprimerTexte": "This number will no longer be offered. Your ongoing operations do not change.",
+      "garder": "Keep the number",
+      "numeroActuel": "Current number",
+      "nouveauNumero": "New number",
+      "operateur": "Operator",
+      "numeroInvalide": "This number is not valid for your country.",
+      "aVotreNom": "This account must be in your name. A confirmation code is sent to your email.",
+      "recevoirCode": "Get the code",
+      "codeEnvoye": "A code was sent to your email to confirm <fort>{numero}</fort>.",
+      "code": "6-digit code",
+      "renvoyer": "Resend the code",
+      "renvoyerDans": "Resend the code in {temps}",
+      "modifierNumero": "Edit the number",
+      "confirmer": "Confirm the number",
+      "aucunOperateur": "No Mobile Money operator is open in your country."
     }
   },
   "admin": {
@@ -1096,7 +1404,26 @@
     "IDENTITE_NON_VERIFIEE": "Verify your identity first.",
     "VERIFICATION_DEJA_TRAITEE": "Someone else has already processed this request.",
     "CONTROLES_INCOMPLETS": "Tick every check before approving.",
-    "REQUETE_TROP_VOLUMINEUSE": "This upload is too large."
+    "REQUETE_TROP_VOLUMINEUSE": "This upload is too large.",
+    "OPERATION_INDISPONIBLE": "This operation is not available right now.",
+    "MONTANT_TROP_FAIBLE": "The minimum is {montant}.",
+    "MONTANT_TROP_ELEVE": "The maximum is {montant}.",
+    "PLAFOND_DEPASSE": "Your 24-hour limit is {plafond}. You have {montant} left.",
+    "COURS_INDISPONIBLE": "The rate is not available. Try again in a few minutes.",
+    "COTATION_MODIFIEE": "The rate or the fees have changed. Check the new amounts, then confirm.",
+    "IDEMPOTENCE_CONFLIT": "This request was already sent. Check your activity.",
+    "MAINTENANCE": "The service is under maintenance. New operations will resume afterwards.",
+    "IDENTITE_REQUISE": "Verify your identity to do this.",
+    "SOLDE_INSUFFISANT": "Your available balance is too low.",
+    "OPERATION_EXPIREE": "Time is up. Create a new operation.",
+    "ADRESSE_INDISPONIBLE": "No receiving address is available on this network.",
+    "OPERATEUR_INDISPONIBLE": "This operator is unavailable for now. Choose another one.",
+    "DESTINATAIRE_INTROUVABLE": "No Congo Exchange account uses this email.",
+    "DESTINATAIRE_INACTIF": "This account cannot receive transfers.",
+    "NUMERO_DEJA_ENREGISTRE": "This number is already registered.",
+    "ORDRE_ASSIGNE": "Another team member is handling this order.",
+    "PAIEMENT_DEJA_UTILISE": "This ID was already used for another operation.",
+    "SECONDE_PERSONNE_REQUISE": "The second approval must come from another authorised person."
   },
   "validation": {
     "invalide": "Check this information.",

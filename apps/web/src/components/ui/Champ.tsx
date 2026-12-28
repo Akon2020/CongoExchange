@@ -13,6 +13,8 @@ interface Apparence {
   aide?: string;
   erreur?: string;
   valide?: boolean;
+  /** Saisie d'un montant, en grand. */
+  montant?: boolean;
 }
 
 interface PropsCadre extends Apparence {
@@ -27,7 +29,7 @@ interface PropsCadre extends Apparence {
   }) => ReactNode;
 }
 
-function Cadre({ libelle, icone: Icone, avant, apres, aide, erreur, valide, desactive, haute, children }: PropsCadre) {
+function Cadre({ libelle, icone: Icone, avant, apres, aide, erreur, valide, montant, desactive, haute, children }: PropsCadre) {
   const id = useId();
   const idMessage = `${id}-message`;
   const message = erreur ?? aide;
@@ -52,7 +54,10 @@ function Cadre({ libelle, icone: Icone, avant, apres, aide, erreur, valide, desa
           id,
           'aria-invalid': erreur ? true : undefined,
           'aria-describedby': message ? idMessage : undefined,
-          className: 'h-full min-w-0 flex-1 bg-transparent text-body outline-none placeholder:text-text-3',
+          className: clsx(
+            'h-full min-w-0 flex-1 bg-transparent outline-none placeholder:text-text-3',
+            montant ? 'text-h3' : 'text-body',
+          ),
         })}
         {apres}
         {desactive ? (
@@ -76,15 +81,15 @@ function Cadre({ libelle, icone: Icone, avant, apres, aide, erreur, valide, desa
 
 type PropsChamp = Omit<ComponentProps<'input'>, 'id' | 'className'> & Apparence;
 
-export function Champ({ libelle, icone, avant, apres, aide, erreur, valide, ...props }: PropsChamp) {
+export function Champ({ libelle, icone, avant, apres, aide, erreur, valide, montant, ...props }: PropsChamp) {
   return (
-    <Cadre {...{ libelle, icone, avant, apres, aide, erreur, valide }} desactive={props.disabled}>
+    <Cadre {...{ libelle, icone, avant, apres, aide, erreur, valide, montant }} desactive={props.disabled}>
       {(attributs) => <input {...props} {...attributs} />}
     </Cadre>
   );
 }
 
-type PropsSelection = Omit<ComponentProps<'select'>, 'id' | 'className'> & Omit<Apparence, 'apres'>;
+type PropsSelection = Omit<ComponentProps<'select'>, 'id' | 'className'> & Omit<Apparence, 'apres' | 'montant'>;
 
 export function ChampSelection({ libelle, icone, avant, aide, erreur, valide, ...props }: PropsSelection) {
   const fleche = <CaretDownIcon className="pointer-events-none size-4 shrink-0 text-text-2" weight="bold" aria-hidden />;

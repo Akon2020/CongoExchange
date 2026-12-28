@@ -12,7 +12,7 @@ const DESSINS: Record<string, { fond: string; dessin: ReactNode }> = {
 };
 
 /** Crypto dont le logo représente un réseau. */
-const RESEAUX: Record<string, string> = { TRC20: 'TRX', BEP20: 'BNB', ERC20: 'ETH' };
+export const RESEAUX: Record<string, string> = { TRC20: 'TRX', BEP20: 'BNB', ERC20: 'ETH' };
 
 function Dessin({ symbole, className }: { symbole: string; className: string }) {
   const connu = DESSINS[symbole];

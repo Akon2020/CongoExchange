@@ -66,6 +66,20 @@ export function formaterQuantite(valeur: string, langue: string): string {
   return formaterDecimal(coupee === '0' ? valeur : coupee, langue, 2);
 }
 
+/** Montant et son unité : `52,50 USD`, `0,000552 BTC`. */
+export const formaterAvecUnite = (valeur: string, unite: string, langue: string) =>
+  `${formaterQuantite(valeur, langue)}\u00a0${unite}`;
+
+/** Compare deux nombres positifs reçus en chaîne, sans passer par un nombre flottant. */
+export function estSuperieur(a: string, b: string): boolean {
+  const [entiersA = '', resteA = ''] = normaliserDecimal(a).split('.');
+  const [entiersB = '', resteB = ''] = normaliserDecimal(b).split('.');
+  if (entiersA !== entiersB) {
+    return entiersA.length === entiersB.length ? entiersA > entiersB : entiersA.length > entiersB.length;
+  }
+  return resteA > resteB;
+}
+
 /** Ajoute le signe plus aux nombres positifs. */
 export const avecSigne = (nombre: string) => (nombre.startsWith('-') ? nombre : `+${nombre}`);
 
@@ -82,6 +96,9 @@ export function formaterNumero(numero: string, indicatif: string): string {
   const local = numero.slice(indicatif.length);
   return [indicatif, local.slice(0, -7), local.slice(-7, -4), local.slice(-4)].filter(Boolean).join(' ');
 }
+
+/** Garde un numéro masqué sur une seule ligne. */
+export const insecable = (texte: string) => texte.replaceAll(' ', '\u00a0');
 
 export const abregerAdresse = (adresse: string) =>
   adresse.length > 15 ? `${adresse.slice(0, 6)}…${adresse.slice(-6)}` : adresse;

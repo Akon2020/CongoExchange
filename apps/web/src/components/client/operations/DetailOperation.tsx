@@ -1,13 +1,20 @@
 'use client';
 
-import { ArrowSquareOutIcon, ChatCircleDotsIcon, CopyIcon, CheckIcon, WhatsappLogoIcon } from '@phosphor-icons/react/ssr';
+import {
+  ArrowSquareOutIcon,
+  ChatCircleDotsIcon,
+  CopyIcon,
+  CheckIcon,
+  WhatsappLogoIcon,
+} from '@phosphor-icons/react/ssr';
 import clsx from 'clsx';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
+import { DeuxColonnes, PageParcours } from '@/components/client/echanger/elements';
 import { ErreurChargement } from '@/components/commun/ErreurChargement';
 import { LienBouton } from '@/components/ui/Bouton';
 import { Bandeau } from '@/components/ui/Bandeau';
 import { Carte } from '@/components/ui/Carte';
-import { SqueletteLignes, SuiviEtapes, type EtapeSuivi } from '@/components/ui/Etats';
+import { SqueletteLignes } from '@/components/ui/Etats';
 import { EtiquetteStatut } from '@/components/ui/EtiquetteStatut';
 import { LigneDetail } from '@/components/ui/LigneDetail';
 import { LogoCrypto } from '@/components/ui/LogoCrypto';
@@ -15,27 +22,82 @@ import { useOperation } from '@/hooks/useActifs';
 import { useCopie } from '@/hooks/useCopie';
 import { useParametresPublics } from '@/hooks/useDonnees';
 import type { DetailOperation as Operation } from '@/lib/api/services';
-import { abregerAdresse, formaterDecimal, formaterMontant, formaterPrix, formaterQuantite } from '@/lib/format';
+import {
+  abregerAdresse,
+  formaterAvecUnite,
+  formaterDecimal,
+  formaterMontant,
+  formaterPrix,
+  insecable,
+} from '@/lib/format';
+import { CodeRetrait } from './CodeRetrait';
+import { estFinie } from './etapes';
 import { classeMontant } from './LigneOperation';
-import { estSansSuite, useDecrireOperation } from './textes';
+import { EnvoiVente, PaiementAchat } from './Paiement';
+import { Suivi } from './Suivi';
+import { SuiviOperation } from './SuiviOperation';
+import { estSansSuite, lienWhatsapp, useDecrireOperation } from './textes';
 
+/** Écran d'une opération, choisi selon ce que le client peut faire maintenant. */
 export function DetailOperation({ reference }: { reference: string }) {
+  const t = useTranslations('client.operations');
+  const langue = useLocale();
   const { data, error, refetch } = useOperation(reference);
   if (!data) {
     return (
-      <Carte>
-        {error ? <ErreurChargement erreur={error} surNouvelEssai={refetch} /> : <SqueletteLignes nombre={6} />}
-      </Carte>
+      <PageParcours titre={t('titreDetail')} retour="/activite">
+        <Carte>
+          {error ? <ErreurChargement erreur={error} surNouvelEssai={refetch} /> : <SqueletteLignes nombre={6} />}
+        </Carte>
+      </PageParcours>
+    );
+  }
+  const { type, statut, montantCrypto, symbole } = data;
+  const titre = estFinie(statut)
+    ? t('titreDetail')
+    : t(`titreMontant.${type}`, { montant: formaterAvecUnite(montantCrypto, symbole, langue) });
+  return (
+    <PageParcours titre={titre} retour="/activite">
+      <Ecran operation={data} />
+    </PageParcours>
+  );
+}
+
+function Ecran({ operation }: { operation: Operation }) {
+  const t = useTranslations('client.operations');
+  const { type, statut } = operation;
+  if (statut === 'enAttentePaiement' && type === 'achat') return <PaiementAchat operation={operation} />;
+  if (statut === 'enAttentePaiement' && type === 'vente') return <EnvoiVente operation={operation} />;
+  if (estFinie(statut)) {
+    return (
+      <DeuxColonnes>
+        <Resume operation={operation} />
+        <div className="flex min-w-0 flex-col gap-4">
+          <Carte>
+            <Suivi operation={operation} />
+          </Carte>
+          <Aide />
+        </div>
+      </DeuxColonnes>
     );
   }
   return (
-    <div className="grid items-start gap-4 bureau:grid-cols-[minmax(0,1.9fr)_minmax(0,1fr)]">
-      <Resume operation={data} />
-      <div className="flex min-w-0 flex-col gap-4">
-        <Suivi operation={data} />
-        <Aide />
-      </div>
-    </div>
+    <DeuxColonnes>
+      {statut === 'initie' && type === 'retrait' ? (
+        <Carte>
+          <h2 className="mb-4 text-center text-h3">{t('confirmerRetrait')}</h2>
+          <div className="mx-auto max-w-md">
+            <CodeRetrait operation={operation} />
+          </div>
+        </Carte>
+      ) : (
+        <SuiviOperation operation={operation} />
+      )}
+      <Carte>
+        <h2 className="text-h3">{t('details')}</h2>
+        <Lignes operation={operation} avecStatut />
+      </Carte>
+    </DeuxColonnes>
   );
 }
 
@@ -56,11 +118,7 @@ function Resume({ operation }: { operation: Operation }) {
         </div>
       )}
       <Lignes operation={operation} />
-      <LienBouton
-        href={`/assistance?operation=${operation.reference}`}
-        variante="contour"
-        className="mt-4 w-full"
-      >
+      <LienBouton href={`/assistance?operation=${operation.reference}`} variante="contour" className="mt-4 w-full">
         <ChatCircleDotsIcon className="size-5" aria-hidden />
         {t('signaler')}
       </LienBouton>
@@ -68,13 +126,14 @@ function Resume({ operation }: { operation: Operation }) {
   );
 }
 
-function Lignes({ operation }: { operation: Operation }) {
+function Lignes({ operation, avecStatut = false }: { operation: Operation; avecStatut?: boolean }) {
   const t = useTranslations('client.operations.detail');
   const langue = useLocale();
   const format = useFormatter();
-  const { type, symbole, tiers, numeroMasque, codeDevise, montantFiat, cible, tauxConversion, coursApplique } = operation;
-  const { reseau, adresse, txid, confirmations, confirmationsRequises, message, uniteFrais } = operation;
-  const quantite = (montant: string, unite: string) => `${formaterQuantite(montant, langue)}\u00a0${unite}`;
+  const { type, statut, symbole, tiers, numeroMasque, codeDevise, montantFiat, cible, tauxConversion, coursApplique } =
+    operation;
+  const { reseau, adresse, txid, confirmations, confirmationsRequises, message, uniteFrais, estRecu } = operation;
+  const quantite = (montant: string, unite: string) => formaterAvecUnite(montant, unite, langue);
   const estFiat = type === 'achat' || type === 'vente';
 
   return (
@@ -82,12 +141,17 @@ function Lignes({ operation }: { operation: Operation }) {
       <LigneDetail libelle={t('reference')}>
         <Copiable valeur={operation.reference} libelle={t('copierReference')} />
       </LigneDetail>
+      {avecStatut && (
+        <LigneDetail libelle={t('statut')}>
+          <EtiquetteStatut statut={operation.statut} />
+        </LigneDetail>
+      )}
       <LigneDetail libelle={t('date')}>
         {format.dateTime(new Date(operation.dateCreation), { dateStyle: 'long', timeStyle: 'short' })}
       </LigneDetail>
       {tiers && (
-        <LigneDetail libelle={t(estFiat ? 'moyenPaiement' : 'destinataire')}>
-          {[tiers, numeroMasque].filter(Boolean).join(' · ')}
+        <LigneDetail libelle={t(estFiat ? 'moyenPaiement' : estRecu ? 'expediteur' : 'destinataire')}>
+          {[tiers, numeroMasque && insecable(numeroMasque)].filter(Boolean).join(' · ')}
         </LigneDetail>
       )}
       {message && <LigneDetail libelle={t('message')}>{message}</LigneDetail>}
@@ -98,14 +162,23 @@ function Lignes({ operation }: { operation: Operation }) {
         </LigneDetail>
       )}
       {type === 'vente' && codeDevise && montantFiat && (
-        <LigneDetail libelle={t('montantRecu')}>{formaterMontant(montantFiat, codeDevise, langue)}</LigneDetail>
+        <LigneDetail libelle={t(statut === 'termine' ? 'montantRecu' : 'montantARecevoir')}>
+          {formaterMontant(montantFiat, codeDevise, langue)}
+        </LigneDetail>
       )}
       {cible && <LigneDetail libelle={t('montantConverti')}>{quantite(operation.montantCrypto, symbole)}</LigneDetail>}
-      <LigneDetail
-        libelle={t('frais', { pourcentage: `${formaterDecimal(operation.pourcentageFrais, langue)}\u00a0%` })}
-      >
-        {quantite(operation.montantFrais, uniteFrais)}
-      </LigneDetail>
+      {!estRecu && (
+        <LigneDetail
+          libelle={t('frais', { pourcentage: `${formaterDecimal(operation.pourcentageFrais, langue)}\u00a0%` })}
+        >
+          {quantite(operation.montantFrais, uniteFrais)}
+        </LigneDetail>
+      )}
+      {type === 'retrait' && (
+        <LigneDetail libelle={t(statut === 'termine' ? 'montantRecu' : 'montantARecevoir')}>
+          {quantite(operation.montantRecu, operation.uniteRecue)}
+        </LigneDetail>
+      )}
       {coursApplique && (
         <LigneDetail libelle={t('cours')}>{`1 ${symbole} = ${formaterPrix(coursApplique, 'USD', langue)}`}</LigneDetail>
       )}
@@ -162,45 +235,13 @@ function Copiable({ valeur, affichage, libelle }: { valeur: string; affichage?: 
   );
 }
 
-const FINAUX: Operation['statut'][] = ['termine', 'confirme', 'echoue', 'annule'];
-
-/** Étapes déjà passées, puis la dernière à venir tant que l'opération est en cours. */
-function Suivi({ operation }: { operation: Operation }) {
-  const t = useTranslations('client.operations');
-  const statuts = useTranslations('statuts');
-  const format = useFormatter();
-  const { etapes, statut, type, symbole, cible } = operation;
-  const estFinie = FINAUX.includes(statut);
-  const suivi = etapes.map((etape, i): EtapeSuivi => {
-    const estDerniere = i === etapes.length - 1;
-    const date = format.dateTime(new Date(etape.date), {
-      day: 'numeric',
-      month: 'long',
-      hour: '2-digit',
-      minute: '2-digit',
-    });
-    return {
-      titre: etape.statut === 'initie' ? t('suivi.creee') : statuts(etape.statut),
-      detail: estDerniere && !estFinie ? t('suivi.depuis', { date }) : date,
-      etat: !estDerniere ? 'faite' : !estFinie ? 'enCours' : estSansSuite(operation) ? 'echec' : 'faite',
-    };
-  });
-  if (!estFinie) suivi.push({ titre: t(`suivi.fin.${type}`, { symbole: cible?.symbole ?? symbole }), etat: 'aVenir' });
-  return (
-    <Carte>
-      <h2 className="mb-3 text-h3">{t('suivi.titre')}</h2>
-      <SuiviEtapes etapes={suivi} />
-    </Carte>
-  );
-}
-
 function Aide() {
   const t = useTranslations('client.operations.aide');
   const { data } = useParametresPublics();
-  const numero = data?.['assistance.whatsapp'];
+  const lien = lienWhatsapp(data);
   const horaires = data?.['assistance.horaires'];
   // Sans numéro réglé dans le back-office, seul le lien « Signaler un problème » reste.
-  if (typeof numero !== 'string' || !numero) return null;
+  if (!lien) return null;
   return (
     <Carte>
       <h2 className="text-h3">{t('titre')}</h2>
@@ -208,7 +249,7 @@ function Aide() {
         {typeof horaires === 'string' && horaires ? t('texteHoraires', { horaires }) : t('texte')}
       </p>
       <a
-        href={`https://wa.me/${numero.replace(/\D/g, '')}`}
+        href={lien}
         target="_blank"
         rel="noreferrer"
         className="flex min-h-13.5 items-center justify-center gap-2.5 rounded-md bg-surface-2 px-6 text-button"

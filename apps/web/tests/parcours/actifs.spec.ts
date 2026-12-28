@@ -163,8 +163,8 @@ test("une opération en cours montre l'étape suivante", async ({ page }) => {
   await page.goto('/activite/ce-48213');
   await expect(page.getByRole('listitem').filter({ hasText: 'En vérification' })).toHaveAttribute('aria-current', 'step');
   await expect(page.getByRole('listitem').filter({ hasText: 'USDT envoyés' })).toBeVisible();
-  await expect(page.getByText('52,50\u00a0USD')).toBeVisible();
-  await expect(page.getByText('8 h à 20 h')).toBeVisible();
+  await expect(page.getByText('52,50\u00a0USD', { exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: "Contacter l'assistance" })).toHaveAttribute('href', /wa\.me\/\d+$/);
 });
 
 test('une opération inconnue est signalée en clair', async ({ page }) => {

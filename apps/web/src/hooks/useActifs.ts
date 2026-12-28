@@ -138,5 +138,7 @@ export function useOperation(reference: string) {
   return useQuery({
     queryKey: ['operations', 'detail', reference],
     queryFn: () => lire(api.client.GET('/v1/operations/{reference}', { params: { path: { reference } } })),
+    // Le statut change sans le client : il est relu à son retour sur l'onglet, qui est une action de sa part.
+    refetchOnWindowFocus: true,
   });
 }

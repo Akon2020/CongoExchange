@@ -17,10 +17,11 @@ import {
   SN,
   TG,
   TN,
+  US,
 } from 'country-flag-icons/react/3x2';
 
-// Dessins des drapeaux seulement : la liste des pays vient de l'API. Un pays sans dessin garde le globe.
-const DRAPEAUX = { AO, BF, BJ, CD, CG, CI, CM, DZ, GA, GN, MA, ML, NE, NG, SN, TG, TN };
+// Dessins des drapeaux seulement : la liste des pays vient de l'API, et les États-Unis servent au dollar. Un pays sans dessin garde le globe.
+const DRAPEAUX = { AO, BF, BJ, CD, CG, CI, CM, DZ, GA, GN, MA, ML, NE, NG, SN, TG, TN, US };
 
 export function Drapeau({ code }: { code: string }) {
   const Dessin = DRAPEAUX[code.toUpperCase() as keyof typeof DRAPEAUX] as (typeof DRAPEAUX)['CD'] | undefined;
