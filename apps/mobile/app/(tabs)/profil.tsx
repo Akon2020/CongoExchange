@@ -22,6 +22,7 @@ import {
   WarningCircleIcon,
 } from '@/components/ui/icones';
 import { useCompte } from '@/features/compte/useCompte';
+import { useIdentite } from '@/features/identite/requetes';
 import { usePreferences } from '@/services/preferences';
 import { seDeconnecter } from '@/services/verrouillage';
 import { brand, creerStyles, radius, space } from '@/theme';
@@ -33,11 +34,13 @@ export default function EcranProfil() {
   const compte = useCompte();
   const [deconnexion, setDeconnexion] = useState(false);
   const nonVerifie = compte.data?.niveauVerification === 0;
+  // Sans réponse, l'invitation reste affichée : l'écran suivant dira où en est la demande.
+  const enCours = useIdentite(nonVerifie).data?.etat === 'enAttente';
 
   return (
     <EcranOnglet titre={t('navigation.profil')}>
-      <EnTeteCompte compte={compte} />
-      {nonVerifie && <InvitationIdentite />}
+      <EnTeteCompte compte={compte} enCours={enCours} />
+      {nonVerifie && !enCours && <InvitationIdentite />}
       <Section titre={t('profil.compte')}>
         <LigneListe
           visuel={<PastilleIcone icone={UserIcon} />}
@@ -55,8 +58,8 @@ export default function EcranProfil() {
           titre={t('profil.identite.titre')}
           fin={
             nonVerifie && (
-              <Texte variante="label" couleur="warning">
-                {t('profil.identite.aFaire')}
+              <Texte variante="label" couleur={enCours ? 'info' : 'warning'}>
+                {t(enCours ? 'profil.identite.enCours' : 'profil.identite.aFaire')}
               </Texte>
             )
           }
@@ -100,7 +103,7 @@ export default function EcranProfil() {
   );
 }
 
-function EnTeteCompte({ compte }: { compte: ReturnType<typeof useCompte> }) {
+function EnTeteCompte({ compte, enCours }: { compte: ReturnType<typeof useCompte>; enCours: boolean }) {
   const styles = useStyles();
   const { t } = useTranslation();
   const { data, error, refetch } = compte;
@@ -117,6 +120,11 @@ function EnTeteCompte({ compte }: { compte: ReturnType<typeof useCompte> }) {
     );
   }
   const verifie = data.niveauVerification > 0;
+  const [ton, icone, etat] = verifie
+    ? (['success', ShieldCheckIcon, 'verifie'] as const)
+    : enCours
+      ? (['info', ShieldCheckIcon, 'enVerification'] as const)
+      : (['warning', WarningCircleIcon, 'nonVerifie'] as const);
   return (
     <View style={styles.entete}>
       <View style={styles.avatar} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
@@ -129,11 +137,7 @@ function EnTeteCompte({ compte }: { compte: ReturnType<typeof useCompte> }) {
         <Texte variante="bodySmall" couleur="text2">
           {data.emailMasque}
         </Texte>
-        <Etiquette
-          ton={verifie ? 'success' : 'warning'}
-          icone={verifie ? ShieldCheckIcon : WarningCircleIcon}
-          libelle={t(verifie ? 'profil.verifie' : 'profil.nonVerifie')}
-        />
+        <Etiquette ton={ton} icone={icone} libelle={t(`profil.${etat}`)} />
       </View>
     </View>
   );

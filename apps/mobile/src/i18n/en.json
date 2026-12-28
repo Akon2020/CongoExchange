@@ -79,7 +79,95 @@
       "aFaire": "To do",
       "invitation": "Verify your identity",
       "avantage": "Unlock withdrawals and higher limits",
-      "verifier": "Verify"
+      "verifier": "Verify",
+      "enCours": "In progress",
+      "commencer": "Start",
+      "introduction": "It is required to withdraw your funds and protects your account from identity theft.",
+      "besoins": {
+        "piece": "Your identity document",
+        "pieceTexte": "Voter card, passport or driver's licence",
+        "selfie": "A selfie",
+        "selfieTexte": "Taken in the app, without filters",
+        "verification": "Our check",
+        "verificationTexte": "Usually within {{heures}} working hours"
+      },
+      "confidentialite": "Your documents are encrypted and never shared.",
+      "document": "Document",
+      "choix": "Choose your document",
+      "pays": "Issuing country",
+      "pieces": {
+        "carteElecteur": "Voter card",
+        "passeport": "Passport",
+        "permisConduire": "Driver's licence"
+      },
+      "photos": {
+        "rectoVerso": "Front and back",
+        "page": "Photo page"
+      },
+      "photo": {
+        "titrePiece": "Identity document",
+        "titreSelfie": "Selfie",
+        "sujets": {
+          "carteElecteur": {
+            "recto": "Front of the voter card",
+            "verso": "Back of the voter card"
+          },
+          "permisConduire": {
+            "recto": "Front of the driver's licence",
+            "verso": "Back of the driver's licence"
+          },
+          "passeport": "Passport photo page",
+          "selfie": "Place your face in the oval"
+        },
+        "consignePiece": "Frame the whole document, without glare. All 4 corners must be visible.",
+        "consigneSelfie": "Remove glasses and cap, in a well-lit place.",
+        "lampe": "Torch",
+        "galerie": "Choose a photo",
+        "prendre": "Take the photo",
+        "apercu": "Photo taken",
+        "relecture": {
+          "titre": "Is everything readable?",
+          "texte": "A blurry or cropped photo delays the check."
+        },
+        "utiliser": "Use this photo",
+        "reprendre": "Retake",
+        "refusee": {
+          "titre": "Camera access is not allowed",
+          "texte": "It is only used to photograph your document and your face."
+        },
+        "absente": {
+          "titre": "Camera unavailable",
+          "texte": "Close other apps using it, then try again."
+        },
+        "autoriser": "Allow camera",
+        "reglages": "Open settings",
+        "echec": "The photo could not be read. Try again."
+      },
+      "envoyes": {
+        "titre": "Documents sent",
+        "texte": "Our team is checking your identity.",
+        "delai": "You will get an answer by email, usually within {{heures}} working hours.",
+        "suite": "You can keep buying and selling in the meantime.",
+        "piece": "Identity document",
+        "pieceRecue": "Received",
+        "selfie": "Selfie",
+        "selfieRecu": "Received",
+        "verification": "Check",
+        "enCours": "In progress",
+        "fin": "Account verified"
+      },
+      "retourProfil": "Back to profile",
+      "verifiee": {
+        "texte": "Your identity is verified.",
+        "texteDate": "Your identity has been verified since {{date}}."
+      },
+      "renvoi": {
+        "refusee": "Verification declined",
+        "documentDemande": "New document requested",
+        "motif": "Reason: {{motif}}",
+        "texte": "You can send your documents again.",
+        "action": "Send my documents again"
+      }
     },
     "informations": {
       "titre": "Personal details",
@@ -95,7 +183,8 @@
       "action": "Log out",
       "titre": "Log out?",
       "texte": "You will need to enter your email and password again. Your ongoing transactions continue."
-    }
+    },
+    "enVerification": "Verification in progress"
   },
   "erreurs": {
     "introuvable": {
@@ -152,7 +241,11 @@
     "RESSOURCE_INTROUVABLE": "This item no longer exists.",
     "TOTP_INACTIF": "The authenticator app is not active.",
     "SESSION_EXPIREE": "Your session has ended.",
-    "DEVISE_INDISPONIBLE": "This currency is not available at the moment."
+    "DEVISE_INDISPONIBLE": "This currency is not available at the moment.",
+    "FORMAT_IMAGE_REFUSE": "This photo cannot be read. Take it again.",
+    "REQUETE_TROP_VOLUMINEUSE": "This photo is too large. Take it again.",
+    "VERIFICATION_EN_COURS": "Your documents are already being checked.",
+    "IDENTITE_DEJA_VERIFIEE": "Your identity is already verified."
   },
   "essais": {
     "IDENTIFIANTS_INVALIDES_one": "Incorrect email or password. You have {{count}} attempt left before a {{minutes}} minute lock.",

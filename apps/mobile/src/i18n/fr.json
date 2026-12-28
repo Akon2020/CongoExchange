@@ -79,7 +79,95 @@
       "aFaire": "À faire",
       "invitation": "Vérifiez votre identité",
       "avantage": "Débloquez les retraits et des plafonds plus élevés",
-      "verifier": "Vérifier"
+      "verifier": "Vérifier",
+      "enCours": "En cours",
+      "commencer": "Commencer",
+      "introduction": "C'est obligatoire pour retirer vos fonds et protège votre compte contre l'usurpation.",
+      "besoins": {
+        "piece": "Votre pièce d'identité",
+        "pieceTexte": "Carte d'électeur, passeport ou permis de conduire",
+        "selfie": "Un selfie",
+        "selfieTexte": "Pris dans l'application, sans filtre",
+        "verification": "Notre vérification",
+        "verificationTexte": "En {{heures}} h ouvrées en général"
+      },
+      "confidentialite": "Vos documents sont chiffrés et ne sont jamais partagés.",
+      "document": "Document",
+      "choix": "Choisissez votre document",
+      "pays": "Pays d'émission",
+      "pieces": {
+        "carteElecteur": "Carte d'électeur",
+        "passeport": "Passeport",
+        "permisConduire": "Permis de conduire"
+      },
+      "photos": {
+        "rectoVerso": "Recto et verso",
+        "page": "Page avec photo"
+      },
+      "photo": {
+        "titrePiece": "Pièce d'identité",
+        "titreSelfie": "Selfie",
+        "sujets": {
+          "carteElecteur": {
+            "recto": "Recto de la carte d'électeur",
+            "verso": "Verso de la carte d'électeur"
+          },
+          "permisConduire": {
+            "recto": "Recto du permis de conduire",
+            "verso": "Verso du permis de conduire"
+          },
+          "passeport": "Page du passeport avec photo",
+          "selfie": "Placez votre visage dans l'ovale"
+        },
+        "consignePiece": "Cadrez tout le document, sans reflet. Les 4 coins doivent être visibles.",
+        "consigneSelfie": "Retirez lunettes et casquette, dans un endroit éclairé.",
+        "lampe": "Lampe",
+        "galerie": "Choisir une photo",
+        "prendre": "Prendre la photo",
+        "apercu": "Photo prise",
+        "relecture": {
+          "titre": "Tout est lisible ?",
+          "texte": "Une photo floue ou coupée retarde la vérification."
+        },
+        "utiliser": "Utiliser cette photo",
+        "reprendre": "Reprendre",
+        "refusee": {
+          "titre": "L'appareil photo n'est pas autorisé",
+          "texte": "Il sert seulement à photographier votre document et votre visage."
+        },
+        "absente": {
+          "titre": "Appareil photo indisponible",
+          "texte": "Fermez les autres applications qui l'utilisent, puis recommencez."
+        },
+        "autoriser": "Autoriser l'appareil photo",
+        "reglages": "Ouvrir les réglages",
+        "echec": "La photo n'a pas pu être lue. Recommencez."
+      },
+      "envoyes": {
+        "titre": "Documents envoyés",
+        "texte": "Notre équipe vérifie votre identité.",
+        "delai": "Réponse par email, en {{heures}} h ouvrées en général.",
+        "suite": "Vous pouvez continuer à acheter et vendre en attendant.",
+        "piece": "Pièce d'identité",
+        "pieceRecue": "Reçue",
+        "selfie": "Selfie",
+        "selfieRecu": "Reçu",
+        "verification": "Vérification",
+        "enCours": "En cours",
+        "fin": "Compte vérifié"
+      },
+      "retourProfil": "Retour au profil",
+      "verifiee": {
+        "texte": "Votre identité est vérifiée.",
+        "texteDate": "Votre identité est vérifiée depuis le {{date}}."
+      },
+      "renvoi": {
+        "refusee": "Vérification refusée",
+        "documentDemande": "Nouveau document demandé",
+        "motif": "Motif : {{motif}}",
+        "texte": "Vous pouvez renvoyer vos documents.",
+        "action": "Renvoyer mes documents"
+      }
     },
     "informations": {
       "titre": "Informations personnelles",
@@ -95,7 +183,8 @@
       "action": "Se déconnecter",
       "titre": "Se déconnecter ?",
       "texte": "Vous devrez saisir à nouveau votre email et votre mot de passe. Vos opérations en cours continuent."
-    }
+    },
+    "enVerification": "Vérification en cours"
   },
   "erreurs": {
     "introuvable": {
@@ -152,7 +241,11 @@
     "RESSOURCE_INTROUVABLE": "Cet élément n'existe plus.",
     "TOTP_INACTIF": "L'application d'authentification n'est pas active.",
     "SESSION_EXPIREE": "Votre session est terminée.",
-    "DEVISE_INDISPONIBLE": "Cette devise n'est pas disponible pour le moment."
+    "DEVISE_INDISPONIBLE": "Cette devise n'est pas disponible pour le moment.",
+    "FORMAT_IMAGE_REFUSE": "Cette photo n'est pas lisible. Reprenez-la.",
+    "REQUETE_TROP_VOLUMINEUSE": "Cette photo est trop lourde. Reprenez-la.",
+    "VERIFICATION_EN_COURS": "Vos documents sont déjà en cours de vérification.",
+    "IDENTITE_DEJA_VERIFIEE": "Votre identité est déjà vérifiée."
   },
   "essais": {
     "IDENTIFIANTS_INVALIDES_one": "Email ou mot de passe incorrect. Il vous reste {{count}} essai avant un blocage de {{minutes}} minutes.",

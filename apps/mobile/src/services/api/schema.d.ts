@@ -3843,6 +3843,643 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/identite": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lit l'état de la vérification d'identité */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description État et dernière demande. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Identite"];
+                    };
+                };
+                /** @description Non authentifié, ou identifiants refusés. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Trop de requêtes, trop de codes ou compte bloqué. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/identite/images/{face}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Envoie une photo du document, un selfie ou un justificatif
+         * @description Le corps est l'image, en JPG ou PNG. Taille maximale : paramètre `fichiers.tailleMaxKycMo`. Sans demande, l'image est effacée après 24 heures ; seules les 6 dernières sont gardées.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    face: "recto" | "verso" | "selfie" | "justificatif";
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "image/jpeg": string;
+                    "image/png": string;
+                };
+            };
+            responses: {
+                /** @description Image reçue. */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ImageIdentite"];
+                    };
+                };
+                /** @description Non authentifié, ou identifiants refusés. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Contenu trop volumineux. */
+                413: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Informations invalides. */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Trop de requêtes, trop de codes ou compte bloqué. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/identite/demandes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Demande la vérification avec les images envoyées */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["DemandeIdentite"];
+                };
+            };
+            responses: {
+                /** @description Demande enregistrée. */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Identite"];
+                    };
+                };
+                /** @description Non authentifié, ou identifiants refusés. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Conflit avec l'état actuel. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Informations invalides. */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Trop de requêtes, trop de codes ou compte bloqué. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/verifications-identite": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Liste les demandes à traiter, ou déjà traitées
+         * @description À traiter : de la plus ancienne à la plus récente. Traitées : l'inverse.
+         *
+         *     Permission : `kyc.voir`.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    etat?: "aTraiter" | "traitees";
+                    idUtilisateur?: string;
+                    curseur?: string;
+                    limite?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Demandes. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["VerificationsIdentite"];
+                    };
+                };
+                /** @description Non authentifié, ou identifiants refusés. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Action non autorisée. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Informations invalides. */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Trop de requêtes, trop de codes ou compte bloqué. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/verifications-identite/resume": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Compte les demandes et mesure le délai de traitement
+         * @description Permission : `kyc.voir`.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Chiffres de la file. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ResumeVerificationsIdentite"];
+                    };
+                };
+                /** @description Non authentifié, ou identifiants refusés. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Action non autorisée. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Trop de requêtes, trop de codes ou compte bloqué. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/verifications-identite/{idVerificationIdentite}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Lit une demande
+         * @description Permission : `kyc.voir`.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    idVerificationIdentite: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Demande. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["VerificationIdentite"];
+                    };
+                };
+                /** @description Non authentifié, ou identifiants refusés. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Action non autorisée. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Ressource introuvable. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Informations invalides. */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Trop de requêtes, trop de codes ou compte bloqué. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/verifications-identite/{idVerificationIdentite}/images/{face}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Lit une image de la demande
+         * @description Chaque lecture est inscrite dans le journal d'audit.
+         *
+         *     Permission : `kyc.voir`.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    idVerificationIdentite: string;
+                    face: "recto" | "verso" | "selfie" | "justificatif";
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Image. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "image/jpeg": string;
+                        "image/png": string;
+                    };
+                };
+                /** @description Non authentifié, ou identifiants refusés. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Action non autorisée. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Ressource introuvable. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Informations invalides. */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Trop de requêtes, trop de codes ou compte bloqué. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/verifications-identite/{idVerificationIdentite}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Valide, refuse ou demande un nouveau document
+         * @description Valider exige tous les contrôles attendus et relève le niveau du client. Le client est prévenu par email.
+         *
+         *     Permission : `kyc.decider`.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    idVerificationIdentite: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["DecisionIdentite"];
+                };
+            };
+            responses: {
+                /** @description Demande après la décision. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["VerificationIdentite"];
+                    };
+                };
+                /** @description Non authentifié, ou identifiants refusés. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Action non autorisée. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Ressource introuvable. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Conflit avec l'état actuel. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Informations invalides. */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Trop de requêtes, trop de codes ou compte bloqué. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/equipe/auth/connexion": {
         parameters: {
             query?: never;
@@ -6145,6 +6782,719 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/clients": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Liste les clients, du plus récent au plus ancien
+         * @description Permission : `clients.voir`.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description `enAttente` : vérification d'identité à traiter. */
+                    etat?: "tous" | "verifies" | "enAttente" | "suspendus";
+                    pays?: string;
+                    /** @description Début du prénom, du nom, du nom complet ou de l'adresse email. */
+                    recherche?: string;
+                    curseur?: string;
+                    limite?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Clients. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Clients"];
+                    };
+                };
+                /** @description Non authentifié, ou identifiants refusés. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Action non autorisée. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Informations invalides. */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Trop de requêtes, trop de codes ou compte bloqué. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/clients/{idUtilisateur}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Lit la fiche d'un client
+         * @description Permission : `clients.voir`.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    idUtilisateur: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Fiche. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Client"];
+                    };
+                };
+                /** @description Non authentifié, ou identifiants refusés. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Action non autorisée. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Ressource introuvable. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Informations invalides. */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Trop de requêtes, trop de codes ou compte bloqué. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/clients/{idUtilisateur}/operations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Liste les opérations d'un client
+         * @description Permission : `clients.voir`.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description Séparés par des virgules : achat, vente, conversion, envoi, depot, retrait, retraitParrainage. */
+                    type?: string;
+                    /** @description Séparés par des virgules : initie, enAttentePaiement, paiementDeclare, enVerification, enTraitement, termine, confirme, echoue, annule. */
+                    statut?: string;
+                    symbole?: string;
+                    dateDebut?: string;
+                    dateFin?: string;
+                    /** @description Début d'une référence, ou symbole d'une crypto. */
+                    recherche?: string;
+                    curseur?: string;
+                    limite?: number;
+                };
+                header?: never;
+                path: {
+                    idUtilisateur: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Opérations. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Operations"];
+                    };
+                };
+                /** @description Non authentifié, ou identifiants refusés. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Action non autorisée. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Ressource introuvable. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Informations invalides. */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Trop de requêtes, trop de codes ou compte bloqué. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/clients/{idUtilisateur}/connexions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Liste les tentatives de connexion d'un client
+         * @description Permission : `clients.voir`.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    curseur?: string;
+                    limite?: number;
+                };
+                header?: never;
+                path: {
+                    idUtilisateur: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Tentatives, de la plus récente à la plus ancienne. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ConnexionsClient"];
+                    };
+                };
+                /** @description Non authentifié, ou identifiants refusés. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Action non autorisée. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Ressource introuvable. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Informations invalides. */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Trop de requêtes, trop de codes ou compte bloqué. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/clients/{idUtilisateur}/notes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Liste les notes internes sur un client
+         * @description Permission : `clients.voir`.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    curseur?: string;
+                    limite?: number;
+                };
+                header?: never;
+                path: {
+                    idUtilisateur: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Notes, de la plus récente à la plus ancienne. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["NotesClient"];
+                    };
+                };
+                /** @description Non authentifié, ou identifiants refusés. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Action non autorisée. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Ressource introuvable. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Informations invalides. */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Trop de requêtes, trop de codes ou compte bloqué. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /**
+         * Ajoute une note interne, jamais montrée au client
+         * @description Exige un accès complet, pas seulement en lecture.
+         *
+         *     Permission : `clients.voir`.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    idUtilisateur: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["NouvelleNote"];
+                };
+            };
+            responses: {
+                /** @description Note ajoutée. */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Non authentifié, ou identifiants refusés. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Action non autorisée. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Ressource introuvable. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Informations invalides. */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Trop de requêtes, trop de codes ou compte bloqué. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/clients/{idUtilisateur}/suspension": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Suspend un client et ferme ses sessions
+         * @description Permission : `clients.suspendre`.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    idUtilisateur: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["MotifClient"];
+                };
+            };
+            responses: {
+                /** @description Client suspendu. */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Non authentifié, ou identifiants refusés. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Action non autorisée. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Ressource introuvable. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Conflit avec l'état actuel. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Informations invalides. */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Trop de requêtes, trop de codes ou compte bloqué. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/clients/{idUtilisateur}/reactivation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Réactive un client suspendu
+         * @description Permission : `clients.suspendre`.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    idUtilisateur: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["MotifClient"];
+                };
+            };
+            responses: {
+                /** @description Client réactivé. */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Non authentifié, ou identifiants refusés. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Action non autorisée. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Ressource introuvable. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Conflit avec l'état actuel. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Informations invalides. */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Trop de requêtes, trop de codes ou compte bloqué. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/audit": {
         parameters: {
             query?: never;
@@ -7447,6 +8797,173 @@ export interface components {
             jetonActivation: string;
             code: string;
         };
+        Identite: {
+            /** @description Niveau atteint. Il fixe les plafonds (`/v1/niveaux`). */
+            niveau: number;
+            /** @enum {string} */
+            etat: "nonVerifiee" | "enAttente" | "verifiee" | "refusee" | "documentDemande";
+            /** @description Dernière demande envoyée. */
+            demande: {
+                /** @enum {string} */
+                typeDocument: "carteElecteur" | "passeport" | "permisConduire" | "justificatifDomicile";
+                niveauDemande: number;
+                /** @enum {string} */
+                statut: "enAttente" | "enCours" | "validee" | "refusee" | "nouveauDocumentDemande";
+                motif: string | null;
+                /**
+                 * Format: date-time
+                 * @example 2026-12-27T09:47:00.000Z
+                 */
+                dateSoumission: string;
+                /**
+                 * Format: date-time
+                 * @example 2026-12-27T09:47:00.000Z
+                 */
+                dateDecision: string | null;
+            } | null;
+        };
+        ImageIdentite: {
+            /** @example 12 */
+            idFichier: string;
+            /** @enum {string} */
+            face: "recto" | "verso" | "selfie" | "justificatif";
+            /** @example image/jpeg */
+            typeMime: string;
+            tailleOctets: number;
+            /**
+             * Format: date-time
+             * @description L'image est effacée à cette date si aucune demande ne l'utilise.
+             * @example 2026-12-27T09:47:00.000Z
+             */
+            dateSuppressionPrevue: string;
+        };
+        /** @description Carte d'électeur et permis : recto, verso, selfie. Passeport : recto, selfie. Justificatif de domicile (niveau 2) : justificatif. */
+        DemandeIdentite: {
+            /** @enum {string} */
+            typeDocument: "carteElecteur" | "passeport" | "permisConduire" | "justificatifDomicile";
+            /**
+             * @description Pays d'émission du document.
+             * @example cd
+             */
+            codePays: string;
+            /**
+             * Format: date
+             * @example 1995-04-18
+             */
+            dateNaissance?: string;
+            /** @description Identifiant de l'image envoyée pour chaque face. */
+            fichiers: {
+                /** @example 12 */
+                recto?: string;
+                /** @example 12 */
+                verso?: string;
+                /** @example 12 */
+                selfie?: string;
+                /** @example 12 */
+                justificatif?: string;
+            };
+        };
+        VerificationsIdentite: {
+            donnees: {
+                /** @enum {string} */
+                typeDocument: "carteElecteur" | "passeport" | "permisConduire" | "justificatifDomicile";
+                niveauDemande: number;
+                /** @enum {string} */
+                statut: "enAttente" | "enCours" | "validee" | "refusee" | "nouveauDocumentDemande";
+                motif: string | null;
+                /**
+                 * Format: date-time
+                 * @example 2026-12-27T09:47:00.000Z
+                 */
+                dateSoumission: string;
+                /**
+                 * Format: date-time
+                 * @example 2026-12-27T09:47:00.000Z
+                 */
+                dateDecision: string | null;
+                /** @example 12 */
+                idVerificationIdentite: string;
+                client: {
+                    /** @example 12 */
+                    idUtilisateur: string;
+                    prenom: string;
+                    nom: string;
+                };
+                /** @description Pays d'émission du document, ou à défaut pays du client. */
+                pays: {
+                    codeIso2: string;
+                    nom: string;
+                };
+                examinateur: string | null;
+            }[];
+            /** @example 12 */
+            curseurSuivant: string | null;
+        };
+        ResumeVerificationsIdentite: {
+            enAttente: number;
+            /** @description Entre envoi et décision, sur les décisions des 30 derniers jours. */
+            delaiMoyenMinutes: number | null;
+            delaiCibleHeures: number;
+            /** @description Depuis minuit UTC. */
+            valideesAujourdhui: number;
+            refuseesAujourdhui: number;
+        };
+        VerificationIdentite: {
+            /** @enum {string} */
+            typeDocument: "carteElecteur" | "passeport" | "permisConduire" | "justificatifDomicile";
+            niveauDemande: number;
+            /** @enum {string} */
+            statut: "enAttente" | "enCours" | "validee" | "refusee" | "nouveauDocumentDemande";
+            motif: string | null;
+            /**
+             * Format: date-time
+             * @example 2026-12-27T09:47:00.000Z
+             */
+            dateSoumission: string;
+            /**
+             * Format: date-time
+             * @example 2026-12-27T09:47:00.000Z
+             */
+            dateDecision: string | null;
+            /** @example 12 */
+            idVerificationIdentite: string;
+            client: {
+                /** @example 12 */
+                idUtilisateur: string;
+                prenom: string;
+                nom: string;
+            };
+            /** @description Pays d'émission du document, ou à défaut pays du client. */
+            pays: {
+                codeIso2: string;
+                nom: string;
+            };
+            examinateur: string | null;
+            nomDeclare: string;
+            nomProfil: string;
+            dateNaissance: string | null;
+            /** @description Images à lire une par une. */
+            faces: ("recto" | "verso" | "selfie" | "justificatif")[];
+            controlesAttendus: ("documentValide" | "nomIdentique" | "visageIdentique" | "clientMajeur")[];
+            controles: {
+                documentValide?: boolean;
+                nomIdentique?: boolean;
+                visageIdentique?: boolean;
+                clientMajeur?: boolean;
+            } | null;
+        };
+        DecisionIdentite: {
+            /** @enum {string} */
+            decision: "valider" | "refuser" | "demanderDocument";
+            controles: {
+                documentValide?: boolean;
+                nomIdentique?: boolean;
+                visageIdentique?: boolean;
+                clientMajeur?: boolean;
+            };
+            /** @description Envoyé au client. Obligatoire, sauf pour valider. */
+            motif?: string;
+        };
         ResultatConnexionEquipe: {
             /** @enum {string} */
             etape: "totp";
@@ -7601,6 +9118,129 @@ export interface components {
             email: string;
             /** @example agentValidation */
             codeRole: string;
+        };
+        Clients: {
+            donnees: {
+                /** @example 12 */
+                idUtilisateur: string;
+                prenom: string;
+                nom: string;
+                /** @example r•••••@exemple.com */
+                emailMasque: string;
+                pays: {
+                    codeIso2: string;
+                    nom: string;
+                };
+                /** @enum {string} */
+                etatIdentite: "nonVerifiee" | "enAttente" | "verifiee" | "refusee" | "documentDemande";
+                /** @enum {string} */
+                statut: "actif" | "suspendu" | "ferme";
+                /**
+                 * @description Achats et ventes terminés, au cours de chaque opération.
+                 * @example 684
+                 */
+                volumeUsd: string;
+                /** @description Achats et ventes, quel que soit leur statut. */
+                nombreOrdres: number;
+            }[];
+            total: number;
+            /** @example 12 */
+            curseurSuivant: string | null;
+        };
+        Client: {
+            /** @example 12 */
+            idUtilisateur: string;
+            prenom: string;
+            nom: string;
+            /** @example r•••••@exemple.com */
+            emailMasque: string;
+            pays: {
+                codeIso2: string;
+                nom: string;
+            };
+            /** @enum {string} */
+            etatIdentite: "nonVerifiee" | "enAttente" | "verifiee" | "refusee" | "documentDemande";
+            /** @enum {string} */
+            statut: "actif" | "suspendu" | "ferme";
+            /**
+             * @description Achats et ventes terminés, au cours de chaque opération.
+             * @example 684
+             */
+            volumeUsd: string;
+            /** @description Achats et ventes, quel que soit leur statut. */
+            nombreOrdres: number;
+            /** @example +243 •••• 412 */
+            telephoneMasque: string | null;
+            niveauVerification: number;
+            motifSuspension: string | null;
+            parrain: {
+                /** @example 12 */
+                idUtilisateur: string;
+                nom: string;
+            } | null;
+            /**
+             * Format: date-time
+             * @example 2026-12-27T09:47:00.000Z
+             */
+            dateInscription: string;
+            /**
+             * Format: date-time
+             * @example 2026-12-27T09:47:00.000Z
+             */
+            dateDerniereConnexion: string | null;
+            gainsParrainage: {
+                codeDevise: string;
+                /** @example 684 */
+                montant: string;
+            };
+            soldes: {
+                symbole: string;
+                /** @example 684 */
+                disponible: string;
+                /** @example 684 */
+                enAttente: string;
+            }[];
+        };
+        ConnexionsClient: {
+            donnees: {
+                /** @example 12 */
+                idTentative: string;
+                /**
+                 * Format: date-time
+                 * @example 2026-12-27T09:47:00.000Z
+                 */
+                date: string;
+                estReussie: boolean;
+                /** @enum {string|null} */
+                motifEchec: "motDePasse" | "codeInvalide" | "compteBloque" | "compteSuspendu" | "ipBloquee" | null;
+                /** @example 41.243.•••.12 */
+                adresseIpMasquee: string;
+                nomAppareil: string | null;
+                ville: string | null;
+            }[];
+            /** @example 12 */
+            curseurSuivant: string | null;
+        };
+        NotesClient: {
+            donnees: {
+                /** @example 12 */
+                idNoteInterne: string;
+                auteur: string;
+                contenu: string;
+                /**
+                 * Format: date-time
+                 * @example 2026-12-27T09:47:00.000Z
+                 */
+                dateCreation: string;
+            }[];
+            /** @example 12 */
+            curseurSuivant: string | null;
+        };
+        NouvelleNote: {
+            contenu: string;
+        };
+        MotifClient: {
+            motif: string;
         };
         JournalAudit: {
             donnees: components["schemas"]["EvenementAudit"][];

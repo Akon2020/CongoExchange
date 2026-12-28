@@ -9,6 +9,8 @@ export interface Appel {
   route: string;
   adresse: URL;
   corps: Record<string, unknown> | undefined;
+  /** Contenu brut, pour une photo. */
+  image: Uint8Array | undefined;
   enTetes: Record<string, string>;
 }
 export type Routes = Record<string, Reponse | ((appel: Appel) => Reponse | Promise<Reponse>)>;
@@ -17,6 +19,7 @@ const PARAMETRES = {
   'motDePasse.longueurMinimaleClient': 8,
   'sessions.inactiviteClientMinutes': 15,
   'retraits.codeConfirmation': true,
+  'kyc.delaiCibleHeures': 24,
   'assistance.email': 'aide@exemple.test',
   'assistance.whatsapp': '',
 };
@@ -40,7 +43,7 @@ export const COMPTE = {
   email: 'roland@exemple.test',
   emailMasque: 'r•••••@exemple.test',
   telephone: '+243812345678',
-  pays: { codeIso2: 'CD', nom: 'Congo (RDC)' },
+  pays: { codeIso2: 'cd', nom: 'Congo (RDC)' },
   niveauVerification: 0,
   dateInscription: '2026-12-01T10:00:00.000Z',
 };
@@ -54,6 +57,8 @@ export const SECURITE = {
   autoriseMultiAppareils: true,
   minutesInactivite: 15,
 };
+
+export const IDENTITE: Schemas['Identite'] = { niveau: 0, etat: 'nonVerifiee', demande: null };
 
 export const jetons = (numero = 1): Schemas['Jetons'] => ({
   jetonAcces: `acces-${numero}`,
@@ -81,6 +86,7 @@ export function simulerApi(routes: Routes = {}): Appel[] {
     'GET /v1/pays': [200, PAYS],
     'GET /v1/compte': [200, COMPTE],
     'GET /v1/compte/securite': [200, SECURITE],
+    'GET /v1/identite': [200, IDENTITE],
     'GET /v1/compte/sessions': [200, { donnees: [] }],
     'POST /v1/auth/deconnexion': [204],
     ...ACTIFS,
@@ -92,7 +98,8 @@ export function simulerApi(routes: Routes = {}): Appel[] {
     const appel: Appel = {
       route,
       adresse,
-      corps: options?.body ? (JSON.parse(options.body as string) as Record<string, unknown>) : undefined,
+      corps: typeof options?.body === 'string' ? (JSON.parse(options.body) as Record<string, unknown>) : undefined,
+      image: options?.body instanceof Uint8Array ? options.body : undefined,
       enTetes: options?.headers as Record<string, string>,
     };
     appels.push(appel);

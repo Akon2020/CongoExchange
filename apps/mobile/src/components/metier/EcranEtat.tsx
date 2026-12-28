@@ -5,12 +5,14 @@ import { Texte } from '@/components/ui/Texte';
 import type { Icone } from '@/components/ui/icones';
 import { creerStyles, radius, space, useTheme, type ThemeColors } from '@/theme';
 
-type Ton = 'neutre' | 'marque' | 'succes' | 'danger';
+type Ton = 'neutre' | 'marque' | 'succes' | 'information' | 'attention' | 'danger';
 
 const TONS: Record<Ton, { fond?: keyof ThemeColors; couleur: keyof ThemeColors }> = {
   neutre: { couleur: 'text2' },
   marque: { fond: 'primarySoft', couleur: 'primaryText' },
   succes: { fond: 'successSoft', couleur: 'success' },
+  information: { fond: 'infoSoft', couleur: 'info' },
+  attention: { fond: 'warningSoft', couleur: 'warning' },
   danger: { fond: 'dangerSoft', couleur: 'danger' },
 };
 

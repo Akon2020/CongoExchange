@@ -5,7 +5,7 @@ import { KeyboardAvoidingView, RefreshControl, ScrollView, View } from 'react-na
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BoutonRond } from '@/components/ui/Bouton';
 import { Texte } from '@/components/ui/Texte';
-import { ArrowLeftIcon } from '@/components/ui/icones';
+import { ArrowLeftIcon, XIcon } from '@/components/ui/icones';
 import { useEspaceBarre } from '@/hooks/useEspaceBarre';
 import { clientRequetes } from '@/services/reseau';
 import { creerStyles, size, space, useTheme } from '@/theme';
@@ -79,6 +79,8 @@ interface PropsEcranEmpile {
   titre?: string;
   /** Remplace le retour à l'écran précédent. `null` retire le bouton. */
   surRetour?: (() => void) | null;
+  /** Une croix à la place de la flèche, au début d'un parcours. */
+  fermeture?: boolean;
   /** À droite de la barre du haut. */
   fin?: ReactNode;
   children: ReactNode;
@@ -96,6 +98,7 @@ const APPROCHE = 400;
 export function EcranEmpile({
   titre,
   surRetour = revenir,
+  fermeture = false,
   fin,
   children,
   pied,
@@ -109,7 +112,11 @@ export function EcranEmpile({
     <KeyboardAvoidingView behavior="padding" style={[styles.ecran, { paddingTop: top }]}>
       <View style={styles.entete}>
         {surRetour ? (
-          <BoutonRond libelle={t('commun.retour')} icone={ArrowLeftIcon} onPress={surRetour} />
+          <BoutonRond
+            libelle={t(fermeture ? 'commun.fermer' : 'commun.retour')}
+            icone={fermeture ? XIcon : ArrowLeftIcon}
+            onPress={surRetour}
+          />
         ) : (
           <View style={styles.equilibre} />
         )}

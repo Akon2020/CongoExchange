@@ -8,6 +8,7 @@ import { Pression } from '@/components/ui/Pression';
 import { Texte } from '@/components/ui/Texte';
 import { CaretRightIcon, CheckCircleIcon, IdentificationCardIcon, ShoppingCartIcon, type Icone } from '@/components/ui/icones';
 import { useParametreTexte } from '@/features/configuration/useParametres';
+import { useIdentite } from '@/features/identite/requetes';
 import { usePreferences } from '@/services/preferences';
 import { creerStyles, radius, size, space, useTheme } from '@/theme';
 import { formaterMontant } from '@/utils/montants';
@@ -27,11 +28,12 @@ export function BienDemarrer({ niveauVerification }: { niveauVerification: numbe
   const langue = usePreferences((etat) => etat.langue);
   const minimum = useParametreTexte('limites.achat.minimum');
   const ouvertes = useOperationsOuvertes();
+  const enVerification = useIdentite(niveauVerification === 0).data?.etat === 'enAttente';
   const etapes: Etape[] = [
     { titre: t('accueil.demarrer.compte'), icone: CheckCircleIcon, faite: true },
     {
       titre: t('accueil.demarrer.identite'),
-      detail: t('accueil.demarrer.identiteTexte'),
+      detail: t(enVerification ? 'profil.enVerification' : 'accueil.demarrer.identiteTexte'),
       icone: IdentificationCardIcon,
       faite: niveauVerification > 0,
       onPress: () => router.push('/profil/identite'),
@@ -49,7 +51,9 @@ export function BienDemarrer({ niveauVerification }: { niveauVerification: numbe
     },
   ];
   const faites = etapes.filter(({ faite }) => faite).length;
-  const suivante = etapes.find(({ faite, onPress }) => !faite && onPress);
+  const suivante = etapes.find(
+    ({ faite, onPress, icone }) => !faite && onPress && !(enVerification && icone === IdentificationCardIcon),
+  );
   return (
     <Carte>
       <View style={styles.haut}>

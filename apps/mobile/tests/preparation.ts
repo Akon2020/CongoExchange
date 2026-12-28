@@ -47,3 +47,32 @@ jest.mock('expo-constants', () => ({
   __esModule: true,
   default: { expoConfig: { version: '1.0.0', ios: { appStoreUrl: 'https://store.test/app' } } },
 }));
+
+// Caméra, galerie et retouche natives : chaque photo devient un fichier fictif, gardé en mémoire.
+jest.mock('expo-camera', () => jest.requireActual('./cameraSimulee'));
+
+jest.mock('expo-image-picker', () => ({ launchImageLibraryAsync: jest.fn() }));
+
+jest.mock('expo-image-manipulator', () => {
+  const rendre = (uri: string, width: number, height: number) => ({
+    uri,
+    width,
+    height,
+    saveAsync: () => Promise.resolve({ uri: `${uri}-${width}`, width, height }),
+  });
+  const manipulate = (source: string | { uri: string }) => {
+    const uri = typeof source === 'string' ? source : source.uri;
+    return {
+      renderAsync: () => Promise.resolve(rendre(uri, 4000, 3000)),
+      resize: ({ width }: { width: number }) => ({
+        renderAsync: () => Promise.resolve(rendre(uri, width, (width * 3) / 4)),
+      }),
+    };
+  };
+  return { SaveFormat: { JPEG: 'jpeg' }, ImageManipulator: { manipulate } };
+});
+
+jest.mock('@/services/fichiers', () => ({
+  lireFichier: jest.fn((adresse: string) => Promise.resolve(new Uint8Array(Buffer.from(adresse)))),
+  effacerFichier: jest.fn(),
+}));

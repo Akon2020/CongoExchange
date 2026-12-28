@@ -16,6 +16,10 @@ interface PropsSelecteur {
   valeur: string;
   surChangement: (code: string) => void;
   erreur?: string;
+  /** Pays de résidence par défaut. */
+  libelle?: string;
+  /** Propose aussi les pays fermés aux inscriptions. */
+  tousOuverts?: boolean;
 }
 
 const normaliser = (texte: string) =>
@@ -24,14 +28,14 @@ const normaliser = (texte: string) =>
     .replace(/\p{M}/gu, '')
     .toLowerCase();
 
-export function SelecteurPays({ pays, valeur, surChangement, erreur }: PropsSelecteur) {
+export function SelecteurPays({ pays, valeur, surChangement, erreur, libelle: nomme, tousOuverts }: PropsSelecteur) {
   const styles = useStyles();
   const { t } = useTranslation();
   const { couleurs } = useTheme();
   const [ouvert, setOuvert] = useState(false);
   const [recherche, setRecherche] = useState('');
   const choisi = pays.find(({ codeIso2 }) => codeIso2 === valeur);
-  const libelle = t('authentification.inscription.pays');
+  const libelle = nomme ?? t('authentification.inscription.pays');
   const filtre = normaliser(recherche.trim());
   const visibles = pays.filter(
     ({ nom, indicatifTelephonique }) => normaliser(nom).includes(filtre) || indicatifTelephonique.includes(filtre),
@@ -80,34 +84,37 @@ export function SelecteurPays({ pays, valeur, surChangement, erreur }: PropsSele
           autoCorrect={false}
         />
         <View accessibilityRole="radiogroup" accessibilityLabel={libelle} style={styles.liste}>
-          {visibles.map(({ codeIso2, nom, indicatifTelephonique, inscriptionsOuvertes }) => (
-            <Pression
-              key={codeIso2}
-              accessibilityRole="radio"
-              accessibilityLabel={`${nom}, ${indicatifTelephonique}`}
-              accessibilityState={{ checked: codeIso2 === valeur, disabled: !inscriptionsOuvertes }}
-              disabled={!inscriptionsOuvertes}
-              onPress={() => {
-                surChangement(codeIso2);
-                fermer();
-              }}
-              style={[styles.ligne, !inscriptionsOuvertes && styles.ferme]}
-            >
-              <Drapeau code={codeIso2} />
-              <View style={styles.nom}>
-                <Texte variante="subtitle">{nom}</Texte>
-                {!inscriptionsOuvertes && (
-                  <Texte variante="caption" couleur="text3">
-                    {t('authentification.inscription.paysFerme')}
-                  </Texte>
-                )}
-              </View>
-              <Texte variante="bodySmall" couleur="text2">
-                {indicatifTelephonique}
-              </Texte>
-              <Radio actif={codeIso2 === valeur} />
-            </Pression>
-          ))}
+          {visibles.map(({ codeIso2, nom, indicatifTelephonique, inscriptionsOuvertes }) => {
+            const ouverte = tousOuverts || inscriptionsOuvertes;
+            return (
+              <Pression
+                key={codeIso2}
+                accessibilityRole="radio"
+                accessibilityLabel={`${nom}, ${indicatifTelephonique}`}
+                accessibilityState={{ checked: codeIso2 === valeur, disabled: !ouverte }}
+                disabled={!ouverte}
+                onPress={() => {
+                  surChangement(codeIso2);
+                  fermer();
+                }}
+                style={[styles.ligne, !ouverte && styles.ferme]}
+              >
+                <Drapeau code={codeIso2} />
+                <View style={styles.nom}>
+                  <Texte variante="subtitle">{nom}</Texte>
+                  {!ouverte && (
+                    <Texte variante="caption" couleur="text3">
+                      {t('authentification.inscription.paysFerme')}
+                    </Texte>
+                  )}
+                </View>
+                <Texte variante="bodySmall" couleur="text2">
+                  {indicatifTelephonique}
+                </Texte>
+                <Radio actif={codeIso2 === valeur} />
+              </Pression>
+            );
+          })}
           {visibles.length === 0 && (
             <Texte variante="bodySmall" couleur="text2" centre style={styles.vide}>
               {t('authentification.inscription.aucunPays')}

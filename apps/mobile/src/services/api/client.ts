@@ -15,6 +15,8 @@ import type { components, paths } from './schema';
 
 /** Sans limite, une requête peut rester en attente indéfiniment sur un réseau instable. */
 const DELAI_REPONSE_MS = 30_000;
+/** Une photo met plus de temps à partir sur un réseau mobile lent. */
+const DELAI_IMAGE_MS = 120_000;
 const RACINE_AUTH = '/v1/auth/';
 
 /** Marque et modèle seulement : le nom donné au téléphone peut contenir celui de la personne. */
@@ -35,9 +37,9 @@ function enTetes(): Record<string, string> {
   };
 }
 
-async function appeler(url: string, options: RequestInit): Promise<Response> {
+async function appeler(url: string, options: RequestInit, delai = DELAI_REPONSE_MS): Promise<Response> {
   const annulation = new AbortController();
-  const minuterie = setTimeout(() => annulation.abort(), DELAI_REPONSE_MS);
+  const minuterie = setTimeout(() => annulation.abort(), delai);
   try {
     // La session mobile utilise un jeton Bearer, jamais de cookie.
     return await fetch(url, { ...options, credentials: 'omit', signal: annulation.signal });
@@ -78,19 +80,19 @@ function renouvelerSession(): Promise<boolean> {
 }
 
 /** Le jeton d'accès dure quelques minutes : au premier refus, il est renouvelé et la requête repart. */
-async function envoyer(requete: Request): Promise<Response> {
-  const { url, method } = requete;
-  const corps = await requete.text();
+async function transmettre(url: string, method: string, corps: string | Uint8Array<ArrayBuffer>): Promise<Response> {
+  const estImage = typeof corps !== 'string';
   const estAuthentification = url.startsWith(`${lireEnv().urlApi}${RACINE_AUTH}`);
 
   const tenter = () => {
     const acces = lireJetonAcces();
     const headers = {
       ...enTetes(),
-      ...(corps ? { 'Content-Type': 'application/json' } : {}),
+      ...(corps ? { 'Content-Type': estImage ? 'image/jpeg' : 'application/json' } : {}),
       ...(acces && !estAuthentification ? { Authorization: `Bearer ${acces}` } : {}),
     };
-    return appeler(url, { method, headers, ...(corps ? { body: corps } : {}) });
+    const options = { method, headers, ...(corps ? { body: corps } : {}) };
+    return appeler(url, options, estImage ? DELAI_IMAGE_MS : DELAI_REPONSE_MS);
   };
 
   if (estAuthentification) return tenter();
@@ -101,7 +103,10 @@ async function envoyer(requete: Request): Promise<Response> {
 }
 
 /** Client typé par le contrat de l'API. Les types se régénèrent avec `npm run api:types`. */
-export const api = creerClient<paths>({ baseUrl: lireEnv().urlApi, fetch: envoyer });
+export const api = creerClient<paths>({
+  baseUrl: lireEnv().urlApi,
+  fetch: async (requete) => transmettre(requete.url, requete.method, await requete.text()),
+});
 
 /** Renvoie les données ou lève une `ErreurApi`. */
 export async function lire<T>(
@@ -116,4 +121,14 @@ export async function lire<T>(
   const { data, error, response } = resultat;
   if (!response.ok) throw creerErreur(error, response);
   return data as T;
+}
+
+/** Envoie une photo JPEG telle quelle : le client typé ne transporte que du texte. */
+export function envoyerImage<T>(chemin: string, contenu: Uint8Array<ArrayBuffer>): Promise<T> {
+  const envoi = async () => {
+    const response = await transmettre(`${lireEnv().urlApi}${chemin}`, 'POST', contenu);
+    const corps: unknown = await response.json().catch(() => null);
+    return response.ok ? { data: corps as T, response } : { error: corps, response };
+  };
+  return lire(envoi());
 }
