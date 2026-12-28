@@ -311,6 +311,31 @@ Choix à confirmer :
 - `kyc.relancer` (relance des demandes incomplètes) n'est pas écrite : le texte et le délai de relance restent à définir.
 - Durée de conservation des pièces d'identité à fixer (D18).
 
+La CI (`.github/workflows/api.yml`) réussit sur GitHub (commit `8e07c3a`).
+
+### Vérification d'identité et fiche client, côté web (phase 5)
+
+| Élément | Vérification exécutée le 28 décembre 2026 |
+| --- | --- |
+| Lint, types, tokens, build | Réussis |
+| Tests unitaires | 73 réussis |
+| Parcours dans un navigateur, API simulée | 386 réussis aux formats 390, 768 et 1440, 1 sans objet sur mobile ; accessibilité contrôlée dans les deux thèmes. 7 d'entre eux ont été rejoués : 6 après un build fait sans la galerie des composants, 1 après un délai dépassé |
+| Parcours contre la véritable API et une base MySQL vide | 16 réussis : un client envoie ses photos, l'équipe les ouvre et valide, le client reçoit l'email |
+| Interface | Comparée aux maquettes en clair, à 1440 et 390 |
+
+Écrans : vérification d'identité du client (trois étapes, suivi, refus, nouveau document demandé, identité vérifiée) ; dans le back-office, file des vérifications avec son délai moyen, examen des pièces, liste des clients avec filtres et recherche, fiche d'un client (opérations, soldes, identité, connexions, notes internes, suspension). Le menu compte les identités à vérifier.
+
+Écarts avec les maquettes, à valider :
+
+- L'identité ne peut être validée que si tous les contrôles sont cochés. Refuser ou demander un document exige un motif, envoyé au client.
+- Le client est prévenu par email ; la maquette annonce une notification, qui viendra avec la phase 7.
+- Les étapes « Informations » et « Envoi », l'identité vérifiée et le nouveau document demandé n'ont pas de maquette : ils reprennent les composants existants.
+- Dans la file, l'attente passe à l'orange à partir du tiers du délai annoncé, et au rouge au-delà : lecture de la maquette à confirmer.
+- La file ne montre que les demandes à traiter ; les demandes traitées se lisent dans la fiche du client.
+- Liste des clients : la ligne entière ouvre la fiche, à la place du bouton « ... ».
+- Fiche d'un client : les notes internes sont dans leur carte, sans onglet en double ; pas de risque (D19), ni « Envoyer un message » (phase 7) ; les opérations n'ont pas encore de lien (phase 6).
+- Pas d'export des clients (phase 7) ; les avatars des clients sont d'une seule couleur.
+
 ### Éléments techniques configurés
 
 - Dépôt Git initialisé, branche `develop`, distant `https://github.com/Akon2020/CongoExchange.git`.
@@ -354,7 +379,7 @@ Les chemins cités dans `docs/design/INDEX.md`, `docs/design/04-ecrans-web/INDEX
 
 ## B. Travail en cours
 
-Phase 5 (vérification d'identité et fichiers) : l'API est écrite et testée ; restent les écrans du web et du mobile.
+Phase 5 (vérification d'identité et fichiers) : l'API et le web sont écrits et testés ; restent les écrans du mobile.
 
 Phase 4 (cours, marchés, registre et portefeuille) : l'API, le web et le mobile sont écrits et testés ; restent les adresses de dépôt (D6), le choix du fournisseur de cours (D6), l'essai du mobile sur un téléphone et la validation des écarts avec les maquettes.
 
@@ -418,7 +443,7 @@ API et web en place. Pour terminer le mobile (1.3) :
 
 | Tâche | Prérequis | Résultat attendu |
 | --- | --- | --- |
-| Écrans du web | API en place | Vérification par le client, file et examen, liste et fiche des clients |
+| Valider les écarts du web avec les maquettes | Retour du propriétaire | Écarts acceptés ou corrigés |
 | Écrans du mobile | API en place | Photos du document et du selfie avec la caméra, suivi de la demande |
 | Confirmer le stockage des fichiers (D5) | Retour du propriétaire, informations de l'hébergeur | Dossier privé et sauvegardé, ou stockage objet |
 | Fixer la conservation des pièces (D18) et la règle de risque (D19) | Retour du propriétaire et du service juridique | Valeurs inscrites dans les paramètres |
@@ -455,3 +480,4 @@ API et web en place. Pour terminer le mobile (1.3) :
 | 28/12/2026 | Web de la phase 4 : tableau de bord, marchés, détail d'une crypto, portefeuille, activité et détail d'une opération ; identifiant de cours réglable dans le back-office. |
 | 28/12/2026 | Mobile de la phase 4 : accueil, marchés, détail d'une crypto, portefeuille, activité et détail d'une opération, états hors connexion. |
 | 28/12/2026 | API de la phase 5 : fichiers chiffrés, vérification d'identité (photos, demande, examen, décision), liste et fiche des clients, suspension, notes internes. |
+| 28/12/2026 | Web de la phase 5 : vérification d'identité du client, file et examen des identités, liste et fiche des clients, suspension, notes internes. |
