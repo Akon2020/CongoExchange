@@ -6,7 +6,12 @@ import { ErreurMetier } from '../../lib/erreurs';
 import type { ServiceConfiguration } from '../configuration/configuration.service';
 import { cleTitulaire, type Titulaire } from './titulaire';
 
-export type ObjetCode = 'verificationEmail' | 'connexion' | 'reinitialisationMotDePasse';
+export type ObjetCode =
+  | 'verificationEmail'
+  | 'connexion'
+  | 'reinitialisationMotDePasse'
+  | 'retrait'
+  | 'changementNumero';
 
 export interface CodeEmis {
   idCode: string;
@@ -17,6 +22,24 @@ export interface CodeEmis {
 }
 
 export type ResultatCode = { statut: 'correct' } | { statut: 'incorrect'; essaisRestants: number } | { statut: 'expire' };
+
+/** Erreur à renvoyer (et non à lever) pour garder le compte des essais, ou null si le code est correct. */
+export function refuserCode(resultat: ResultatCode): ErreurMetier | null {
+  if (resultat.statut === 'correct') return null;
+  if (resultat.statut === 'expire') {
+    return new ErreurMetier(410, 'CODE_EXPIRE', 'Ce code a expiré. Demandez un nouveau code.');
+  }
+  return new ErreurMetier(422, 'CODE_INVALIDE', 'Code incorrect. Vérifiez le dernier email reçu.', {
+    details: { essaisRestants: resultat.essaisRestants },
+  });
+}
+
+interface CibleCode {
+  /** Lie la vérification à la demande qui a produit le code. */
+  idCode?: string;
+  /** Ordre ou numéro pour lequel le code a été émis. */
+  referenceCible?: string;
+}
 
 const USAGE = 'codes';
 const HEURE_MS = 3_600_000;
@@ -33,7 +56,7 @@ export class ServiceCodes {
     objet: ObjetCode,
     destination: string,
     transaction: Transaction,
-    { renvoiDemande = false } = {},
+    { renvoiDemande = false, referenceCible }: { renvoiDemande?: boolean; referenceCible?: string } = {},
   ): Promise<CodeEmis> {
     const [delaiRenvoi, validite, maximumParHeure] = await Promise.all([
       this.configuration.lire('codes.delaiRenvoiSecondes'),
@@ -58,7 +81,8 @@ export class ServiceCodes {
       const reutilisable =
         !dernier.dateUtilisation &&
         dernier.dateExpiration.getTime() > maintenant &&
-        dernier.destination === destination;
+        dernier.destination === destination &&
+        dernier.referenceCible === (referenceCible ?? null);
       if (reutilisable && !renvoiDemande) {
         return {
           idCode: dernier.idCodeVerification,
@@ -86,6 +110,7 @@ export class ServiceCodes {
         canal: 'email',
         destination,
         codeHash: this.coffre.empreinte(USAGE, code),
+        referenceCible: referenceCible ?? null,
         dateExpiration,
       },
       { transaction },
@@ -93,13 +118,12 @@ export class ServiceCodes {
     return { idCode: idCodeVerification, code, dateExpiration, secondesAvantRenvoi: delaiRenvoi };
   }
 
-  /** Vérifie un code. `idCode` lie la vérification à la demande qui a produit le code. */
   async verifier(
     titulaire: Titulaire,
     objet: ObjetCode,
     code: string,
     transaction: Transaction,
-    idCode?: string,
+    { idCode, referenceCible }: CibleCode = {},
   ): Promise<ResultatCode> {
     const essaisMaximum = await this.configuration.lire('codes.essaisMaximum');
     const ligne = await CodeVerification.findOne({
@@ -109,6 +133,7 @@ export class ServiceCodes {
         dateUtilisation: null,
         dateExpiration: { [Op.gt]: new Date() },
         ...(idCode ? { idCodeVerification: idCode } : {}),
+        ...(referenceCible ? { referenceCible } : {}),
       },
       order: [['idCodeVerification', 'DESC']],
       transaction,

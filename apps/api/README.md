@@ -2,7 +2,7 @@
 
 API de Congo Exchange : seul point d'accès à la base MySQL et aux règles métier, utilisée par `apps/web` et `apps/mobile`.
 
-État : socle technique (phase 1.1), comptes clients, équipe, permissions et journal d'audit (phase 2), configuration et référentiels (phase 3), registre, cours, marchés, portefeuille et activité (phase 4, sans les adresses de dépôt), vérification d'identité, fichiers et fiche client (phase 5). Les conventions et la feuille de route sont dans `CLAUDE.md`, à la racine du dépôt.
+État : socle technique (phase 1.1), comptes clients, équipe, permissions et journal d'audit (phase 2), configuration et référentiels (phase 3), registre, cours, marchés, portefeuille et activité (phase 4, sans les adresses de dépôt), vérification d'identité, fichiers et fiche client (phase 5), opérations et leur traitement par l'équipe (phase 6, sans les dépôts). Les conventions et la feuille de route sont dans `CLAUDE.md`, à la racine du dépôt.
 
 ## Démarrer
 
@@ -44,6 +44,7 @@ En production, cron lance `node dist/jobs/lancer.js <code>` depuis le dossier de
 | `cours.actualiser` | `* * * * *` | Relève les cours chez le fournisseur choisi par `COURS_FOURNISSEUR` |
 | `cours.alleger` | `15 3 * * *` | Garde un cours par heure après 2 jours, un par jour après 100 jours |
 | `donnees.effacer` | `0 4 * * *` | Efface les fichiers arrivés à leur date de suppression, dont les photos envoyées sans demande |
+| `ordres.expirer` | `* * * * *` | Annule les achats non payés, les ventes sans envoi et les retraits non confirmés après leur délai |
 | `registre.verifierSoldes` | `30 3 * * *` | Échoue si un solde ne se retrouve pas à partir des écritures ; ne corrige rien |
 
 Les autres tâches de la table `tachesPlanifiees` arrivent avec leur module. `estActive` à 0 suspend une tâche.
@@ -51,6 +52,10 @@ Les autres tâches de la table `tachesPlanifiees` arrivent avec leur module. `es
 ## Registre
 
 Tout mouvement d'argent passe par `ServiceRegistre.enregistrer`, dans la transaction de l'opération : il refuse un mouvement déséquilibré, verrouille les comptes, refuse un solde client négatif et met `soldesComptes` à jour. Un solde vaut les crédits moins les débits : positif sur un compte client, négatif sur un compte de réserve.
+
+## Opérations
+
+Chaque création passe par `ServiceOperations.creer` : la clé d'idempotence, la maintenance et l'état du compte y sont vérifiés, et le client est verrouillé. `transitions.ts` liste les changements de statut permis, `calculs.ts` les frais et les montants, `mouvements.ts` les écritures du registre. Pour ouvrir les opérations, il faut un cours récent, un compte marchand par opérateur et une adresse de réserve par réseau.
 
 ## Fichiers
 

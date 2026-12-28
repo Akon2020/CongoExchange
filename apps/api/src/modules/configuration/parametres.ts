@@ -57,6 +57,7 @@ export const PARAMETRES = {
   'motDePasse.longueurMinimaleEquipe': longueurMotDePasse,
   'ordres.delaiCibleMinutes': entier,
   'ordres.delaiPaiementMinutes': entier,
+  'ordres.validiteAdresseMinutes': entier,
   'parrainage.actif': z.boolean(),
   'parrainage.gainParInscription': montant,
   'parrainage.minimumRetrait': montant,

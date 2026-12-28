@@ -1,19 +1,8 @@
+import { STATUTS_OPERATION as STATUTS, TYPES_OPERATION as TYPES } from '../../db/models';
 import { champDate, champIdentifiant } from '../../lib/champs';
 import { z } from '../../lib/zod';
 import { champSymbole } from '../cours/cours.schema';
 
-export const TYPES = ['achat', 'vente', 'conversion', 'envoi', 'depot', 'retrait', 'retraitParrainage'] as const;
-export const STATUTS = [
-  'initie',
-  'enAttentePaiement',
-  'paiementDeclare',
-  'enVerification',
-  'enTraitement',
-  'termine',
-  'confirme',
-  'echoue',
-  'annule',
-] as const;
 
 const champDateRequete = z.iso.datetime().transform((valeur) => new Date(valeur));
 
@@ -66,10 +55,13 @@ const operation = z.object({
   montantFrais: decimal,
   uniteFrais: z.string(),
   montantTotal: decimal,
+  montantRecu: decimal.openapi({ description: 'Montant que reçoit le client, ou le destinataire de son envoi.' }),
+  uniteRecue: z.string().openapi({ example: 'USDT' }),
+  estRecu: z.boolean().openapi({ description: "Vrai pour un envoi reçu d'un autre client." }),
   tiers: z
     .string()
     .nullable()
-    .openapi({ example: 'Airtel Money', description: "Opérateur Mobile Money, ou destinataire d'un envoi." }),
+    .openapi({ example: 'Airtel Money', description: "Opérateur Mobile Money, destinataire ou expéditeur d'un envoi." }),
   motifEchec: z.string().nullable(),
   dateCreation: champDate,
   dateExpiration: champDate.nullable(),
@@ -98,6 +90,23 @@ export const schemaOperation = operation
     confirmations: z.number().int().nullable(),
     confirmationsRequises: z.number().int().nullable(),
     message: z.string().nullable(),
+    viaPortefeuille: z
+      .boolean()
+      .nullable()
+      .openapi({ description: "Achat crédité sur le portefeuille Congo Exchange, ou vente prise sur ce portefeuille." }),
+    paiement: z
+      .object({
+        numeroMarchand: z.string().openapi({ example: '+243990000210' }),
+        titulaire: z.string(),
+        instructions: z
+          .string()
+          .nullable()
+          .openapi({ description: 'Texte avec les repères `{{montant}}` et `{{numero_marchand}}`.' }),
+        idTransaction: z.string().nullable(),
+        preuveEnvoyee: z.boolean(),
+      })
+      .nullable()
+      .openapi({ description: "Où et comment payer un achat." }),
     dateFin: champDate.nullable(),
     etapes: z.array(
       z.object({

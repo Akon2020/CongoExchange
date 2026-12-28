@@ -27,6 +27,7 @@ interface Route {
   /** Le corps ou la réponse est une image, et non du JSON. */
   image?: 'corps' | 'reponse';
   parametres?: z.ZodObject;
+  entetes?: z.ZodObject;
   requete?: z.ZodObject;
   succes: { statut?: number; description: string; schema?: z.ZodType };
   erreurs?: (keyof typeof ERREURS)[];
@@ -39,11 +40,11 @@ const contenuImage = Object.fromEntries(
 /** Décrit une route sous un préfixe et une étiquette, avec ses erreurs au format commun. */
 export function creerDescripteur(registre: OpenAPIRegistry, prefixe: string, etiquette: string) {
   return (route: Route): void => {
-    const { acces, permission, corps, image, parametres, requete, succes } = route;
+    const { acces, permission, corps, image, parametres, entetes, requete, succes } = route;
     const erreurs = new Set<keyof typeof ERREURS>([429, ...(route.erreurs ?? [])]);
     if (acces) erreurs.add(401);
     if (permission) erreurs.add(403);
-    if (corps ?? parametres ?? requete) erreurs.add(422);
+    if (corps ?? parametres ?? entetes ?? requete) erreurs.add(422);
     const responses: Record<number, ResponseConfig> = {
       [succes.statut ?? 200]: succes.schema
         ? reponseJson(succes.description, succes.schema)
@@ -65,6 +66,7 @@ export function creerDescripteur(registre: OpenAPIRegistry, prefixe: string, eti
         ...(corps ? { body: { required: true, content: { 'application/json': { schema: corps } } } } : {}),
         ...(image === 'corps' ? { body: { required: true, content: contenuImage } } : {}),
         ...(parametres ? { params: parametres } : {}),
+        ...(entetes ? { headers: entetes } : {}),
         ...(requete ? { query: requete } : {}),
       },
       responses,

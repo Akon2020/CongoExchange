@@ -528,7 +528,9 @@ CREATE TABLE `detailsAchats` (
   `idFichierPreuve` BIGINT UNSIGNED NULL COMMENT 'Capture du paiement envoyée par le client.',
   `dateDeclarationPaiement` DATETIME(3) NULL COMMENT 'Clic sur « J''ai payé ».',
   `txidEnvoi` VARCHAR(128) NULL COMMENT 'Transaction blockchain d''envoi, si la crypto part vers une adresse externe.',
-  PRIMARY KEY (`idOperation`)
+  PRIMARY KEY (`idOperation`),
+  KEY `idxDetailsAchatsIdTransactionMobileMoney` (`idTransactionMobileMoney`),
+  KEY `idxDetailsAchatsTxidEnvoi` (`txidEnvoi`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
   COMMENT='Détails d''un achat de crypto payé par Mobile Money.';
 
@@ -544,7 +546,9 @@ CREATE TABLE `detailsVentes` (
   `idTransactionPaiement` VARCHAR(60) NULL COMMENT 'Identifiant du paiement Mobile Money sortant.',
   `idFichierPreuve` BIGINT UNSIGNED NULL COMMENT 'Capture du paiement sortant.',
   `datePaiement` DATETIME(3) NULL COMMENT 'Paiement du client.',
-  PRIMARY KEY (`idOperation`)
+  PRIMARY KEY (`idOperation`),
+  KEY `idxDetailsVentesTxidReception` (`txidReception`),
+  KEY `idxDetailsVentesIdTransactionPaiement` (`idTransactionPaiement`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
   COMMENT='Détails d''une vente : le client envoie ses cryptos, l''équipe paie sur son compte Mobile Money.';
 
@@ -593,6 +597,7 @@ CREATE TABLE `detailsRetraits` (
   `txid` VARCHAR(128) NULL COMMENT 'Transaction d''envoi.',
   `dateDiffusion` DATETIME(3) NULL COMMENT 'Envoi sur le réseau.',
   PRIMARY KEY (`idOperation`),
+  KEY `idxDetailsRetraitsTxid` (`txid`),
   CONSTRAINT `chkDetailsRetraits1` CHECK (idMembreValidation2 IS NULL OR idMembreValidation2 <> idMembreValidation1)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
   COMMENT='Détails d''un retrait vers une adresse externe, avec la double validation.';
@@ -2001,6 +2006,27 @@ INSERT INTO `modelesMessages` (`code`, `canal`, `langue`, `objet`, `contenu`, `v
 ('identiteValidee', 'email', 'en', 'Your identity is verified', 'Hello {{prenom}}, your identity is verified. Your new limits apply from now on.', '["prenom"]'),
 ('identiteDocumentDemande', 'email', 'fr', 'Un nouveau document est nécessaire', 'Bonjour {{prenom}}, nous avons besoin d''un nouveau document pour vérifier votre identité : {{motif}}. Renvoyez vos photos depuis votre profil.', '["prenom", "motif"]'),
 ('identiteDocumentDemande', 'email', 'en', 'A new document is needed', 'Hello {{prenom}}, we need a new document to check your identity: {{motif}}. Send your photos again from your profile.', '["prenom", "motif"]');
+
+-- Opérations.
+INSERT INTO `parametres` (`cle`, `valeur`, `typeValeur`, `unite`, `groupe`, `libelle`, `description`, `estSensible`, `estPublic`) VALUES
+('ordres.validiteAdresseMinutes', '30', 'duree', 'min', 'delais', 'Délai pour envoyer les cryptos d''une vente', 'Après ce délai, la vente est annulée.', 1, 1);
+
+INSERT INTO `modelesMessages` (`code`, `canal`, `langue`, `objet`, `contenu`, `variables`) VALUES
+('achatTermine', 'email', 'en', 'Your purchase of {{montant}} {{crypto}} is complete', 'Hello {{prenom}}, your {{montant}} {{crypto}} have been sent to your wallet. Reference: {{reference}}.', '["prenom", "montant", "crypto", "reference"]'),
+('venteTerminee', 'email', 'fr', 'Votre vente {{reference}} est payée', 'Bonjour {{prenom}}, nous avons payé {{montant}} {{crypto}} sur votre compte Mobile Money. Référence : {{reference}}.', '["prenom", "montant", "crypto", "reference"]'),
+('venteTerminee', 'email', 'en', 'Your sale {{reference}} has been paid', 'Hello {{prenom}}, we have paid {{montant}} {{crypto}} to your Mobile Money account. Reference: {{reference}}.', '["prenom", "montant", "crypto", "reference"]'),
+('envoiRecu', 'email', 'fr', 'Vous avez reçu {{montant}} {{crypto}}', 'Bonjour {{prenom}}, {{expediteur}} vous a envoyé {{montant}} {{crypto}}. Ils sont disponibles sur votre portefeuille. Référence : {{reference}}.', '["prenom", "expediteur", "montant", "crypto", "reference"]'),
+('envoiRecu', 'email', 'en', 'You received {{montant}} {{crypto}}', 'Hello {{prenom}}, {{expediteur}} sent you {{montant}} {{crypto}}. They are available in your wallet. Reference: {{reference}}.', '["prenom", "expediteur", "montant", "crypto", "reference"]'),
+('codeRetrait', 'email', 'fr', 'Votre code de retrait', 'Bonjour {{prenom}}, votre code est {{code}}. Il confirme le retrait de {{montant}} {{crypto}} vers l''adresse {{adresse}}.\n\nNe le communiquez à personne. Si vous n''avez rien demandé, changez votre mot de passe et contactez l''assistance.', '["prenom", "code", "montant", "crypto", "adresse", "reference"]'),
+('codeRetrait', 'email', 'en', 'Your withdrawal code', 'Hello {{prenom}}, your code is {{code}}. It confirms the withdrawal of {{montant}} {{crypto}} to the address {{adresse}}.\n\nDo not share it with anyone. If you did not request it, change your password and contact support.', '["prenom", "code", "montant", "crypto", "adresse", "reference"]'),
+('retraitEnvoye', 'email', 'fr', 'Votre retrait de {{montant}} {{crypto}} est envoyé', 'Bonjour {{prenom}}, {{montant}} {{crypto}} ont été envoyés vers l''adresse {{adresse}}. Transaction : {{txid}}. Référence : {{reference}}.', '["prenom", "montant", "crypto", "adresse", "txid", "reference"]'),
+('retraitEnvoye', 'email', 'en', 'Your withdrawal of {{montant}} {{crypto}} has been sent', 'Hello {{prenom}}, {{montant}} {{crypto}} have been sent to the address {{adresse}}. Transaction: {{txid}}. Reference: {{reference}}.', '["prenom", "montant", "crypto", "adresse", "txid", "reference"]'),
+('operationRejetee', 'email', 'fr', 'Votre opération {{reference}} a été refusée', 'Bonjour {{prenom}}, votre opération {{reference}} de {{montant}} {{crypto}} a été refusée : {{motif}}. Si vous pensez à une erreur, contactez l''assistance.', '["prenom", "montant", "crypto", "reference", "motif"]'),
+('operationRejetee', 'email', 'en', 'Your transaction {{reference}} was declined', 'Hello {{prenom}}, your transaction {{reference}} of {{montant}} {{crypto}} was declined: {{motif}}. If you think this is a mistake, contact support.', '["prenom", "montant", "crypto", "reference", "motif"]'),
+('precisionDemandee', 'email', 'fr', 'Une précision est nécessaire pour {{reference}}', 'Bonjour {{prenom}}, nous avons besoin d''une précision pour traiter votre opération {{reference}} de {{montant}} {{crypto}} : {{motif}}', '["prenom", "montant", "crypto", "reference", "motif"]'),
+('precisionDemandee', 'email', 'en', 'We need more details about {{reference}}', 'Hello {{prenom}}, we need more details to process your transaction {{reference}} of {{montant}} {{crypto}}: {{motif}}', '["prenom", "montant", "crypto", "reference", "motif"]'),
+('codeNumeroMobileMoney', 'email', 'fr', 'Confirmez votre numéro Mobile Money', 'Bonjour {{prenom}}, votre code est {{code}}. Il confirme l''ajout du numéro {{numero}} à votre compte.\n\nNe le communiquez à personne. Si vous n''avez rien demandé, changez votre mot de passe et contactez l''assistance.', '["prenom", "code", "numero"]'),
+('codeNumeroMobileMoney', 'email', 'en', 'Confirm your Mobile Money number', 'Hello {{prenom}}, your code is {{code}}. It confirms that the number {{numero}} will be added to your account.\n\nDo not share it with anyone. If you did not request it, change your password and contact support.', '["prenom", "code", "numero"]');
 
 SET FOREIGN_KEY_CHECKS = 1;
 

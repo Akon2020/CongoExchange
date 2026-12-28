@@ -1,8 +1,9 @@
 import { QueryTypes, type Sequelize } from 'sequelize';
 import type { z } from '../../lib/zod';
-import { normaliserDecimal } from '../../lib/argent';
+import { normaliserDecimal, soustraire } from '../../lib/argent';
 import { ErreurMetier } from '../../lib/erreurs';
 import { masquerNumero } from '../../lib/masquage';
+import { vrai } from '../../lib/sql';
 import type { FiltresOperations, schemaOperation } from './operations.schema';
 
 type Contrat = z.output<typeof schemaOperation>;
@@ -34,6 +35,15 @@ interface Ligne {
   numero: string | null;
   prenomDestinataire: string | null;
   nomDestinataire: string | null;
+  prenomExpediteur: string;
+  nomExpediteur: string;
+  estRecu: number | string;
+  viaPortefeuille: number | string | null;
+  numeroMarchand: string | null;
+  titulaireMarchand: string | null;
+  instructionsPaiement: string | null;
+  idTransaction: string | null;
+  aPreuve: number | string;
   message: string | null;
   adresse: string | null;
   txid: string | null;
@@ -51,17 +61,23 @@ const SELECTION = `
          cc.symbole AS symboleCible, cc.decimales AS decimalesCible, dc.montantCible, dc.tauxConversion,
          o.coursApplique, o.pourcentageFrais, o.montantFrais, o.uniteFrais, o.montantTotal,
          om.nom AS operateur, cm.numero, ud.prenom AS prenomDestinataire, ud.nom AS nomDestinataire, de.message,
+         ue.prenom AS prenomExpediteur, ue.nom AS nomExpediteur, o.idUtilisateur <> :idUtilisateur AS estRecu,
+         COALESCE(da.versPortefeuilleInterne, dv.depuisPortefeuilleInterne) AS viaPortefeuille,
+         ma.numero AS numeroMarchand, ma.nomTitulaire AS titulaireMarchand, op.instructionsPaiement,
+         da.idTransactionMobileMoney AS idTransaction, da.idFichierPreuve IS NOT NULL AS aPreuve,
          COALESCE(da.adresseReception, dv.adresseEnvoi, ad.adresse, dr.adresseDestination) AS adresse,
          COALESCE(da.txidEnvoi, dv.txidReception, dd.txid, dr.txid) AS txid,
          COALESCE(dv.confirmations, dd.confirmations) AS confirmations,
          o.motifEchec, o.dateCreation, o.dateExpiration, o.dateFin
   FROM operations o
+  JOIN utilisateurs ue ON ue.idUtilisateur = o.idUtilisateur
   JOIN cryptomonnaies c ON c.idCrypto = o.idCrypto
   LEFT JOIN cryptoReseaux cr ON cr.idCryptoReseau = o.idCryptoReseau
   LEFT JOIN reseaux r ON r.idReseau = cr.idReseau
   LEFT JOIN detailsAchats da ON da.idOperation = o.idOperation
   LEFT JOIN detailsVentes dv ON dv.idOperation = o.idOperation
   LEFT JOIN comptesMobileMoney cm ON cm.idCompteMobileMoney = COALESCE(da.idCompteMobileMoney, dv.idCompteMobileMoney)
+  LEFT JOIN comptesMarchands ma ON ma.idCompteMarchand = da.idCompteMarchand
   LEFT JOIN operateursPays op ON op.idOperateurPays = cm.idOperateurPays
   LEFT JOIN operateursMobileMoney om ON om.idOperateur = op.idOperateur
   LEFT JOIN detailsConversions dc ON dc.idOperation = o.idOperation
@@ -72,16 +88,20 @@ const SELECTION = `
   LEFT JOIN adressesDepotClients ad ON ad.idAdresseDepot = dd.idAdresseDepot
   LEFT JOIN detailsRetraits dr ON dr.idOperation = o.idOperation`;
 
+/** Les opérations du client, et les envois qu'il a reçus. */
+const VISIBLES = `(o.idUtilisateur = :idUtilisateur OR (o.statut = 'termine' AND o.idOperation IN
+  (SELECT recu.idOperation FROM detailsEnvois recu WHERE recu.idUtilisateurDestinataire = :idUtilisateur)))`;
+
 const decimal = (valeur: string | null) => valeur && normaliserDecimal(valeur);
 
-/** Activité d'un client. Chaque lecture est limitée à ses propres opérations. */
+/** Activité d'un client. Chaque lecture est limitée à ses opérations et à ses envois reçus. */
 export class ServiceLectureOperations {
   constructor(private readonly sequelize: Sequelize) {}
 
   async lister(idUtilisateur: string, filtres: FiltresOperations) {
     const { type, statut, symbole, dateDebut, dateFin, recherche, curseur, limite } = filtres;
     const conditions = [
-      'o.idUtilisateur = :idUtilisateur',
+      VISIBLES,
       type && 'o.type IN (:type)',
       statut && 'o.statut IN (:statut)',
       symbole && 'c.symbole = :symbole',
@@ -114,7 +134,7 @@ export class ServiceLectureOperations {
   /** L'opération d'un autre client est introuvable, comme une référence inconnue. */
   async lire(idUtilisateur: string, reference: string) {
     const [ligne] = await this.sequelize.query<Ligne>(
-      `${SELECTION} WHERE o.idUtilisateur = :idUtilisateur AND o.reference = :reference`,
+      `${SELECTION} WHERE ${VISIBLES} AND o.reference = :reference`,
       { type: QueryTypes.SELECT, replacements: { idUtilisateur, reference } },
     );
     if (!ligne) throw new ErreurMetier(404, 'RESSOURCE_INTROUVABLE', 'Cette opération est introuvable.');
@@ -123,10 +143,10 @@ export class ServiceLectureOperations {
        WHERE idOperation = :idOperation ORDER BY dateCreation, idEtapeOperation`,
       { type: QueryTypes.SELECT, replacements: { idOperation: ligne.idOperation } },
     );
-    const { txid, urlExplorateur, numero } = ligne;
+    const { txid, urlExplorateur, numero, numeroMarchand, titulaireMarchand } = ligne;
     return {
       ...presenter(ligne),
-      pourcentageFrais: normaliserDecimal(ligne.pourcentageFrais),
+      pourcentageFrais: vrai(ligne.estRecu) ? '0' : normaliserDecimal(ligne.pourcentageFrais),
       coursApplique: decimal(ligne.coursApplique),
       tauxConversion: decimal(ligne.tauxConversion),
       numeroMasque: numero && masquerNumero(numero),
@@ -136,6 +156,17 @@ export class ServiceLectureOperations {
       confirmations: ligne.confirmations,
       confirmationsRequises: ligne.confirmations === null ? null : ligne.confirmationsRequises,
       message: ligne.message,
+      viaPortefeuille: ligne.viaPortefeuille === null ? null : vrai(ligne.viaPortefeuille),
+      paiement:
+        numeroMarchand && titulaireMarchand
+          ? {
+              numeroMarchand,
+              titulaire: titulaireMarchand,
+              instructions: ligne.instructionsPaiement,
+              idTransaction: ligne.idTransaction,
+              preuveEnvoyee: vrai(ligne.aPreuve),
+            }
+          : null,
       dateFin: ligne.dateFin,
       etapes,
     };
@@ -143,7 +174,18 @@ export class ServiceLectureOperations {
 }
 
 function presenter(l: Ligne) {
-  const destinataire = l.prenomDestinataire && `${l.prenomDestinataire} ${l.nomDestinataire?.charAt(0) ?? ''}.`;
+  const estRecu = vrai(l.estRecu);
+  const abreger = (prenom: string, nom: string | null) => `${prenom} ${nom?.charAt(0) ?? ''}.`;
+  const destinataire = l.prenomDestinataire && abreger(l.prenomDestinataire, l.nomDestinataire);
+  const montantCrypto = normaliserDecimal(l.montantCrypto);
+  // Celui qui reçoit ne paie pas de frais : ceux de l'expéditeur ne lui sont pas montrés.
+  const montantFrais = estRecu ? '0' : normaliserDecimal(l.montantFrais);
+  const montantTotal = estRecu ? montantCrypto : normaliserDecimal(l.montantTotal);
+  const recu = {
+    vente: { montantRecu: decimal(l.montantFiat) ?? '0', uniteRecue: l.codeDevise ?? '' },
+    conversion: { montantRecu: decimal(l.montantCible) ?? '0', uniteRecue: l.symboleCible ?? '' },
+    retrait: { montantRecu: soustraire(montantTotal, montantFrais), uniteRecue: l.symbole },
+  };
   return {
     reference: l.reference,
     type: l.type,
@@ -151,17 +193,21 @@ function presenter(l: Ligne) {
     symbole: l.symbole,
     decimales: l.decimales,
     reseau: l.codeReseau && l.nomReseau ? { code: l.codeReseau, nom: l.nomReseau } : null,
-    montantCrypto: normaliserDecimal(l.montantCrypto),
+    montantCrypto,
     montantFiat: decimal(l.montantFiat),
     codeDevise: l.codeDevise,
     cible:
       l.symboleCible && l.montantCible && l.decimalesCible !== null
         ? { symbole: l.symboleCible, decimales: l.decimalesCible, montant: normaliserDecimal(l.montantCible) }
         : null,
-    montantFrais: normaliserDecimal(l.montantFrais),
+    montantFrais,
     uniteFrais: l.uniteFrais,
-    montantTotal: normaliserDecimal(l.montantTotal),
-    tiers: l.operateur ?? destinataire,
+    montantTotal,
+    ...(l.type === 'vente' || l.type === 'conversion' || l.type === 'retrait'
+      ? recu[l.type]
+      : { montantRecu: montantCrypto, uniteRecue: l.symbole }),
+    estRecu,
+    tiers: l.operateur ?? (estRecu ? abreger(l.prenomExpediteur, l.nomExpediteur) : destinataire),
     motifEchec: l.motifEchec,
     dateCreation: l.dateCreation,
     dateExpiration: l.dateExpiration,

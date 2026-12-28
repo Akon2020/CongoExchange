@@ -9,6 +9,7 @@ interface NouveauFichier {
   contenu: Buffer;
   typeMime: string;
   idUtilisateur?: string;
+  idMembre?: string;
   dateSuppressionPrevue?: Date;
 }
 
@@ -50,6 +51,11 @@ export class ServiceFichiers {
   /** Un fichier conservé n'a plus de date d'effacement. */
   async conserver(ids: string[], transaction: Transaction): Promise<void> {
     await Fichier.update({ dateSuppressionPrevue: null }, { where: { idFichier: ids }, transaction });
+  }
+
+  /** Un fichier remplacé est effacé par la prochaine tâche de nettoyage. */
+  async abandonner(idFichier: string, transaction: Transaction): Promise<void> {
+    await Fichier.update({ dateSuppressionPrevue: new Date() }, { where: { idFichier }, transaction });
   }
 
   /** Efface les envois d'un client restés sans suite, sauf les plus récents. */

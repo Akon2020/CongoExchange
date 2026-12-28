@@ -1,5 +1,4 @@
 import { randomInt } from 'node:crypto';
-import { parsePhoneNumberFromString, type CountryCode } from 'libphonenumber-js';
 import { UniqueConstraintError, type Sequelize, type Transaction } from 'sequelize';
 import {
   Consentement,
@@ -10,18 +9,19 @@ import {
   VersionPage,
 } from '../../db/models';
 import type { Coffre } from '../../lib/chiffrement';
-import { ErreurMetier } from '../../lib/erreurs';
+import { ErreurMetier, refuserChamp } from '../../lib/erreurs';
 import { masquerEmail } from '../../lib/masquage';
 import { verifierMotDePasse } from '../../lib/motDePasse';
 import type { InfosRequete } from '../../lib/requete';
 import type { TachesDeFond } from '../../lib/tachesDeFond';
+import { normaliserNumero } from '../../lib/telephone';
 import { transactionTracee } from '../../lib/transaction';
 import { z } from '../../lib/zod';
 import type { ServiceAudit } from '../audit/audit.service';
 import type { ServiceConfiguration } from '../configuration/configuration.service';
 import type { Messagerie } from '../notifications/messagerie';
 import type { ServiceAppareils } from './appareils.service';
-import type { CodeEmis, ServiceCodes } from './codes.service';
+import { refuserCode, type CodeEmis, type ServiceCodes } from './codes.service';
 import type { ServiceDoubleAuthentification } from './doubleAuthentification.service';
 import type { ServiceMotsDePasse } from './motsDePasse.service';
 import type { JetonsSession, ServiceSessions } from './sessions.service';
@@ -71,14 +71,6 @@ export interface DonneesInscription {
 }
 
 const etapeExpiree = () => new ErreurMetier(410, 'ETAPE_EXPIREE', 'Le délai est dépassé. Recommencez.');
-const codeExpire = () =>
-  new ErreurMetier(410, 'CODE_EXPIRE', 'Ce code a expiré. Demandez un nouveau code.');
-
-function champInvalide(champ: string, message: string): ErreurMetier {
-  return new ErreurMetier(422, 'VALIDATION_ECHOUEE', 'Certaines informations sont invalides.', {
-    details: { champs: { [champ]: [message] } },
-  });
-}
 
 export class ServiceAuth {
   constructor(
@@ -107,14 +99,14 @@ export class ServiceAuth {
       this.configuration.lire('affichage.themeDefaut'),
     ]);
     if (!pays?.inscriptionsOuvertes) {
-      throw champInvalide('pays', 'Les inscriptions ne sont pas ouvertes dans ce pays');
+      throw refuserChamp('pays', 'Les inscriptions ne sont pas ouvertes dans ce pays');
     }
     const telephone = this.normaliserTelephone(donnees.telephone, pays);
     const parrain = donnees.codeParrainage
       ? await Utilisateur.findOne({ where: { codeParrainage: donnees.codeParrainage, statut: 'actif' } })
       : null;
     if (donnees.codeParrainage && !parrain?.dateVerificationEmail) {
-      throw champInvalide('codeParrainage', 'Ce code de parrainage est inconnu');
+      throw refuserChamp('codeParrainage', 'Ce code de parrainage est inconnu');
     }
 
     const valeurs = {
@@ -250,13 +242,11 @@ export class ServiceAuth {
       }
 
       const objet = contenu.etape === 'codeConnexion' ? 'connexion' : 'verificationEmail';
-      const verification = await this.codes.verifier(titulaire, objet, code, transaction, contenu.idCode);
-      if (verification.statut === 'expire') return codeExpire();
-      if (verification.statut === 'incorrect') {
-        return new ErreurMetier(422, 'CODE_INVALIDE', 'Code incorrect. Vérifiez le dernier email reçu.', {
-          details: { essaisRestants: verification.essaisRestants },
-        });
-      }
+      const verification = await this.codes.verifier(titulaire, objet, code, transaction, {
+        idCode: contenu.idCode,
+      });
+      const refus = refuserCode(verification);
+      if (refus) return refus;
       if (contenu.etape === 'verificationEmail') {
         await utilisateur.update({ dateVerificationEmail: new Date() }, { transaction });
         if (utilisateur.dateActivationTotp) return { etape: 'totp' as const, utilisateur };
@@ -492,11 +482,9 @@ export class ServiceAuth {
   }
 
   private normaliserTelephone(saisie: string, pays: Pays): string {
-    const numero = parsePhoneNumberFromString(saisie, pays.codeIso2.toUpperCase() as CountryCode);
-    if (!numero?.isValid() || `+${numero.countryCallingCode}` !== pays.indicatifTelephonique) {
-      throw champInvalide('telephone', `Numéro invalide pour l'indicatif ${pays.indicatifTelephonique}`);
-    }
-    return numero.number;
+    const numero = normaliserNumero(saisie, pays);
+    if (!numero) throw refuserChamp('telephone', `Numéro invalide pour l'indicatif ${pays.indicatifTelephonique}`);
+    return numero;
   }
 
   private async nouveauCodeParrainage(transaction: Transaction): Promise<string> {

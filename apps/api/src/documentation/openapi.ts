@@ -4,11 +4,13 @@ import { documenterAuth } from '../modules/auth/auth.docs';
 import { COOKIES } from '../modules/auth/cookies';
 import { documenterClients } from '../modules/clients/clients.docs';
 import { documenterCompte } from '../modules/compte/compte.docs';
+import { documenterComptesMobileMoney } from '../modules/comptesMobileMoney/comptesMobileMoney.docs';
 import { documenterConfiguration } from '../modules/configuration/configuration.docs';
 import { documenterGestion } from '../modules/configuration/gestion.docs';
 import { documenterCours } from '../modules/cours/cours.docs';
 import { documenterEquipe } from '../modules/equipe/equipe.docs';
 import { documenterIdentite } from '../modules/identite/identite.docs';
+import { documenterSuiviOperations } from '../modules/operations/suivi.docs';
 import { documenterOperations } from '../modules/operations/operations.docs';
 import { documenterPortefeuille } from '../modules/portefeuille/portefeuille.docs';
 import { documenterSante } from '../modules/sante/sante.docs';
@@ -21,6 +23,8 @@ const documentations = [
   documenterCours,
   documenterPortefeuille,
   documenterOperations,
+  documenterSuiviOperations,
+  documenterComptesMobileMoney,
   documenterAuth,
   documenterCompte,
   documenterIdentite,

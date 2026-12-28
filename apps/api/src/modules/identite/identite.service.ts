@@ -8,8 +8,8 @@ import {
   type CategorieFichier,
   type Face,
 } from '../../db/models';
-import { ErreurMetier } from '../../lib/erreurs';
-import { reconnaitreImage } from '../../lib/images';
+import { ErreurMetier, refuserChamp } from '../../lib/erreurs';
+import { exigerImage } from '../../lib/images';
 import type { InfosRequete } from '../../lib/requete';
 import type { ServiceAudit } from '../audit/audit.service';
 import type { ServiceFichiers } from '../fichiers/fichiers.service';
@@ -46,11 +46,8 @@ export class ServiceIdentite {
   }
 
   /** Garde une image en attendant la demande. Sans demande, elle est effacée. */
-  async envoyerImage(idUtilisateur: string, face: Face, contenu: unknown) {
-    const typeMime = Buffer.isBuffer(contenu) ? reconnaitreImage(contenu) : null;
-    if (!Buffer.isBuffer(contenu) || !typeMime) {
-      throw new ErreurMetier(422, 'FORMAT_IMAGE_REFUSE', 'Envoyez une photo au format JPG ou PNG.');
-    }
+  async envoyerImage(idUtilisateur: string, face: Face, corps: unknown) {
+    const { contenu, typeMime } = exigerImage(corps);
     const dateSuppressionPrevue = new Date(Date.now() + DUREE_PROVISOIRE_MS);
     const { idFichier, tailleOctets } = await this.fichiers.enregistrer({
       categorie: CATEGORIES[face],
@@ -135,11 +132,6 @@ export class ServiceIdentite {
     return this.lire(idUtilisateur);
   }
 }
-
-const refuserChamp = (champ: string, message: string) =>
-  new ErreurMetier(422, 'VALIDATION_ECHOUEE', 'Certaines informations sont invalides.', {
-    details: { champs: { [champ]: [message] } },
-  });
 
 const derniereDemande = (idUtilisateur: string) =>
   VerificationIdentite.findOne({ where: { idUtilisateur }, order: [['idVerificationIdentite', 'DESC']] });

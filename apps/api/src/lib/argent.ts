@@ -16,6 +16,20 @@ export const oppose = (valeur: string): string => new Exact(valeur).negated().to
 
 export const multiplier = (a: string, b: string): string => new Exact(a).times(b).toFixed();
 
+export const soustraire = (a: string, b: string): string => new Exact(a).minus(b).toFixed();
+
+export const diviser = (a: string, b: string): string => new Exact(a).dividedBy(b).toFixed();
+
+export const maximum = (...valeurs: [string, ...string[]]): string => Exact.max(...valeurs).toFixed();
+
+/** Arrondi vers zéro, sans zéros inutiles : ce qui est promis ne dépasse jamais ce qui est dû. */
+export const tronquer = (valeur: string, decimales: number): string =>
+  new Exact(valeur).toDecimalPlaces(decimales, Decimal.ROUND_DOWN).toFixed();
+
+/** 5 % de 50 donne 2.5, arrondi au plus proche. */
+export const partEnPourcentage = (valeur: string, pourcentage: string, decimales: number): string =>
+  new Exact(valeur).times(pourcentage).dividedBy(100).toDecimalPlaces(decimales, Decimal.ROUND_HALF_UP).toFixed();
+
 /** Arrondi au plus proche, avec toutes ses décimales (« 5 » devient « 5.00 »). */
 export const arrondir = (valeur: string, decimales: number): string =>
   new Exact(valeur).toFixed(decimales, Decimal.ROUND_HALF_UP);

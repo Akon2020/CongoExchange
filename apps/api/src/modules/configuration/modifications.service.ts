@@ -9,7 +9,7 @@ import {
   TauxChange,
   Verrou,
 } from '../../db/models';
-import { ErreurMetier } from '../../lib/erreurs';
+import { ErreurMetier, refuserChamp } from '../../lib/erreurs';
 import type { InfosRequete } from '../../lib/requete';
 import type { ServiceAudit } from '../audit/audit.service';
 import type { Autorisations, ServicePermissions } from '../equipe/permissions.service';
@@ -21,7 +21,7 @@ import {
   type EntiteReferentiel,
 } from './demandes.schema';
 import { estCle, GROUPES, PARAMETRES, trouverIncoherence } from './parametres';
-import { erreurValidation, lireLigne, REFERENTIELS, type Valeurs } from './referentiels';
+import { lireLigne, REFERENTIELS, type Valeurs } from './referentiels';
 
 const PARAMETRE = 'parametres';
 
@@ -257,15 +257,15 @@ export class ServiceModifications {
       lock: transaction.LOCK.UPDATE,
     });
     const groupe = parametre && GROUPES[parametre.groupe];
-    if (!groupe || !estCle(cle)) throw erreurValidation(cle, 'Ce paramètre est inconnu');
+    if (!groupe || !estCle(cle)) throw refuserChamp(cle, 'Ce paramètre est inconnu');
     this.permissions.verifier(auteur, groupe.permission, 'complet');
     const lecture = PARAMETRES[cle].safeParse(valeur);
     if (!lecture.success) {
-      throw erreurValidation(cle, lecture.error.issues[0]?.message ?? 'Valeur invalide');
+      throw refuserChamp(cle, lecture.error.issues[0]?.message ?? 'Valeur invalide');
     }
     if (cle === 'affichage.deviseDefaut') {
       const devise = await Devise.findOne({ where: { code: String(lecture.data), estActive: true }, transaction });
-      if (!devise) throw erreurValidation(cle, 'Cette devise est inconnue');
+      if (!devise) throw refuserChamp(cle, 'Cette devise est inconnue');
     }
     const projet = {
       entite: PARAMETRE,
@@ -362,7 +362,7 @@ export class ServiceModifications {
     if (!idEntite) {
       for (const [champ, reference] of Object.entries(references)) {
         const existe = await reference.findByPk(String(changements[champ]), { transaction });
-        if (!existe) throw erreurValidation(champ, 'Cet élément est inconnu');
+        if (!existe) throw refuserChamp(champ, 'Cet élément est inconnu');
       }
       const where = Object.fromEntries(unicite.map((champ) => [champ, String(changements[champ])]));
       if ((await modele.count({ where, transaction })) > 0) {
@@ -385,7 +385,7 @@ export class ServiceModifications {
       parametres.map((p) => [p.cle, demandes.has(p.idParametre) ? demandes.get(p.idParametre) : p.valeur]),
     );
     const cle = trouverIncoherence(valeurs);
-    if (cle) throw erreurValidation(cle, 'Le minimum ou le début doit précéder le maximum ou la fin');
+    if (cle) throw refuserChamp(cle, 'Le minimum ou le début doit précéder le maximum ou la fin');
   }
 
   /** Entre la demande et l'approbation, la valeur ou les règles ont pu changer. */

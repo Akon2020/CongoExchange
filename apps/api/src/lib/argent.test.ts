@@ -1,13 +1,18 @@
 import {
   additionner,
   arrondir,
+  diviser,
   estMontantRegistre,
   estSuperieur,
+  maximum,
   multiplier,
   normaliserDecimal,
   oppose,
   partDeVariation,
+  partEnPourcentage,
   sontEgaux,
+  soustraire,
+  tronquer,
 } from './argent';
 
 describe('argent', () => {
@@ -32,6 +37,17 @@ describe('argent', () => {
     expect(sontEgaux('1.5', '1.51')).toBe(false);
     expect(estSuperieur('10', '9')).toBe(true);
     expect(estSuperieur('9', '9')).toBe(false);
+  });
+
+  it('divise, soustrait et arrondit dans le sens attendu', () => {
+    expect(soustraire('10', '0.3')).toBe('9.7');
+    expect(maximum('0.3', '1', '0.5')).toBe('1');
+    expect(tronquer('0.00055219999', 8)).toBe('0.00055219');
+    expect(tronquer('1.999999', 0)).toBe('1');
+    expect(tronquer(diviser('1', '3'), 6)).toBe('0.333333');
+    expect(partEnPourcentage('50', '5', 2)).toBe('2.5');
+    expect(partEnPourcentage('10.1', '2.5', 2)).toBe('0.25');
+    expect(partEnPourcentage('10.2', '2.5', 2)).toBe('0.26');
   });
 
   it("isole la part d'une valeur due à une variation", () => {

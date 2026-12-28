@@ -18,3 +18,9 @@ export class ErreurMetier extends Error {
     this.details = details;
   }
 }
+
+/** Refus d'une valeur que le schéma seul ne peut pas juger, avec le même format que lui. */
+export const refuserChamp = (champ: string, message: string): ErreurMetier =>
+  new ErreurMetier(422, 'VALIDATION_ECHOUEE', 'Certaines informations sont invalides.', {
+    details: { champs: { [champ]: [message] } },
+  });

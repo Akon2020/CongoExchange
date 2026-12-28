@@ -18,6 +18,7 @@ import { ServiceSessions } from './modules/auth/sessions.service';
 import { ServiceTentatives } from './modules/auth/tentatives.service';
 import { ServiceClients } from './modules/clients/clients.service';
 import { ServiceSecuriteCompte } from './modules/compte/compte.service';
+import { ServiceComptesMobileMoney } from './modules/comptesMobileMoney/comptesMobileMoney.service';
 import { ServiceConfiguration } from './modules/configuration/configuration.service';
 import { ServiceConsultation } from './modules/configuration/consultation.service';
 import { ServiceModelesMessages } from './modules/configuration/modelesMessages.service';
@@ -33,7 +34,16 @@ import { ServiceFichiers } from './modules/fichiers/fichiers.service';
 import { ServiceExamenIdentite } from './modules/identite/examen.service';
 import { ServiceIdentite } from './modules/identite/identite.service';
 import { creerTransporteur, Messagerie, type Transporteur } from './modules/notifications/messagerie';
+import { ServiceAchatsVentes } from './modules/operations/achatsVentes.service';
+import { ServiceControleEnvois } from './modules/operations/controleEnvois.service';
+import { ServiceCotations } from './modules/operations/cotations.service';
+import { ServiceEchanges } from './modules/operations/echanges.service';
 import { ServiceLectureOperations } from './modules/operations/lectureOperations.service';
+import { ServiceOperations } from './modules/operations/operations.service';
+import { ServiceRetraits } from './modules/operations/retraits.service';
+import { ServiceSuiviOperations } from './modules/operations/suivi.service';
+import { ServiceTraitementOrdres } from './modules/operations/traitementOrdres.service';
+import { ServiceValidationRetraits } from './modules/operations/validationRetraits.service';
 import { ServicePortefeuille } from './modules/portefeuille/portefeuille.service';
 import { controlerRegistre } from './modules/registre/controlerRegistre';
 import { ServiceRegistre } from './modules/registre/registre.service';
@@ -72,6 +82,10 @@ export function creerContexte(env: Env, journal: Journal, remplacements: Remplac
   const marches = new ServiceMarches(cours);
   const stockage = remplacements.stockage ?? new StockageDossier(env.STOCKAGE_DOSSIER ?? DOSSIER_DEVELOPPEMENT);
   const fichiers = new ServiceFichiers(stockage, coffre);
+  const cotations = new ServiceCotations(configuration, cours);
+  const operations = new ServiceOperations(sequelize, configuration, registre, messagerie, taches, journal);
+  const echanges = new ServiceEchanges(sequelize, operations, cotations, configuration, registre);
+  const comptesMobileMoney = new ServiceComptesMobileMoney(sequelize, codes, messagerie, taches, audit);
 
   return {
     env,
@@ -91,6 +105,24 @@ export function creerContexte(env: Env, journal: Journal, remplacements: Remplac
     marches,
     portefeuille: new ServicePortefeuille(consultation, marches, registre),
     lectureOperations: new ServiceLectureOperations(sequelize),
+    comptesMobileMoney,
+    cotations,
+    operations,
+    achatsVentes: new ServiceAchatsVentes(
+      sequelize,
+      operations,
+      cotations,
+      comptesMobileMoney,
+      configuration,
+      registre,
+      fichiers,
+    ),
+    echanges,
+    suiviOperations: new ServiceSuiviOperations(sequelize, configuration),
+    traitementOrdres: new ServiceTraitementOrdres(sequelize, operations, registre, fichiers, audit),
+    validationRetraits: new ServiceValidationRetraits(sequelize, operations, registre, permissions, audit),
+    controleEnvois: new ServiceControleEnvois(sequelize, operations, echanges, registre, audit),
+    retraits: new ServiceRetraits(sequelize, operations, cotations, configuration, registre, codes),
     fichiers,
     identite: new ServiceIdentite(sequelize, fichiers, audit),
     examenIdentite: new ServiceExamenIdentite(sequelize, fichiers, configuration, messagerie, taches, audit),
@@ -100,6 +132,7 @@ export function creerContexte(env: Env, journal: Journal, remplacements: Remplac
       'cours.actualiser': () => cours.actualiser(),
       'cours.alleger': () => cours.alleger(),
       'donnees.effacer': () => fichiers.effacerEchus(),
+      'ordres.expirer': () => operations.expirer(),
       'registre.verifierSoldes': () => controlerRegistre(registre),
     }),
     modifications: new ServiceModifications(sequelize, configuration, permissions, audit),

@@ -56,7 +56,7 @@ const remplir = (texte: string, variables: Record<string, string>) =>
     return valeur;
   });
 
-interface Envoi {
+export interface Envoi {
   modele:
     | 'codeVerification'
     | 'reinitialisationMotDePasse'
@@ -64,7 +64,15 @@ interface Envoi {
     | 'invitationEquipe'
     | 'identiteValidee'
     | 'identiteRefusee'
-    | 'identiteDocumentDemande';
+    | 'identiteDocumentDemande'
+    | 'codeRetrait'
+    | 'codeNumeroMobileMoney'
+    | 'achatTermine'
+    | 'venteTerminee'
+    | 'envoiRecu'
+    | 'retraitEnvoye'
+    | 'operationRejetee'
+    | 'precisionDemandee';
   destinataire: string;
   langue: string;
   variables: Record<string, string>;

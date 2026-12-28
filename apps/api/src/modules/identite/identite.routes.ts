@@ -1,8 +1,8 @@
-import { raw, Router, type Request, type RequestHandler } from 'express';
+import { Router, type Request } from 'express';
 import type { Contexte } from '../../contexte';
-import { TYPES_IMAGE } from '../../lib/images';
 import { lireInfosRequete } from '../../lib/requete';
 import { sessionDe, type Gardes } from '../../middlewares/authentification';
+import { lectureImage } from '../../middlewares/images';
 import {
   corpsDecision,
   corpsDemandeIdentite,
@@ -12,12 +12,9 @@ import {
   requeteVerifications,
 } from './identite.schema';
 
-export function creerRouteurIdentite({ identite, configuration }: Contexte, { client }: Gardes): Router {
-  // La limite est un paramètre : elle est relue à chaque envoi, après l'authentification.
-  const lireImage: RequestHandler = async (req, res, next) => {
-    const limite = (await configuration.lire('fichiers.tailleMaxKycMo')) * 1024 * 1024;
-    raw({ type: [...TYPES_IMAGE], limit: limite })(req, res, next);
-  };
+export function creerRouteurIdentite(contexte: Contexte, { client }: Gardes): Router {
+  const { identite } = contexte;
+  const lireImage = lectureImage(contexte);
   const routeur = Router();
   routeur.get('/', client, async (req, res) => {
     res.json(await identite.lire(sessionDe(req).titulaire.id));

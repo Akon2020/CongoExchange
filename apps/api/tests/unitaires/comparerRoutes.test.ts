@@ -19,9 +19,9 @@ describe('comparerRoutes', () => {
 
   it('signale une route non documentée et une documentation sans route', () => {
     const routeur = Router();
-    routeur.post('/:reference/annulation', (_req, res) => void res.end());
+    routeur.post('/:reference/route-fictive', (_req, res) => void res.end());
     const ecarts = comparerRoutes([{ prefixe: '/v1/operations', routeur }], genererDocument());
-    expect(ecarts.nonDocumentees).toEqual(['POST /v1/operations/{reference}/annulation']);
+    expect(ecarts.nonDocumentees).toEqual(['POST /v1/operations/{reference}/route-fictive']);
     expect(ecarts.sansRoute).toContain('GET /health/live');
   });
 

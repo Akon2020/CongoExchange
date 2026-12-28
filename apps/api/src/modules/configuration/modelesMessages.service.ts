@@ -1,11 +1,10 @@
 import type { Sequelize } from 'sequelize';
 import { MembreEquipe, ModeleMessage } from '../../db/models';
-import { ErreurMetier } from '../../lib/erreurs';
+import { ErreurMetier, refuserChamp } from '../../lib/erreurs';
 import type { InfosRequete } from '../../lib/requete';
 import type { ServiceAudit } from '../audit/audit.service';
 import type { Messagerie } from '../notifications/messagerie';
 import { variablesDe } from './demandes.schema';
-import { erreurValidation } from './referentiels';
 
 export interface TexteModele {
   objet: string | null;
@@ -14,17 +13,21 @@ export interface TexteModele {
 
 /** Valeurs fictives de l'aperçu et du message d'essai. */
 const EXEMPLES: Record<string, string> = {
+  adresse: 'TJRabPrwbZy45sbavfcjinPJC18kjpRTv8',
   code: '482916',
   crypto: 'USDT',
+  expediteur: 'Marie K.',
   heures: '48',
   invitant: 'Jonas Kabila',
   lien: 'https://congo-exchange.com/exemple',
   minutes: '10',
   montant: '50,00',
   motif: 'photo illisible',
+  numero: '+243970000412',
   prenom: 'Roland',
   reference: 'CE-48213',
   role: 'Agent de validation',
+  txid: '3b1f8a6e92c4',
 };
 
 /** Sans elles, le message ne sert plus à rien et bloque la connexion. */
@@ -89,12 +92,12 @@ export class ServiceModelesMessages {
   private verifier(modele: ModeleMessage, { objet, contenu }: TexteModele): void {
     const autorisees = this.variables(modele);
     const inconnue = variablesDe(`${objet ?? ''} ${contenu}`).find((nom) => !autorisees.includes(nom));
-    if (inconnue !== undefined) throw erreurValidation('contenu', `Variable inconnue : {{${inconnue}}}`);
+    if (inconnue !== undefined) throw refuserChamp('contenu', `Variable inconnue : {{${inconnue}}}`);
     const presentes = variablesDe(contenu);
     const manquante = INDISPENSABLES.find((nom) => autorisees.includes(nom) && !presentes.includes(nom));
-    if (manquante) throw erreurValidation('contenu', `Le message doit contenir {{${manquante}}}`);
+    if (manquante) throw refuserChamp('contenu', `Le message doit contenir {{${manquante}}}`);
     if (modele.canal === 'sms' ? objet !== null : !objet) {
-      throw erreurValidation('objet', modele.canal === 'sms' ? "Un SMS n'a pas d'objet" : "L'objet est obligatoire");
+      throw refuserChamp('objet', modele.canal === 'sms' ? "Un SMS n'a pas d'objet" : "L'objet est obligatoire");
     }
   }
 

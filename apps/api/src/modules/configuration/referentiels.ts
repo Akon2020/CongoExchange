@@ -14,7 +14,7 @@ import {
 } from '../../db/models';
 import { estAdresseValide } from '../../lib/adresses';
 import { estSuperieur, normaliserDecimal } from '../../lib/argent';
-import { ErreurMetier } from '../../lib/erreurs';
+import { ErreurMetier, refuserChamp } from '../../lib/erreurs';
 import type { EntiteReferentiel } from './demandes.schema';
 import type { Section } from './parametres';
 
@@ -46,11 +46,6 @@ interface Referentiel {
   /** Effets sur d'autres lignes. Renvoie ce qui doit être ajouté au journal d'audit. */
   completer?: (idEntite: string, ligne: Valeurs, transaction: Transaction) => Promise<Valeurs>;
 }
-
-export const erreurValidation = (champ: string, message: string) =>
-  new ErreurMetier(422, 'VALIDATION_ECHOUEE', 'Certaines informations sont invalides.', {
-    details: { champs: { [champ]: [message] } },
-  });
 
 const id = (valeur: unknown) => String(valeur);
 
@@ -105,7 +100,7 @@ export const REFERENTIELS: Record<EntiteReferentiel, Referentiel> = {
     permission: 'configuration.fraisLimites',
     nommer: ({ nom }) => `1 USD · ${id(nom)}`,
     verifier: ({ ligne }) => {
-      if (ligne.code === 'USD') throw erreurValidation('unitesParUsd', 'Le taux du dollar ne change pas');
+      if (ligne.code === 'USD') throw refuserChamp('unitesParUsd', 'Le taux du dollar ne change pas');
     },
   },
   pays: {
@@ -133,7 +128,7 @@ export const REFERENTIELS: Record<EntiteReferentiel, Referentiel> = {
     nommer: nommerLien,
     verifier: ({ ligne: { montantMinimum, montantMaximum } }) => {
       if (montantMinimum && montantMaximum && estSuperieur(id(montantMinimum), id(montantMaximum))) {
-        throw erreurValidation('montantMaximum', 'Le maximum doit être supérieur au minimum');
+        throw refuserChamp('montantMaximum', 'Le maximum doit être supérieur au minimum');
       }
     },
   },
@@ -205,7 +200,7 @@ export const REFERENTIELS: Record<EntiteReferentiel, Referentiel> = {
       const lien = await lireCryptoReseau(ligne.idCryptoReseau, transaction);
       const { codeReseau } = await lireCouple(lien, transaction);
       if (!idEntite && !estAdresseValide(codeReseau, id(ligne.adresse))) {
-        throw erreurValidation('adresse', `Adresse invalide pour le réseau ${codeReseau}`);
+        throw refuserChamp('adresse', `Adresse invalide pour le réseau ${codeReseau}`);
       }
       if (changements.estActive === true && !ligne.dateDerniereVerification) {
         throw new ErreurMetier(

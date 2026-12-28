@@ -7,6 +7,7 @@ import { creerRouteurAuth } from './auth/auth.routes';
 import { CookiesSession } from './auth/cookies';
 import { creerRouteurClients } from './clients/clients.routes';
 import { creerRouteurCompte } from './compte/compte.routes';
+import { creerRouteurComptesMobileMoney } from './comptesMobileMoney/comptesMobileMoney.routes';
 import { creerRouteurConfiguration } from './configuration/configuration.routes';
 import { creerRouteurGestion } from './configuration/gestion.routes';
 import { creerRouteurFavoris, creerRouteurMarches } from './cours/marches.routes';
@@ -14,7 +15,8 @@ import { creerRouteurEquipe } from './equipe/equipe.routes';
 import { creerRouteurAuthEquipe } from './equipe/equipeAuth.routes';
 import { creerRouteurProfil } from './equipe/profil.routes';
 import { creerRouteurIdentite, creerRouteurVerifications } from './identite/identite.routes';
-import { creerRouteurOperations } from './operations/operations.routes';
+import { creerRouteurCotations, creerRouteurOperations } from './operations/operations.routes';
+import { creerRouteurEnvois, creerRouteurOrdres, creerRouteurRetraits } from './operations/suivi.routes';
 import { creerRouteurPortefeuille } from './portefeuille/portefeuille.routes';
 import { creerRouteurSante } from './sante/sante.routes';
 
@@ -36,7 +38,12 @@ export function creerModules(contexte: Contexte): ModuleApi[] {
     { prefixe: '/v1/marches', routeur: creerRouteurMarches(contexte) },
     { prefixe: '/v1/favoris', routeur: creerRouteurFavoris(contexte, gardes) },
     { prefixe: '/v1/portefeuille', routeur: creerRouteurPortefeuille(contexte, gardes) },
-    { prefixe: '/v1/operations', routeur: creerRouteurOperations(contexte, gardes) },
+    { prefixe: '/v1/cotations', routeur: creerRouteurCotations(contexte, gardes) },
+    { prefixe: '/v1/operations', routeur: creerRouteurOperations(contexte, gardes, limite) },
+    { prefixe: '/v1/ordres', routeur: creerRouteurOrdres(contexte, gardes) },
+    { prefixe: '/v1/retraits', routeur: creerRouteurRetraits(contexte, gardes) },
+    { prefixe: '/v1/envois', routeur: creerRouteurEnvois(contexte, gardes) },
+    { prefixe: '/v1/comptes-mobile-money', routeur: creerRouteurComptesMobileMoney(contexte, gardes, limite) },
     { prefixe: '/v1/auth', routeur: creerRouteurAuth(contexte, cookies, limite) },
     { prefixe: '/v1/compte', routeur: creerRouteurCompte(contexte, gardes, limite) },
     { prefixe: '/v1/identite', routeur: creerRouteurIdentite(contexte, gardes) },
