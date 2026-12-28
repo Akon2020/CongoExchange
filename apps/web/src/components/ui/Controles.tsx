@@ -5,7 +5,7 @@ type PropsControle = Omit<ComponentProps<'input'>, 'type' | 'className'> & { chi
 
 const ETIQUETTE = 'flex min-h-12 items-center gap-2.5 text-body-small';
 
-export function CaseACocher({ children, ...props }: PropsControle) {
+export function CaseACocher({ children, ton = 'marque', ...props }: PropsControle & { ton?: 'marque' | 'succes' }) {
   return (
     <label className={ETIQUETTE}>
       <input
@@ -13,8 +13,10 @@ export function CaseACocher({ children, ...props }: PropsControle) {
         type="checkbox"
         className={clsx(
           'grid size-5 shrink-0 appearance-none place-items-center rounded-xs border-2 border-text-3 transition',
-          'checked:border-primary checked:bg-primary',
-          "before:h-1.5 before:w-2.5 before:-translate-y-px before:-rotate-45 before:border-b-2 before:border-l-2 before:border-on-primary before:opacity-0 before:content-[''] checked:before:opacity-100",
+          ton === 'succes'
+            ? 'checked:border-success checked:bg-success before:border-surface'
+            : 'checked:border-primary checked:bg-primary before:border-on-primary',
+          "before:h-1.5 before:w-2.5 before:-translate-y-px before:-rotate-45 before:border-b-2 before:border-l-2 before:opacity-0 before:content-[''] checked:before:opacity-100",
         )}
       />
       <span>{children}</span>

@@ -7,8 +7,6 @@ import {
   FileTextIcon,
   GearSixIcon,
   IdentificationCardIcon,
-  SealCheckIcon,
-  SealWarningIcon,
   ShieldCheckIcon,
   SignOutIcon,
   UserIcon,
@@ -18,13 +16,14 @@ import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import { ErreurChargement } from '@/components/commun/ErreurChargement';
 import { ID_CONTENU } from '@/components/commun/EvitementContenu';
+import { ETATS_IDENTITE } from '@/components/identite/textes';
 import { Bandeau } from '@/components/ui/Bandeau';
 import { Avatar } from '@/components/ui/Avatar';
 import { Carte } from '@/components/ui/Carte';
 import { Squelette } from '@/components/ui/Etats';
 import { Etiquette } from '@/components/ui/Etiquette';
 import { useDeconnexion } from '@/hooks/useDeconnexion';
-import { useCompte, useNomPays } from '@/hooks/useDonnees';
+import { useCompte, useIdentite, useNomPays } from '@/hooks/useDonnees';
 import { useMessageErreur } from '@/hooks/useErreurs';
 import { Link, usePathname } from '@/i18n/navigation';
 
@@ -99,8 +98,9 @@ export function CadreProfil({ children }: { children: ReactNode }) {
 }
 
 function Resume() {
-  const t = useTranslations('client.profil.identite');
+  const t = useTranslations('client.identite');
   const compte = useCompte();
+  const { data: identite } = useIdentite();
   const nomPays = useNomPays();
   const { data } = compte;
 
@@ -123,7 +123,7 @@ function Resume() {
     );
   }
   const nom = `${data.prenom} ${data.nom}`;
-  const estVerifiee = data.niveauVerification > 0;
+  const etat = identite?.etat;
   return (
     <Carte className="flex flex-wrap items-center gap-4">
       <Avatar nom={nom} taille="grand" />
@@ -133,9 +133,7 @@ function Resume() {
           {data.emailMasque} · {nomPays(data.pays)}
         </p>
       </div>
-      <Etiquette ton={estVerifiee ? 'success' : 'neutral'} icone={estVerifiee ? SealCheckIcon : SealWarningIcon}>
-        {estVerifiee ? t('verifiee') : t('nonVerifiee')}
-      </Etiquette>
+      {etat && <Etiquette {...ETATS_IDENTITE[etat]}>{t(`etats.${etat}`)}</Etiquette>}
     </Carte>
   );
 }

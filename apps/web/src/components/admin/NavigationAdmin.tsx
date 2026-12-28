@@ -8,6 +8,7 @@ import { useState, type ReactNode } from 'react';
 import { Squelette } from '@/components/ui/Etats';
 import { Symbole } from '@/components/marque/Logo';
 import { env } from '@/config/env';
+import { useResumeVerifications } from '@/hooks/useClients';
 import { useModificationsEnAttente, usePermissions } from '@/hooks/useDonnees';
 import { Link, usePathname } from '@/i18n/navigation';
 import { estActif } from '@/lib/navigation';
@@ -26,6 +27,7 @@ export function NavigationAdmin({ reductible = false, surNavigation }: Props) {
   const chemin = usePathname();
   const { pretes, voir } = usePermissions();
   const aApprouver = useModificationsEnAttente().data?.length ?? 0;
+  const aVerifier = useResumeVerifications().data?.enAttente ?? 0;
   const groupes = GROUPES_ADMIN.map((groupe) => ({
     ...groupe,
     liens: groupe.liens.filter(({ permission }) => voir(permission)),
@@ -41,17 +43,21 @@ export function NavigationAdmin({ reductible = false, surNavigation }: Props) {
     reductible && 'justify-center bureau:justify-start',
   );
 
-  const compteur = aApprouver > 0 && (
+  const compter = (nombre: number, libelle: string) => nombre > 0 && (
     <span
       className={clsx(
         'grid h-5 min-w-5 place-items-center rounded-full bg-danger px-1.5 text-overline tracking-normal text-white',
         reductible && 'absolute top-1 right-1 bureau:static',
       )}
     >
-      <span aria-hidden>{aApprouver}</span>
-      <span className="sr-only">{t('navigation.aApprouver', { nombre: aApprouver })}</span>
+      <span aria-hidden>{nombre}</span>
+      <span className="sr-only">{libelle}</span>
     </span>
   );
+  const compteurs = {
+    modifications: compter(aApprouver, t('navigation.aApprouver', { nombre: aApprouver })),
+    kyc: compter(aVerifier, t('navigation.aVerifier', { nombre: aVerifier })),
+  };
   const lien = (href: string, libelle: string, Icone: Icon, actif: boolean, badge?: ReactNode) => (
     <Link
       href={href}
@@ -109,7 +115,7 @@ export function NavigationAdmin({ reductible = false, surNavigation }: Props) {
                         t(`navigation.${l.cle}`),
                         l.icone,
                         estActif(chemin, l.href),
-                        l.cle === 'modifications' && compteur,
+                        (l.cle === 'modifications' || l.cle === 'kyc') && compteurs[l.cle],
                       )}
                     </li>
                   ))}
@@ -126,7 +132,8 @@ export function NavigationAdmin({ reductible = false, surNavigation }: Props) {
                 >
                   <Icone className="size-5 shrink-0" aria-hidden />
                   <span className={clsx('flex-1', classeLibelle)}>{t(`navigation.${cle}`)}</span>
-                  {cle === 'configuration' && compteur}
+                  {cle === 'configuration' && compteurs.modifications}
+                  {cle === 'clients' && compteurs.kyc}
                   <CaretRightIcon
                     className={clsx('size-4', reductible && 'hidden bureau:block')}
                     aria-hidden

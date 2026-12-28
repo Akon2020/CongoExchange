@@ -28,9 +28,29 @@ export type DetailMarche = Schemas['Marche'];
 export type Portefeuille = Schemas['Portefeuille'];
 export type Operation = Schemas['Operations']['donnees'][number];
 export type DetailOperation = Schemas['Operation'];
+export type Identite = Schemas['Identite'];
+export type EtatIdentite = Identite['etat'];
+export type TypeDocument = Schemas['DemandeIdentite']['typeDocument'];
+export type FaceDocument = Schemas['ImageIdentite']['face'];
+export type LigneVerification = Schemas['VerificationsIdentite']['donnees'][number];
+export type Verification = Schemas['VerificationIdentite'];
+export type DecisionIdentite = Schemas['DecisionIdentite'];
+export type LigneClient = Schemas['Clients']['donnees'][number];
+export type FicheClient = Schemas['Client'];
 export type ModeleMessage = Schemas['ModeleMessage'];
 
 const { client, equipe } = api;
+
+/** Envoie le fichier tel quel : le contrat décrit une image par une chaîne binaire. */
+export const envoyerImageIdentite = (face: FaceDocument, image: File) =>
+  lire(
+    client.POST('/v1/identite/images/{face}', {
+      params: { path: { face } },
+      headers: { 'Content-Type': image.type },
+      body: '',
+      bodySerializer: () => image,
+    }),
+  );
 
 /** Les mêmes actions existent pour un client et pour un membre, à deux adresses. */
 export const servicesSecurite = {

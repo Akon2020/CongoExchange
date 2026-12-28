@@ -58,6 +58,10 @@ export function useCompte() {
   return useLecturePartagee({ queryKey: ['compte'], queryFn: () => lire(api.client.GET('/v1/compte')) });
 }
 
+export function useIdentite() {
+  return useLecturePartagee({ queryKey: ['identite'], queryFn: () => lire(api.client.GET('/v1/identite')) });
+}
+
 export function useSecuriteCompte() {
   return useLecturePartagee({ queryKey: ['securite', 'client'], queryFn: () => lire(api.client.GET('/v1/compte/securite')) });
 }

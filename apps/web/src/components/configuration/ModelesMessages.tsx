@@ -43,6 +43,8 @@ const DOMAINES = {
   paiementEnVerification: 'operations',
   codeRetrait: 'securite',
   identiteRefusee: 'verification',
+  identiteValidee: 'verification',
+  identiteDocumentDemande: 'verification',
   reinitialisationMotDePasse: 'securite',
   motDePasseModifie: 'securite',
   invitationEquipe: 'equipe',

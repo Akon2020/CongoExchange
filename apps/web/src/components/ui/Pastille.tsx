@@ -4,6 +4,7 @@ import clsx from 'clsx';
 const TONS = {
   marque: 'bg-primary-soft text-text dark:text-primary',
   succes: 'bg-success-soft text-success',
+  information: 'bg-info-soft text-info',
   attention: 'bg-warning-soft text-warning',
   erreur: 'bg-danger-soft text-danger',
   neutre: 'bg-surface-2 text-text-2',

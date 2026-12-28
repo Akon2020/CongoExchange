@@ -112,6 +112,24 @@ test("il change le rôle de l'agent, puis suspend son compte", async ({ page }) 
   await expect(page.getByRole('dialog', { name: 'Session expirée' })).toBeVisible();
 });
 
+test("il valide l'identité d'un client, qui en est prévenu par email", async () => {
+  await admin.goto('/admin/clients/verifications');
+  await admin.getByRole('link', { name: /Roland Rugenge/ }).click();
+  await admin.getByRole('button', { name: 'Agrandir : Selfie' }).click();
+  await expect(admin.getByRole('dialog', { name: 'Selfie' }).getByRole('img')).toBeVisible();
+  await admin.keyboard.press('Escape');
+  for (const controle of await admin.getByRole('checkbox').all()) await controle.check();
+  await admin.getByRole('button', { name: "Valider l'identité" }).click();
+  await expect(admin.getByText(/^Par Jonas Ka, le /)).toBeVisible();
+  await attendreCourriel('client-', /identité est vérifiée/, lus);
+
+  await admin.getByRole('link', { name: 'Voir la fiche du client' }).click();
+  await expect(admin.getByText('Identité vérifiée')).toBeVisible();
+  await admin.getByLabel('Ajouter une note interne').fill('Documents conformes');
+  await admin.getByRole('button', { name: 'Enregistrer la note' }).click();
+  await expect(admin.getByRole('listitem').filter({ hasText: 'Documents conformes' })).toBeVisible();
+});
+
 test("le journal d'audit retrace ces actions et reste intact", async () => {
   await admin.goto('/admin/administration/audit');
   await admin.getByLabel('Action').selectOption('membre.roleModifie');

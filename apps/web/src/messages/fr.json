@@ -29,7 +29,8 @@
       "reference": "Référence {reference} · {heure}",
       "copierReference": "Copier la référence"
     },
-    "toutVoir": "Tout voir"
+    "toutVoir": "Tout voir",
+    "afficherPlus": "Afficher plus"
   },
   "metadonnees": {
     "titre": "Congo Exchange : cryptos et Mobile Money en Afrique",
@@ -243,10 +244,6 @@
         "preferences": "Préférences",
         "donnees": "Données et compte",
         "legal": "Documents légaux"
-      },
-      "identite": {
-        "verifiee": "Identité vérifiée",
-        "nonVerifiee": "Identité non vérifiée"
       },
       "informations": {
         "titre": "Informations personnelles",
@@ -527,6 +524,69 @@
         "texteHoraires": "Une question sur cette opération ? Notre équipe répond sur WhatsApp de {horaires}.",
         "whatsapp": "Écrire sur WhatsApp"
       }
+    },
+    "identite": {
+      "titre": "Vérification d'identité",
+      "etats": {
+        "nonVerifiee": "Identité non vérifiée",
+        "enAttente": "Vérification en cours",
+        "verifiee": "Identité vérifiée",
+        "refusee": "Identité non vérifiée",
+        "documentDemande": "Document demandé"
+      },
+      "etape": "Étape {etape} sur {total}",
+      "etapes": {
+        "informations": "Informations",
+        "documents": "Documents",
+        "envoi": "Envoi"
+      },
+      "nom": "Nom complet",
+      "nomAide": "Il doit être identique à celui du document. Pour le corriger, contactez l'assistance.",
+      "pays": "Pays d'émission du document",
+      "dateNaissance": "Date de naissance",
+      "dateFuture": "Saisissez une date passée.",
+      "facultatif": "Facultatif.",
+      "typeDocument": "Type de document",
+      "photos": "Photos",
+      "consignes": "Photos nettes, document entier et lisible.",
+      "formats": "Formats JPG ou PNG, {taille} Mo maximum.",
+      "delai": "Vérification en {heures} h ouvrées en général.",
+      "relecture": "Vérifiez que tout est lisible : une photo floue ou coupée retarde la vérification.",
+      "retour": "Retour",
+      "envoyer": "Envoyer mes documents",
+      "depot": {
+        "invite": "Glissez une photo ou cliquez",
+        "selfie": "Visage bien éclairé, sans lunettes",
+        "enCours": "Envoi en cours",
+        "recue": "{nom} · {taille} Mo",
+        "format": "Choisissez une photo JPG ou PNG.",
+        "taille": "Photo trop lourde : {taille} Mo au maximum."
+      },
+      "attente": {
+        "titre": "Documents en cours de vérification",
+        "texte": "Envoyés le {jour} à {heure}. Vous recevrez un email dès la décision.",
+        "informations": "Informations",
+        "informationsDetail": "Envoyées",
+        "documents": "Documents envoyés",
+        "documentsDetail": "{document}, selfie",
+        "equipe": "Vérification par l'équipe",
+        "enCours": "En cours",
+        "fin": "Identité vérifiée"
+      },
+      "verifiee": {
+        "titre": "Identité vérifiée",
+        "texte": "Votre identité est vérifiée.",
+        "texteDate": "Votre identité est vérifiée depuis le {date}."
+      },
+      "renvoi": {
+        "titres": {
+          "refusee": "Vérification refusée",
+          "documentDemande": "Nouveau document demandé"
+        },
+        "motif": "Motif : {motif}",
+        "texte": "Vous pouvez renvoyer vos documents.",
+        "renvoyer": "Renvoyer mes documents"
+      }
     }
   },
   "admin": {
@@ -582,7 +642,8 @@
       "equipe": "Équipe et rôles",
       "audit": "Journal d'audit",
       "monProfil": "Mon profil",
-      "aApprouver": "{nombre, plural, one {# demande à approuver} other {# demandes à approuver}}"
+      "aApprouver": "{nombre, plural, one {# demande à approuver} other {# demandes à approuver}}",
+      "aVerifier": "{nombre, plural, one {# identité à vérifier} other {# identités à vérifier}}"
     },
     "acces": {
       "etiquette": "Back-office",
@@ -737,7 +798,6 @@
       "supprime": "Compte supprimé",
       "vide": "Aucune action sur cette période",
       "videTexte": "Changez la période ou les filtres.",
-      "plus": "Afficher plus",
       "protection": "Le journal est en lecture seule et ne peut pas être modifié ni supprimé, y compris par un Super administrateur.",
       "verifier": "Vérifier l'intégrité",
       "intact": "Journal intact : {nombre, plural, one {# entrée vérifiée} other {# entrées vérifiées}}.",
@@ -766,7 +826,10 @@
           "motDePasseReinitialise": "Mot de passe réinitialisé",
           "totpActive": "Application d'authentification activée",
           "totpDesactive": "Application d'authentification désactivée",
-          "codesSecoursRegeneres": "Codes de secours régénérés"
+          "codesSecoursRegeneres": "Codes de secours régénérés",
+          "suspendu": "Client suspendu",
+          "reactive": "Client réactivé",
+          "noteAjoutee": "Note interne ajoutée"
         },
         "membre": {
           "connexion": "Connexion",
@@ -796,9 +859,191 @@
           "modificationAnnulee": "Demande annulée",
           "adresseTestee": "Adresse de réserve testée",
           "modeleModifie": "Modèle de message modifié"
+        },
+        "identite": {
+          "demandee": "Vérification demandée",
+          "imageConsultee": "Pièce consultée",
+          "validee": "Identité validée",
+          "refusee": "Identité refusée",
+          "documentDemande": "Nouveau document demandé"
         }
       },
-      "configuration": "Configuration"
+      "configuration": "Configuration",
+      "identite": "Identité"
+    },
+    "kyc": {
+      "aTraiter": "Vérifications d'identité à traiter",
+      "vide": "Aucune vérification en attente",
+      "videTexte": "Les nouvelles demandes apparaissent ici, la plus ancienne en premier.",
+      "enAttente": "En attente",
+      "delaiMoyen": "Délai moyen",
+      "aucunDelai": "Aucun",
+      "objectif": "Objectif : {heures} h ouvrées",
+      "validees": "Validées aujourd'hui",
+      "refusees": "Refusées aujourd'hui",
+      "minutes": "{nombre} min",
+      "heures": "{nombre} h",
+      "colonnes": {
+        "client": "Client",
+        "document": "Document",
+        "pays": "Pays",
+        "attente": "Attente",
+        "actions": "Actions"
+      },
+      "examiner": "Examiner",
+      "examen": "Examen d'identité",
+      "titreExamen": "KYC · {nom}",
+      "retour": "Retour aux vérifications",
+      "voirClient": "Voir la fiche du client",
+      "agrandir": "Cliquez sur une image pour l'agrandir.",
+      "agrandirImage": "Agrandir : {nom}",
+      "nomDeclare": "Nom déclaré",
+      "nomProfil": "Nom du profil",
+      "typeDocument": "Type de document",
+      "dateNaissance": "Date de naissance",
+      "envoyeLe": "Envoyé le",
+      "controles": "Contrôles",
+      "actions": {
+        "demanderDocument": "Demander un nouveau document",
+        "refuser": "Refuser",
+        "valider": "Valider l'identité"
+      },
+      "motifClient": "Motif envoyé au client",
+      "motifExemple": "Exemple : la photo du verso est floue.",
+      "motifTexte": "Le client lira ce motif et pourra renvoyer ses documents.",
+      "resultats": {
+        "validee": "Identité validée",
+        "refusee": "Vérification refusée",
+        "nouveauDocumentDemande": "Nouveau document demandé"
+      },
+      "decision": "Par {nom}, le {date}",
+      "examinateurInconnu": "un ancien membre",
+      "motif": "Motif : {motif}"
+    },
+    "clients": {
+      "titreFiche": "Fiche client",
+      "retour": "Retour aux utilisateurs",
+      "filtres": {
+        "tous": "Tous",
+        "verifies": "Vérifiés",
+        "enAttente": "En attente",
+        "suspendus": "Suspendus"
+      },
+      "compte": "{nom} · {nombre}",
+      "tousPays": "Tous les pays",
+      "retirerRecherche": "Retirer la recherche {recherche}",
+      "rechercheCourte": "Saisissez au moins deux caractères pour chercher un client.",
+      "vide": {
+        "titre": "Aucun client",
+        "texte": "Les comptes créés apparaissent ici."
+      },
+      "aucun": {
+        "titre": "Aucun client trouvé",
+        "texte": "Cherchez par le début du nom, du prénom ou de l'adresse email, ou retirez les filtres.",
+        "effacer": "Effacer les filtres"
+      },
+      "colonnes": {
+        "client": "Client",
+        "pays": "Pays",
+        "identite": "Identité",
+        "volume": "Volume",
+        "ordres": "Ordres",
+        "compte": "Compte"
+      },
+      "statuts": {
+        "actif": "Actif",
+        "suspendu": "Suspendu",
+        "ferme": "Fermé"
+      },
+      "comptes": {
+        "actif": "Compte actif",
+        "suspendu": "Compte suspendu",
+        "ferme": "Compte fermé"
+      },
+      "parrain": "Parrainage : {nom}",
+      "actions": {
+        "suspendre": "Suspendre",
+        "reactiver": "Réactiver"
+      },
+      "consequences": {
+        "suspendre": "Ses sessions seront fermées et ce client ne pourra plus se connecter. Le compte pourra être réactivé.",
+        "reactiver": "Ce client pourra de nouveau se connecter."
+      },
+      "faites": {
+        "suspendre": "Compte suspendu : {nom}.",
+        "reactiver": "Compte réactivé : {nom}."
+      },
+      "motif": "Motif, écrit dans le journal d'audit",
+      "motifSuspension": "Motif de la suspension : {motif}",
+      "onglets": {
+        "libelle": "Rubriques de la fiche",
+        "operations": "Opérations",
+        "soldes": "Soldes",
+        "identite": "Identité",
+        "connexions": "Connexions"
+      },
+      "synthese": "Synthèse",
+      "inscription": "Inscription",
+      "derniereConnexion": "Dernière connexion",
+      "jamais": "jamais",
+      "volumeTotal": "Volume total",
+      "solde": "Solde {symbole}",
+      "gains": "Gains de parrainage",
+      "operations": {
+        "types": {
+          "achat": "Achat",
+          "vente": "Vente",
+          "conversion": "Conversion",
+          "envoi": "Envoi",
+          "depot": "Dépôt",
+          "retrait": "Retrait",
+          "retraitParrainage": "Retrait des gains"
+        },
+        "colonnes": {
+          "ordre": "Ordre",
+          "type": "Type",
+          "montant": "Montant",
+          "date": "Date",
+          "statut": "Statut"
+        },
+        "vide": "Aucune opération",
+        "videTexte": "Ce client n'a encore rien acheté, vendu, déposé ou retiré."
+      },
+      "soldes": {
+        "crypto": "Crypto",
+        "disponible": "Disponible",
+        "enAttente": "En attente",
+        "vide": "Aucun solde",
+        "videTexte": "Ce client ne détient aucune crypto sur la plateforme."
+      },
+      "identite": {
+        "etat": "État",
+        "niveau": "Niveau de vérification",
+        "demandes": "Demandes",
+        "vide": "Aucune demande",
+        "videTexte": "Ce client n'a pas encore envoyé de document."
+      },
+      "connexions": {
+        "appareilInconnu": "Appareil inconnu",
+        "reussie": "Réussie",
+        "echecs": {
+          "motDePasse": "Mot de passe incorrect",
+          "codeInvalide": "Code incorrect",
+          "compteBloque": "Compte bloqué",
+          "compteSuspendu": "Compte suspendu",
+          "ipBloquee": "Adresse IP bloquée",
+          "autre": "Échec"
+        },
+        "vide": "Aucune connexion",
+        "videTexte": "Les tentatives de connexion de ce client apparaissent ici."
+      },
+      "notes": {
+        "titre": "Notes internes",
+        "vide": "Aucune note pour ce client.",
+        "ajouter": "Ajouter une note interne",
+        "aide": "Jamais montrée au client.",
+        "enregistrer": "Enregistrer la note"
+      }
     }
   },
   "erreursApi": {
@@ -844,7 +1089,14 @@
     "ADRESSE_NON_TESTEE": "Cette adresse doit d'abord être testée avec un petit envoi.",
     "ADRESSE_EN_SERVICE": "Cette adresse est utilisée par un réseau actif. Remplacez-la ou fermez le réseau.",
     "CANAL_INDISPONIBLE": "L'essai n'est disponible que pour les emails.",
-    "DEVISE_INDISPONIBLE": "Cette devise n'est pas disponible."
+    "DEVISE_INDISPONIBLE": "Cette devise n'est pas disponible.",
+    "FORMAT_IMAGE_REFUSE": "Envoyez une photo au format JPG ou PNG.",
+    "VERIFICATION_EN_COURS": "Vos documents sont déjà en cours de vérification.",
+    "IDENTITE_DEJA_VERIFIEE": "Votre identité est déjà vérifiée.",
+    "IDENTITE_NON_VERIFIEE": "Vérifiez d'abord votre identité.",
+    "VERIFICATION_DEJA_TRAITEE": "Une autre personne a déjà traité cette demande.",
+    "CONTROLES_INCOMPLETS": "Cochez tous les contrôles avant de valider.",
+    "REQUETE_TROP_VOLUMINEUSE": "Envoi trop volumineux."
   },
   "validation": {
     "invalide": "Vérifiez cette information.",
@@ -1231,7 +1483,9 @@
         "identiteRefusee": "Identité refusée",
         "reinitialisationMotDePasse": "Mot de passe oublié",
         "motDePasseModifie": "Mot de passe modifié",
-        "invitationEquipe": "Invitation dans l'équipe"
+        "invitationEquipe": "Invitation dans l'équipe",
+        "identiteValidee": "Identité validée",
+        "identiteDocumentDemande": "Nouveau document demandé"
       },
       "objet": "Objet",
       "message": "Message",
@@ -1298,5 +1552,39 @@
     "enCours": "Maintenance en cours. Les opérations sont suspendues.",
     "prevue": "Maintenance prévue {jour}, de {debut} à {fin}. Les opérations seront suspendues.",
     "prevueLongue": "Maintenance prévue du {debut} au {fin}. Les opérations seront suspendues."
+  },
+  "identite": {
+    "types": {
+      "carteElecteur": "Carte d'électeur",
+      "passeport": "Passeport",
+      "permisConduire": "Permis de conduire",
+      "justificatifDomicile": "Justificatif de domicile"
+    },
+    "faces": {
+      "recto": "Recto",
+      "verso": "Verso",
+      "selfie": "Selfie",
+      "justificatif": "Justificatif"
+    },
+    "etats": {
+      "nonVerifiee": "Non vérifiée",
+      "enAttente": "En attente",
+      "verifiee": "Vérifiée",
+      "refusee": "Refusée",
+      "documentDemande": "Document demandé"
+    },
+    "demandes": {
+      "enAttente": "En attente",
+      "enCours": "En cours",
+      "validee": "Validée",
+      "refusee": "Refusée",
+      "nouveauDocumentDemande": "Document demandé"
+    },
+    "controles": {
+      "documentValide": "Document lisible et non expiré",
+      "nomIdentique": "Nom identique au profil",
+      "visageIdentique": "Visage du selfie identique à la photo",
+      "clientMajeur": "Date de naissance : client majeur"
+    }
   }
 }

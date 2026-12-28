@@ -165,6 +165,9 @@ function Confirmation({ action, surFermeture, surAnnonce }: PropsConfirmation) {
 
 interface PropsMotif {
   action: string;
+  /** Remplacent le nom et l'exemple du champ, quand le motif est lu par une autre personne. */
+  libelle?: string;
+  exemple?: string;
   danger?: boolean;
   enCours: boolean;
   erreur?: string;
@@ -174,7 +177,17 @@ interface PropsMotif {
 }
 
 /** Contenu d'une fenêtre qui demande le motif d'une action, écrit dans le journal d'audit. */
-export function FormulaireMotif({ action, danger, enCours, erreur, surFermeture, surEnvoi, children }: PropsMotif) {
+export function FormulaireMotif({
+  action,
+  libelle,
+  exemple,
+  danger,
+  enCours,
+  erreur,
+  surFermeture,
+  surEnvoi,
+  children,
+}: PropsMotif) {
   const t = useTranslations('configuration');
   const commun = useTranslations('commun');
   const [motif, setMotif] = useState('');
@@ -192,8 +205,8 @@ export function FormulaireMotif({ action, danger, enCours, erreur, surFermeture,
       {erreur && <Bandeau ton="erreur">{erreur}</Bandeau>}
       {children}
       <ZoneTexte
-        libelle={t('motif')}
-        placeholder={t('motifAide')}
+        libelle={libelle ?? t('motif')}
+        placeholder={exemple ?? t('motifAide')}
         value={motif}
         maxLength={255}
         onChange={({ target }) => setMotif(target.value)}

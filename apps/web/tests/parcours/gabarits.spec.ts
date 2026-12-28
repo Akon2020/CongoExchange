@@ -30,6 +30,7 @@ const CLIENT = [
   '/activite/ce-47302',
   '/profil',
   '/profil/securite',
+  '/profil/identite',
   '/en/profil/securite',
 ];
 const EQUIPE = [
@@ -38,6 +39,10 @@ const EQUIPE = [
   '/admin/administration/equipe',
   '/admin/administration/audit',
   '/admin/administration/audit/104',
+  '/admin/clients/utilisateurs',
+  '/admin/clients/utilisateurs/21',
+  '/admin/clients/verifications',
+  '/admin/clients/verifications/31',
   '/admin/configuration/taux-et-frais',
   '/admin/configuration/regles-et-limites',
   '/admin/configuration/pays-et-operateurs',

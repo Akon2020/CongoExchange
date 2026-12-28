@@ -48,6 +48,7 @@ const PARAMETRES: [
   ['affichage.deviseDefaut', 'USD', 'texte', null, 'affichage', 'parametresGeneraux', "Devise d'affichage par défaut", false],
   ['affichage.themeDefaut', 'systeme', 'texte', null, 'affichage', 'parametresGeneraux', 'Thème par défaut', false],
   ['fichiers.tailleMaxKycMo', 5, 'nombre', 'Mo', 'kyc', 'parametresGeneraux', "Taille maximale d'une photo d'identité", false],
+  ['kyc.delaiCibleHeures', 24, 'duree', 'h', 'kyc', 'parametresGeneraux', 'Délai de vérification annoncé aux clients', false],
   ['mobile.versionMinimale', '1.0.0', 'texte', null, 'versions', 'versions', "Version minimale de l'application", false],
   ['mobile.miseAJourForcee', false, 'booleen', null, 'versions', 'versions', 'Mise à jour forcée', false],
   ['mobile.messageMiseAJour', 'Une nouvelle version est disponible.', 'texte', null, 'versions', 'versions', 'Message de mise à jour', false],

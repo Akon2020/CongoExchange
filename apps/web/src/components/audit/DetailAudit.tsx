@@ -1,16 +1,15 @@
 'use client';
 
-import { ArrowLeftIcon } from '@phosphor-icons/react/ssr';
 import { useQuery } from '@tanstack/react-query';
 import clsx from 'clsx';
 import { useFormatter, useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
+import { LienRetour } from '@/components/admin/LienRetour';
 import { ErreurChargement } from '@/components/commun/ErreurChargement';
 import { Bandeau } from '@/components/ui/Bandeau';
 import { Carte } from '@/components/ui/Carte';
 import { SqueletteLignes } from '@/components/ui/Etats';
 import { Etiquette } from '@/components/ui/Etiquette';
-import { Link } from '@/i18n/navigation';
 import { api, lire } from '@/lib/api/navigateur';
 import { useTextesAudit } from './textes';
 
@@ -57,10 +56,7 @@ export function DetailAudit({ idEvenement }: { idEvenement: string }) {
 
   return (
     <>
-      <Link href="/admin/administration/audit" className="flex min-h-12 w-fit items-center gap-2 text-label">
-        <ArrowLeftIcon className="size-4.5" weight="bold" aria-hidden />
-        {t('retour')}
-      </Link>
+      <LienRetour href="/admin/administration/audit">{t('retour')}</LienRetour>
       <div className="grid items-start gap-4 tablette:gap-5 bureau:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <Carte>
           <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-2">

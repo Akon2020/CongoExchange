@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { IMAGE } from '../parcours/clientsSimules';
 import {
   attendreCourriel,
   garderCodesSecours,
@@ -112,6 +113,24 @@ test('un nouvel appareil demande un code et revient à la page voulue', async ({
   await page.waitForURL('/connexion');
   await page.goto('/profil');
   await expect(page).toHaveURL('/connexion?suite=%2Fprofil');
+});
+
+test("un client envoie ses pièces d'identité", async ({ page }) => {
+  await seConnecter(page);
+  await page.waitForURL('/tableau-de-bord');
+  await page.goto('/profil/identite');
+  await page.getByLabel('Date de naissance').fill('1995-04-18');
+  await page.getByRole('button', { name: 'Continuer' }).click();
+  for (const face of ['Recto', 'Verso', 'Selfie']) {
+    const name = `${face.toLowerCase()}.png`;
+    await page.getByLabel(face, { exact: true }).setInputFiles({ name, mimeType: 'image/png', buffer: IMAGE });
+    await expect(page.getByText(`${name} · 0,1 Mo`)).toBeVisible();
+  }
+  await page.getByRole('button', { name: 'Continuer' }).click();
+  await page.getByRole('button', { name: 'Envoyer mes documents' }).click();
+  await expect(page.getByRole('heading', { name: 'Documents en cours de vérification' })).toBeVisible();
+  await page.reload();
+  await expect(page.getByText('Vérification en cours', { exact: true })).toBeVisible();
 });
 
 test("un client active l'application d'authentification, puis s'en sert", async ({ page }) => {

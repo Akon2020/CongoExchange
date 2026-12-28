@@ -2,10 +2,11 @@ import type { BrowserContext, Page, Route } from '@playwright/test';
 import { ESPACES, type Espace } from '../../src/config/espaces';
 import type { components } from '../../src/lib/api/schema';
 import { ACTIFS } from './actifsSimules';
+import { CLIENTS } from './clientsSimules';
 import { CONFIGURATION } from './configurationSimulee';
 
 type Schemas = components['schemas'];
-type Reponse = { statut?: number; corps?: unknown };
+type Reponse = { statut?: number; corps?: unknown; image?: Buffer };
 type Reponses = Record<string, Reponse | ((requete: { corps: unknown; adresse: URL }) => Reponse)>;
 
 const ilYA = (minutes: number) => new Date(Date.now() - minutes * 60_000).toISOString();
@@ -54,7 +55,9 @@ const PERMISSIONS: Schemas['Roles']['permissions'] = [
   { code: 'ordres.voir', module: 'ordres', libelle: 'Voir les ordres' },
   { code: 'ordres.valider', module: 'ordres', libelle: "Valider ou rejeter un ordre d'achat ou de vente" },
   { code: 'clients.voir', module: 'clients', libelle: 'Voir les clients et leur fiche' },
+  { code: 'clients.suspendre', module: 'clients', libelle: 'Suspendre ou réactiver un client' },
   { code: 'kyc.voir', module: 'kyc', libelle: "Voir les vérifications d'identité" },
+  { code: 'kyc.decider', module: 'kyc', libelle: 'Valider ou refuser une identité' },
   { code: 'finance.rapprochement', module: 'finance', libelle: 'Importer et clôturer les rapprochements' },
   { code: 'finance.reserves', module: 'finance', libelle: 'Voir les réserves et les moyens de paiement' },
   { code: 'finance.moyensPaiement', module: 'finance', libelle: 'Modifier les numéros marchands et les adresses' },
@@ -91,7 +94,7 @@ const roles: Schemas['Roles'] = {
       code: 'supportConformite',
       nom: 'Support et conformité',
       description: 'Clients, KYC, tickets, litiges, suspensions.',
-      permissions: accorder('complet', ['ordres.voir', 'clients.voir', 'kyc.voir']),
+      permissions: accorder('complet', ['ordres.voir', 'clients.voir', 'clients.suspendre', 'kyc.voir', 'kyc.decider']),
     },
     {
       code: 'finance',
@@ -252,6 +255,8 @@ const PAR_DEFAUT: Reponses = {
         'limites.achat.minimum': '10',
         'parrainage.actif': true,
         'parrainage.gainParInscription': '0.05',
+        'fichiers.tailleMaxKycMo': 5,
+        'kyc.delaiCibleHeures': 24,
         'assistance.whatsapp': '+243990000210',
         'assistance.horaires': '8 h à 20 h',
       },
@@ -310,6 +315,7 @@ const PAR_DEFAUT: Reponses = {
   'GET /v1/audit': { corps: journal },
   'GET /v1/audit/104': { corps: evenement },
   ...ACTIFS,
+  ...CLIENTS,
   ...CONFIGURATION,
 };
 
@@ -332,9 +338,15 @@ export async function simulerApi(page: Page, reponses: Reponses = {}): Promise<v
     if (requete.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: entetes });
     const adresse = new URL(requete.url());
     const prevue = toutes[`${requete.method()} ${adresse.pathname}`];
-    const { statut = 200, corps } =
-      (typeof prevue === 'function' ? prevue({ corps: requete.postDataJSON(), adresse }) : prevue) ??
-      refus(404, 'RESSOURCE_INTROUVABLE');
+    const estJson = (requete.headers()['content-type'] ?? '').startsWith('application/json');
+    const envoye: unknown = estJson ? requete.postDataJSON() : null;
+    const {
+      statut = 200,
+      corps,
+      image,
+    } = (typeof prevue === 'function' ? prevue({ corps: envoye, adresse }) : prevue) ??
+    refus(404, 'RESSOURCE_INTROUVABLE');
+    if (image) return route.fulfill({ status: statut, headers: entetes, contentType: 'image/png', body: image });
     return route.fulfill(
       corps === undefined
         ? { status: statut, headers: entetes }

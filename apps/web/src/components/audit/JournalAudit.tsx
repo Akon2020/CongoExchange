@@ -5,9 +5,9 @@ import { useInfiniteQuery, useMutation, useQuery } from '@tanstack/react-query';
 import { useFormatter, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { ErreurChargement } from '@/components/commun/ErreurChargement';
+import { SuiteListe } from '@/components/commun/SuiteListe';
 import { Avatar } from '@/components/ui/Avatar';
 import { Bandeau } from '@/components/ui/Bandeau';
-import { Bouton } from '@/components/ui/Bouton';
 import { Carte } from '@/components/ui/Carte';
 import { EtatVide, SqueletteLignes } from '@/components/ui/Etats';
 import { Filtre } from '@/components/ui/Filtre';
@@ -65,6 +65,7 @@ export function JournalAudit() {
     client: t('client'),
     membre: t('membre'),
     invitation: t('invitation'),
+    identite: t('identite'),
     configuration: t('configuration'),
   };
   const nomDansFiltre = (code: (typeof ACTIONS_AUDIT)[number]) =>
@@ -115,18 +116,7 @@ export function JournalAudit() {
           <EtatVide icone={ListMagnifyingGlassIcon} titre={t('vide')} texte={t('videTexte')} />
         )}
         {evenements && evenements.length > 0 && <TableauAudit evenements={evenements} />}
-        {journal.hasNextPage && (
-          <div className="mt-4 text-center">
-            <Bouton
-              variante="secondaire"
-              taille="compact"
-              chargement={journal.isFetchingNextPage}
-              onClick={() => void journal.fetchNextPage()}
-            >
-              {t('plus')}
-            </Bouton>
-          </div>
-        )}
+        <SuiteListe liste={journal} />
       </Carte>
       <Integrite />
     </>
