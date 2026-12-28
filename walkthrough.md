@@ -189,6 +189,8 @@ Défaut trouvé et corrigé dans l'API pendant ces essais : deux clients qui s'i
 
 L'application lit la configuration au lancement, puis toutes les 5 minutes et au retour au premier plan ; chaque minute pendant une maintenance. Sans réponse de l'API, elle s'ouvre normalement. Pendant une maintenance, le compte reste consultable et la feuille « Échanger » est désactivée ; l'API ne refuse pas encore les opérations (phase 6).
 
+La CI (`.github/workflows/mobile.yml`) réussit sur GitHub (commit `b33e3fe`).
+
 Non vérifié : ces écrans sur un téléphone, et le bouton « Mettre à jour » vers Google Play, où l'application n'est pas encore publiée.
 
 Écarts avec les maquettes, à valider :
@@ -199,6 +201,34 @@ Non vérifié : ces écrans sur un téléphone, et le bouton « Mettre à jour �
 - Ajoutés sans maquette dédiée : bandeau de maintenance sur la connexion et les quatre onglets.
 - iOS : l'adresse de l'App Store n'est connue qu'à la création de l'application ; en attendant, l'écran de blocage propose l'assistance.
 - Les messages saisis dans le back-office n'existent qu'en une langue.
+
+### Registre, cours, marchés et portefeuille, côté API (phase 4)
+
+| Élément | Vérification exécutée le 28 décembre 2026 |
+| --- | --- |
+| `npm run lint`, `npm run typecheck`, `npm run docs:check`, `npm run build` | Réussis |
+| `npm test` | 213 tests réussis sur MySQL 8.0 |
+| Tâches planifiées, version compilée | `cours.actualiser`, `cours.alleger` et `registre.verifierSoldes` réussies sur une base de test ; 6 cours réels relevés auprès du fournisseur proposé |
+| Registre | Mouvement déséquilibré, nul, négatif ou trop précis refusé ; solde insuffisant refusé sans rien écrire ; 10 dépenses simultanées du même solde : seules les 3 possibles passent |
+| Contrôle nocturne | Repère un solde modifié à la main, un compte client négatif et une transaction déséquilibrée |
+| Cours | Réponse réelle du fournisseur proposé comparée au format attendu ; panne, cours absent et prix nul testés |
+| Migration | Structure et données identiques au SQL de référence ; montée, descente et remontée réussies |
+
+Routes : `/v1/marches` (liste, détail, historique), `/v1/favoris`, `/v1/portefeuille`, `/v1/operations` (activité et détail), `/v1/compte/preferences`. Commande : `npm run tache -- <code>`, à lancer par cron en production (voir `apps/api/README.md`).
+
+Défauts trouvés et corrigés pendant ces essais :
+
+- La clé unique de `comptesRegistre` laissait créer deux fois le même compte, car MySQL accepte plusieurs lignes dont une colonne est vide. Elle est remplacée.
+- Deux premières écritures simultanées sur un même compte s'interbloquaient. L'ouverture d'un compte se fait maintenant une à la fois.
+
+Pas encore fait :
+
+- Aucun cours n'est relevé tant que `COURS_FOURNISSEUR` n'est pas renseigné (D6). Les graphiques se remplissent avec le temps : aucun historique antérieur n'est importé.
+- Adresses de dépôt personnelles : leur création dépend du fournisseur Tron et de la garde des clés privées (D6).
+- Aucune opération ne peut être créée avant la phase 6 : l'activité d'un client est vide.
+- Reçu à télécharger, export de l'activité et texte « À propos » d'une crypto : présents dans les maquettes, sans route pour l'instant.
+- Un envoi n'apparaît que chez l'expéditeur ; son affichage chez le destinataire vient avec l'envoi (phase 6).
+- L'identifiant d'une crypto chez le fournisseur de cours se règle par l'API ; l'écran du back-office ne le montre pas encore.
 
 ### Éléments techniques configurés
 
@@ -229,7 +259,7 @@ Les chemins cités dans `docs/design/INDEX.md`, `docs/design/04-ecrans-web/INDEX
 
 ### Problèmes encore présents
 
-- La documentation Word de la base ne décrit pas encore les ajouts des phases 2 et 3 (table `verrous`, colonnes de sécurité, 8 paramètres, colonnes de `modificationsParametres`) ; le schéma SQL est à jour.
+- La documentation Word de la base ne décrit pas encore les ajouts des phases 2 à 4 (table `verrous`, colonnes de sécurité, 8 paramètres, colonnes de `modificationsParametres`, de `coursCrypto` et de `cryptomonnaies`) ; le schéma SQL est à jour.
 - Aucun serveur d'envoi d'emails n'est choisi (D16) : en développement, les emails sont écrits dans `apps/api/tmp/courriels`.
 - Maquettes au format Android uniquement ; adaptations iOS à définir (D9).
 - `npm audit` signale 7 vulnérabilités modérées dans les dépendances de Sequelize 6 et sequelize-cli (`uuid`, `minimatch`) ; la seule correction proposée est un retour à d'anciennes versions.
@@ -243,7 +273,7 @@ Les chemins cités dans `docs/design/INDEX.md`, `docs/design/04-ecrans-web/INDEX
 
 ## B. Travail en cours
 
-Phase 4 (cours, marchés, registre et portefeuille) : à commencer par l'API.
+Phase 4 (cours, marchés, registre et portefeuille) : l'API est écrite et testée, sauf les adresses de dépôt ; suivent les écrans du web, puis du mobile.
 
 Phase 3 (configuration et référentiels) : l'API, le web et le mobile sont écrits et testés ; restent l'essai du mobile sur un téléphone et la validation des écarts avec les maquettes.
 
@@ -292,6 +322,15 @@ API et web en place. Pour terminer le mobile (1.3) :
 | Saisir les taux manquants (GNF, NGN, AOA, DZD, MAD, TND) | Retour de Finance | Un taux par devise |
 | Saisir les numéros marchands et l'adresse de réserve TRC20 | Retour du propriétaire | Moyens de paiement en service |
 
+### Phase 4 : cours, marchés, registre et portefeuille
+
+| Tâche | Prérequis | Résultat attendu |
+| --- | --- | --- |
+| Choisir le fournisseur de cours (D6) | Retour du propriétaire | `COURS_FOURNISSEUR` renseigné, cours relevés chaque minute |
+| Écrans web : tableau de bord, marchés, détail, portefeuille, activité | API de la phase 4 | Conformes aux maquettes, avec les états chargement, vide et erreur |
+| Écrans mobiles équivalents | API de la phase 4 | Conformes aux maquettes, avec les états chargement, vide, erreur et hors connexion |
+| Adresses de dépôt | D6 : fournisseur Tron et garde des clés | Une adresse par client et par réseau |
+
 ---
 
 ## D. Historique de progression
@@ -320,3 +359,4 @@ API et web en place. Pour terminer le mobile (1.3) :
 | 27/12/2026 | API : le taux de change en vigueur ne dépend plus du fuseau horaire du serveur. |
 | 27/12/2026 | Web de la phase 3 : écrans de configuration du back-office, moyens de paiement, approbation des modifications, bandeaux de maintenance ; parcours testés contre la véritable API. |
 | 28/12/2026 | Mobile de la phase 3 : configuration lue au lancement, écran et bandeaux de maintenance, mise à jour obligatoire ou proposée. |
+| 28/12/2026 | API de la phase 4 : registre en partie double et contrôle nocturne, relevé des cours, marchés, favoris, portefeuille estimé, activité, tâches planifiées. |
