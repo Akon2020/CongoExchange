@@ -228,7 +228,32 @@ Pas encore fait :
 - Aucune opération ne peut être créée avant la phase 6 : l'activité d'un client est vide.
 - Reçu à télécharger, export de l'activité et texte « À propos » d'une crypto : présents dans les maquettes, sans route pour l'instant.
 - Un envoi n'apparaît que chez l'expéditeur ; son affichage chez le destinataire vient avec l'envoi (phase 6).
-- L'identifiant d'une crypto chez le fournisseur de cours se règle par l'API ; l'écran du back-office ne le montre pas encore.
+
+### Registre, cours, marchés et portefeuille, côté web (phase 4)
+
+| Élément | Vérification exécutée le 28 décembre 2026 |
+| --- | --- |
+| Lint, types, tokens, build | Réussis |
+| Tests unitaires | 69 réussis, dont l'écriture des montants, des prix et des variations |
+| Parcours dans un navigateur, API simulée | 320 parcours joués aux formats 390, 768 et 1440 ; accessibilité contrôlée dans les deux thèmes |
+| Interface | Comparée aux maquettes : 1440 et 390 en clair, 768 en sombre |
+
+Les parcours contre la véritable API et une base MySQL s'exécutent dans la CI (`.github/workflows/web.yml`).
+
+Écrans : tableau de bord (solde estimé, achat en attente, marchés, actifs, activité récente, premiers pas d'un nouveau client), marchés avec favoris, détail d'une crypto avec graphique, portefeuille, activité avec filtres et recherche, détail d'une opération. Dans le back-office, l'identifiant d'une crypto chez le fournisseur de cours se règle dans « Cryptos et réseaux ».
+
+Un parcours échouait une fois sur douze : le test quittait la liste avant l'ouverture du détail. L'attente est corrigée dans le test, puis rejouée 20 fois.
+
+Écarts avec les maquettes, à valider :
+
+- La devise se choisit sur le solde, pas dans la barre du haut. Les prix des marchés restent en dollars.
+- « sur 24 h » remplace « aujourd'hui » : c'est ce que l'API calcule.
+- Détail d'une crypto : le prix, les frais et les boutons remplacent le formulaire d'achat (phase 6) ; pas de texte « À propos » (phase 8).
+- Activité : toutes les dates par défaut au lieu de 30 jours, 10 opérations par page ; pas d'export ni de reçu à télécharger.
+- « Payer » ouvre le détail de l'achat, en attendant l'écran de paiement (phase 6).
+- Pas de réseau sur les actifs : un solde n'est pas rattaché à un réseau.
+- L'aide par WhatsApp n'apparaît que si un numéro est réglé dans le back-office.
+- Les liens vers les écrans des phases 5 à 8 mènent encore à la page 404.
 
 ### Éléments techniques configurés
 
@@ -273,7 +298,7 @@ Les chemins cités dans `docs/design/INDEX.md`, `docs/design/04-ecrans-web/INDEX
 
 ## B. Travail en cours
 
-Phase 4 (cours, marchés, registre et portefeuille) : l'API est écrite et testée, sauf les adresses de dépôt ; suivent les écrans du web, puis du mobile.
+Phase 4 (cours, marchés, registre et portefeuille) : l'API, sauf les adresses de dépôt, et le web sont écrits et testés ; suivent les écrans du mobile.
 
 Phase 3 (configuration et référentiels) : l'API, le web et le mobile sont écrits et testés ; restent l'essai du mobile sur un téléphone et la validation des écarts avec les maquettes.
 
@@ -327,7 +352,7 @@ API et web en place. Pour terminer le mobile (1.3) :
 | Tâche | Prérequis | Résultat attendu |
 | --- | --- | --- |
 | Choisir le fournisseur de cours (D6) | Retour du propriétaire | `COURS_FOURNISSEUR` renseigné, cours relevés chaque minute |
-| Écrans web : tableau de bord, marchés, détail, portefeuille, activité | API de la phase 4 | Conformes aux maquettes, avec les états chargement, vide et erreur |
+| Valider les écarts du web avec les maquettes | Retour du propriétaire | Écarts acceptés ou corrigés |
 | Écrans mobiles équivalents | API de la phase 4 | Conformes aux maquettes, avec les états chargement, vide, erreur et hors connexion |
 | Adresses de dépôt | D6 : fournisseur Tron et garde des clés | Une adresse par client et par réseau |
 
@@ -360,3 +385,4 @@ API et web en place. Pour terminer le mobile (1.3) :
 | 27/12/2026 | Web de la phase 3 : écrans de configuration du back-office, moyens de paiement, approbation des modifications, bandeaux de maintenance ; parcours testés contre la véritable API. |
 | 28/12/2026 | Mobile de la phase 3 : configuration lue au lancement, écran et bandeaux de maintenance, mise à jour obligatoire ou proposée. |
 | 28/12/2026 | API de la phase 4 : registre en partie double et contrôle nocturne, relevé des cours, marchés, favoris, portefeuille estimé, activité, tâches planifiées. |
+| 28/12/2026 | Web de la phase 4 : tableau de bord, marchés, détail d'une crypto, portefeuille, activité et détail d'une opération ; identifiant de cours réglable dans le back-office. |
