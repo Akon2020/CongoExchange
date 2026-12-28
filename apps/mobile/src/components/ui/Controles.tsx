@@ -4,7 +4,7 @@ import Animated from 'react-native-reanimated';
 import { creerStyles, motion, radius, size, space, useTheme } from '@/theme';
 import { Pression } from './Pression';
 import { Texte } from './Texte';
-import { CheckIcon } from './icones';
+import { CheckIcon, XIcon } from './icones';
 
 interface PropsBascule {
   libelle: string;
@@ -118,23 +118,30 @@ export function Segments<T extends string>({ libelle, options, valeur, surChange
 
 interface PropsPuce {
   libelle: string;
+  /** Nom lu par les lecteurs d'écran, s'il faut préciser le libellé. */
+  nom?: string;
   active?: boolean;
+  /** Coche d'un choix multiple, ou croix d'un filtre à retirer. */
+  signe?: 'coche' | 'croix';
   onPress: () => void;
 }
 
-export function Puce({ libelle, active = false, onPress }: PropsPuce) {
+export function Puce({ libelle, nom = libelle, active = false, signe, onPress }: PropsPuce) {
   const styles = useStyles();
+  const { couleurs } = useTheme();
   return (
     <Pression
-      accessibilityLabel={libelle}
+      accessibilityLabel={nom}
       accessibilityState={{ selected: active }}
       hitSlop={8}
       onPress={onPress}
       style={[styles.puce, active && styles.puceActive]}
     >
+      {signe === 'coche' && active && <CheckIcon size={14} color={couleurs.bg} weight="bold" />}
       <Texte variante="label" couleur={active ? 'bg' : 'text2'}>
         {libelle}
       </Texte>
+      {signe === 'croix' && <XIcon size={14} color={active ? couleurs.bg : couleurs.text2} weight="bold" />}
     </Pression>
   );
 }
@@ -193,7 +200,9 @@ const useStyles = creerStyles(({ couleurs, sombre, relief }) => ({
     paddingHorizontal: 14,
     borderRadius: radius.full,
     backgroundColor: couleurs.surface2,
-    justifyContent: 'center',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
   },
   puceActive: { backgroundColor: couleurs.text },
 }));

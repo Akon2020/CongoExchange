@@ -1,14 +1,12 @@
-import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import { Bandeau } from '@/components/ui/Bandeau';
 import { Feuille } from '@/components/ui/Feuille';
 import { Pression } from '@/components/ui/Pression';
 import { Texte } from '@/components/ui/Texte';
-import { useMaintenance } from '@/features/configuration/useParametres';
 import { useEnLigne } from '@/services/reseau';
 import { creerStyles, radius, space, useTheme } from '@/theme';
-import { OPERATIONS, type CleOperation } from './operations';
+import { OPERATIONS, ouvrirOperation, useOperationsOuvertes, type CleOperation } from './operations';
 
 interface PropsFeuilleEchanger {
   ouverte: boolean;
@@ -20,12 +18,11 @@ export function FeuilleEchanger({ ouverte, surFermeture }: PropsFeuilleEchanger)
   const { couleurs } = useTheme();
   const { t } = useTranslation();
   const enLigne = useEnLigne();
-  const enMaintenance = useMaintenance()?.type === 'enCours';
-  const disponible = enLigne && !enMaintenance;
+  const disponible = useOperationsOuvertes();
 
   const choisir = (operation: CleOperation) => {
     surFermeture();
-    router.push({ pathname: '/echanger/[operation]', params: { operation } });
+    ouvrirOperation(operation);
   };
 
   return (

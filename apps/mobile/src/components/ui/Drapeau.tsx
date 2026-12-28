@@ -4,6 +4,10 @@ import { useTheme } from '@/theme';
 import { DRAPEAUX } from './drapeaux';
 import { GlobeHemisphereWestIcon } from './icones';
 
+/** Pays dont le drapeau représente une devise commune. Les autres codes commencent par celui du pays. */
+const DEVISES_COMMUNES: Record<string, string> = { XAF: 'CM', XOF: 'CI' };
+export const paysDevise = (codeDevise: string) => DEVISES_COMMUNES[codeDevise] ?? codeDevise.slice(0, 2);
+
 /** Dessin seulement : la liste des pays vient de l'API. Un pays sans dessin garde le globe. */
 export function Drapeau({ code }: { code: string }) {
   const { couleurs } = useTheme();

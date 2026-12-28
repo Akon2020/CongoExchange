@@ -15,17 +15,19 @@ interface Preferences {
   presentationVue: boolean;
   /** Dernière version proposée et remise à plus tard. */
   versionIgnoree: string | null;
+  /** Vrai quand la personne a choisi de cacher ses montants. */
+  soldesMasques: boolean;
   /** Vrai quand les préférences enregistrées ont été lues, ou que leur lecture a échoué. */
   pretes: boolean;
 }
 
 /** Préférences d'affichage gardées sur l'appareil. Aucune donnée personnelle ici. */
 export const usePreferences = create<Preferences>()(
-  persist((): Preferences => ({ theme: 'systeme', langue: 'fr', presentationVue: false, versionIgnoree: null, pretes: false }), {
+  persist((): Preferences => ({ theme: 'systeme', langue: 'fr', presentationVue: false, versionIgnoree: null, soldesMasques: false, pretes: false }), {
     name: 'preferences',
     version: 1,
     storage: createJSONStorage(() => AsyncStorage),
-    partialize: ({ theme, langue, presentationVue, versionIgnoree }) => ({ theme, langue, presentationVue, versionIgnoree }),
+    partialize: ({ pretes: _pretes, ...choix }) => choix,
     onRehydrateStorage: () => () => usePreferences.setState({ pretes: true }),
   }),
 );

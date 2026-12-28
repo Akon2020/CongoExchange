@@ -15,7 +15,10 @@
     "copie": "Copied",
     "changerLangue": "Switch to French",
     "contacterAssistance": "Contact support",
-    "chargement": "Loading"
+    "chargement": "Loading",
+    "effacer": "Clear",
+    "toutVoir": "See all",
+    "toutVoirDe": "See all: {{titre}}"
   },
   "navigation": {
     "accueil": "Home",
@@ -26,7 +29,9 @@
   },
   "reseau": {
     "horsConnexion": "Offline",
-    "operationsIndisponibles": "Buying, selling and withdrawing are unavailable offline. No transaction is sent until you are back online."
+    "operationsIndisponibles": "Buying, selling and withdrawing are unavailable offline. No transaction is sent until you are back online.",
+    "horsConnexionDate": "Offline · data from {{moment}}",
+    "sansDonnees": "Reconnect to see this information."
   },
   "echanger": {
     "titre": "What would you like to do?",
@@ -146,7 +151,8 @@
     "MOT_DE_PASSE_INCORRECT": "Incorrect password.",
     "RESSOURCE_INTROUVABLE": "This item no longer exists.",
     "TOTP_INACTIF": "The authenticator app is not active.",
-    "SESSION_EXPIREE": "Your session has ended."
+    "SESSION_EXPIREE": "Your session has ended.",
+    "DEVISE_INDISPONIBLE": "This currency is not available at the moment."
   },
   "essais": {
     "IDENTIFIANTS_INVALIDES_one": "Incorrect email or password. You have {{count}} attempt left before a {{minutes}} minute lock.",
@@ -438,5 +444,237 @@
     },
     "mettreAJour": "Update",
     "plusTard": "Later"
+  },
+  "accueil": {
+    "bonjour": "Hello,",
+    "assistance": "Contact support",
+    "attente": {
+      "titre": "Purchase awaiting your payment",
+      "montant": "{{montant}} via {{moyen}}",
+      "expire_one": "expires in {{count}} min",
+      "expire_other": "expires in {{count}} min",
+      "payer": "Pay"
+    },
+    "demarrer": {
+      "titre": "Getting started",
+      "avancement": "{{faites}} of {{total}}",
+      "termine": "Done",
+      "compte": "Create your account",
+      "identite": "Verify your identity",
+      "identiteTexte": "Unlocks withdrawals",
+      "commencer": "Start",
+      "achat": "Make your first purchase or deposit",
+      "achatTexte": "From {{montant}}"
+    },
+    "notifications": "Notifications"
+  },
+  "marches": {
+    "rechercher": "Search for a crypto",
+    "favorisSeuls": "See my favourites",
+    "filtres": {
+      "libelle": "Filter the markets",
+      "tous": "All",
+      "populaires": "Popular",
+      "favoris": "Favourites",
+      "hausses": "Gainers",
+      "baisses": "Losers",
+      "volume": "Volume"
+    },
+    "nom": "Name",
+    "prixVariation": "Price · 24 h change",
+    "suiviSeul": "Watch only",
+    "sansCours": "Price unavailable",
+    "enregistres": "Prices saved at {{heure}}, not refreshed",
+    "variation": "{{variation}} over 24 h",
+    "vide": {
+      "titre": "No crypto here",
+      "texte": "No crypto matches this filter at the moment."
+    },
+    "sansFavori": {
+      "titre": "No favourites",
+      "texte": "Tap a crypto's star to find it here."
+    },
+    "sansResultat": {
+      "titre": "No results for “{{recherche}}”",
+      "texte": "Check the spelling or search by symbol, for example BTC or USDT.",
+      "populaires": "Popular searches"
+    },
+    "favori": "{{nom}} in your favourites",
+    "disponible": "available to buy",
+    "suivi": "watch only",
+    "periode": "Chart period",
+    "periodes": {
+      "1h": "1H",
+      "24h": "1D",
+      "7j": "1W",
+      "1m": "1M",
+      "1a": "1Y"
+    },
+    "periodesLues": {
+      "1h": "1 hour",
+      "24h": "1 day",
+      "7j": "1 week",
+      "1m": "1 month",
+      "1a": "1 year"
+    },
+    "graphique": {
+      "titre": "{{nom}} price",
+      "resume": "{{nom}} price: {{debut}} at the start of the period, {{fin}} at the end.",
+      "vide": "No chart yet",
+      "videTexte": "Too few prices were recorded over this period."
+    },
+    "plusHaut": "24 h high",
+    "plusBas": "24 h low",
+    "rang": "Market cap rank",
+    "numero": "#{{rang}}",
+    "indisponible": "Unavailable",
+    "nonPropose": "{{nom}} can't be bought on Congo Exchange yet. You can follow its price or buy an available crypto.",
+    "voirDisponibles": "See available cryptos"
+  },
+  "portefeuille": {
+    "soldeEstime": "Estimated total balance",
+    "valeurTotale": "Total value",
+    "masquer": "Hide balances",
+    "variation": "{{montant}} over 24 h",
+    "misAJour": "Updated at {{heure}}",
+    "incomplet": "An asset without a known price is not counted.",
+    "devise": {
+      "titre": "Display currency",
+      "choisir": "Display currency: {{code}}",
+      "texte": "Amounts are converted for information only. Your transactions stay in USD and in crypto."
+    },
+    "recevoir": "Receive crypto",
+    "historique": "See activity",
+    "actifs": "My assets",
+    "enAttente": "+ {{montant}} pending",
+    "gains": {
+      "titre": "Referral earnings",
+      "detail_one": "{{montant}} available · {{count}} referral",
+      "detail_other": "{{montant}} available · {{count}} referrals",
+      "retirer": "Withdraw",
+      "voir": "View"
+    },
+    "vide": {
+      "titre": "Your wallet is empty",
+      "texte": "Buy your first USDT with Mobile Money or deposit them from another wallet."
+    },
+    "actif": {
+      "absent": "This crypto is not in your wallet.",
+      "disponible": "Available",
+      "enCours": "In progress",
+      "valeur": "Value",
+      "cours": "Price",
+      "voirCours": "See the {{nom}} price",
+      "historique": "{{symbole}} history",
+      "vide": "No transactions with this crypto."
+    }
+  },
+  "operations": {
+    "activite": "Activity",
+    "recente": "Recent activity",
+    "rechercher": "Reference or crypto",
+    "titreDetail": "Transaction details",
+    "titres": {
+      "achat": "Buy {{symbole}}",
+      "vente": "Sell {{symbole}}",
+      "conversion": "Convert {{symbole}}",
+      "envoi": "Send {{symbole}}",
+      "depot": "Deposit {{symbole}}",
+      "retrait": "Withdraw {{symbole}}",
+      "retraitParrainage": "Withdraw {{symbole}} earnings"
+    },
+    "titreConversion": "Convert {{symbole}} to {{cible}}",
+    "portefeuille": "Wallet",
+    "reseau": "{{code}} network",
+    "aujourdhui": "Today",
+    "aujourdhuiHeure": "today {{heure}}",
+    "filtrer": "Filter",
+    "tout": "All",
+    "type": "Transaction type",
+    "statut": "Status",
+    "periode": "Period",
+    "types": {
+      "achat": "Buys",
+      "vente": "Sells",
+      "depot": "Deposits",
+      "retrait": "Withdrawals",
+      "conversion": "Conversions",
+      "envoi": "Transfers",
+      "retraitParrainage": "Referral earnings"
+    },
+    "statuts": {
+      "tous": "All",
+      "enCours": "In progress",
+      "terminees": "Completed",
+      "sansSuite": "Cancelled or failed"
+    },
+    "periodes": {
+      "toutes": "All",
+      "semaine": "7 days",
+      "mois": "30 days",
+      "trimestre": "3 months"
+    },
+    "retirer": "Remove the {{filtre}} filter",
+    "voir_one": "See {{count}} transaction",
+    "voir_other": "See {{count}} transactions",
+    "voir": "See transactions",
+    "vide": {
+      "titre": "No transactions",
+      "texte": "Your purchases, sales, deposits and withdrawals will appear here."
+    },
+    "aucune": {
+      "titre": "No transactions found",
+      "texte": "Change the period or clear the filters.",
+      "effacer": "Clear filters"
+    },
+    "partager": "Share the transaction",
+    "ordre": "Order no. {{reference}}",
+    "copierReference": "Copy the reference",
+    "copierAdresse": "Copy the address",
+    "copierTransaction": "Copy the transaction",
+    "ouvrirTransaction": "Open the transaction in the explorer",
+    "payeQuandMeme": "If you paid anyway, contact support with your payment reference: we will check and refund you.",
+    "suite": {
+      "acheter": "Buy again",
+      "vendre": "Sell again",
+      "recommencerAcheter": "Restart the purchase",
+      "recommencerVendre": "Restart the sale"
+    },
+    "detail": {
+      "moyenPaiement": "Payment method",
+      "destinataire": "Recipient",
+      "message": "Message",
+      "vendu": "You sold",
+      "quantite": "Quantity",
+      "montant": "Amount",
+      "valeur": "Value",
+      "converti": "Amount converted",
+      "frais": "Service fee ({{pourcentage}})",
+      "totalPaye": "Total paid",
+      "totalAPayer": "Total to pay",
+      "totalPrevu": "Total that was due",
+      "recu": "Amount received",
+      "aRecevoir": "Amount to receive",
+      "cours": "Applied price",
+      "taux": "Conversion rate",
+      "reseau": "Network",
+      "adresse": "Receiving address",
+      "adresseDepot": "Sending address",
+      "hash": "Hash (TXID)",
+      "confirmations": "Confirmations"
+    },
+    "suivi": {
+      "creee": "Order created",
+      "depuis": "Since {{date}}",
+      "fin": {
+        "achat": "{{symbole}} sent",
+        "vente": "Payment sent",
+        "conversion": "{{symbole}} credited",
+        "envoi": "{{symbole}} sent",
+        "depot": "{{symbole}} credited",
+        "retrait": "{{symbole}} sent",
+        "retraitParrainage": "Earnings sent"
+      }
+    }
   }
 }

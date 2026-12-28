@@ -15,7 +15,10 @@
     "copie": "Copié",
     "changerLangue": "Passer en anglais",
     "contacterAssistance": "Contacter l'assistance",
-    "chargement": "Chargement"
+    "chargement": "Chargement",
+    "effacer": "Effacer",
+    "toutVoir": "Tout voir",
+    "toutVoirDe": "Tout voir : {{titre}}"
   },
   "navigation": {
     "accueil": "Accueil",
@@ -26,7 +29,9 @@
   },
   "reseau": {
     "horsConnexion": "Hors connexion",
-    "operationsIndisponibles": "Les achats, ventes et retraits sont indisponibles hors connexion. Aucune opération n'est envoyée tant que vous n'êtes pas reconnecté."
+    "operationsIndisponibles": "Les achats, ventes et retraits sont indisponibles hors connexion. Aucune opération n'est envoyée tant que vous n'êtes pas reconnecté.",
+    "horsConnexionDate": "Hors connexion · données du {{moment}}",
+    "sansDonnees": "Reconnectez-vous pour afficher ces informations."
   },
   "echanger": {
     "titre": "Que voulez-vous faire ?",
@@ -146,7 +151,8 @@
     "MOT_DE_PASSE_INCORRECT": "Mot de passe incorrect.",
     "RESSOURCE_INTROUVABLE": "Cet élément n'existe plus.",
     "TOTP_INACTIF": "L'application d'authentification n'est pas active.",
-    "SESSION_EXPIREE": "Votre session est terminée."
+    "SESSION_EXPIREE": "Votre session est terminée.",
+    "DEVISE_INDISPONIBLE": "Cette devise n'est pas disponible pour le moment."
   },
   "essais": {
     "IDENTIFIANTS_INVALIDES_one": "Email ou mot de passe incorrect. Il vous reste {{count}} essai avant un blocage de {{minutes}} minutes.",
@@ -438,5 +444,237 @@
     },
     "mettreAJour": "Mettre à jour",
     "plusTard": "Plus tard"
+  },
+  "accueil": {
+    "bonjour": "Bonjour,",
+    "assistance": "Contacter l'assistance",
+    "attente": {
+      "titre": "Achat en attente de votre paiement",
+      "montant": "{{montant}} via {{moyen}}",
+      "expire_one": "expire dans {{count}} min",
+      "expire_other": "expire dans {{count}} min",
+      "payer": "Payer"
+    },
+    "demarrer": {
+      "titre": "Bien démarrer",
+      "avancement": "{{faites}} sur {{total}}",
+      "termine": "Terminé",
+      "compte": "Créer votre compte",
+      "identite": "Vérifier votre identité",
+      "identiteTexte": "Débloque les retraits",
+      "commencer": "Commencer",
+      "achat": "Faire votre premier achat ou dépôt",
+      "achatTexte": "Dès {{montant}}"
+    },
+    "notifications": "Notifications"
+  },
+  "marches": {
+    "rechercher": "Rechercher une crypto",
+    "favorisSeuls": "Voir mes favoris",
+    "filtres": {
+      "libelle": "Filtrer les marchés",
+      "tous": "Tous",
+      "populaires": "Populaires",
+      "favoris": "Favoris",
+      "hausses": "Hausses",
+      "baisses": "Baisses",
+      "volume": "Volume"
+    },
+    "nom": "Nom",
+    "prixVariation": "Prix · variation 24 h",
+    "suiviSeul": "Suivi seul.",
+    "sansCours": "Cours indisponible",
+    "enregistres": "Cours enregistrés à {{heure}}, non actualisés",
+    "variation": "{{variation}} sur 24 h",
+    "vide": {
+      "titre": "Aucune crypto ici",
+      "texte": "Aucune crypto ne correspond à ce filtre pour le moment."
+    },
+    "sansFavori": {
+      "titre": "Aucun favori",
+      "texte": "Touchez l'étoile d'une crypto pour la retrouver ici."
+    },
+    "sansResultat": {
+      "titre": "Aucun résultat pour « {{recherche}} »",
+      "texte": "Vérifiez l'orthographe ou cherchez par symbole, par exemple BTC ou USDT.",
+      "populaires": "Recherches populaires"
+    },
+    "favori": "{{nom}} dans vos favoris",
+    "disponible": "disponible à l'achat",
+    "suivi": "suivi seulement",
+    "periode": "Période du graphique",
+    "periodes": {
+      "1h": "1H",
+      "24h": "1J",
+      "7j": "1S",
+      "1m": "1M",
+      "1a": "1A"
+    },
+    "periodesLues": {
+      "1h": "1 heure",
+      "24h": "1 jour",
+      "7j": "1 semaine",
+      "1m": "1 mois",
+      "1a": "1 an"
+    },
+    "graphique": {
+      "titre": "Cours de {{nom}}",
+      "resume": "Cours de {{nom}} : {{debut}} au début de la période, {{fin}} à la fin.",
+      "vide": "Pas encore de graphique",
+      "videTexte": "Trop peu de cours ont été relevés sur cette période."
+    },
+    "plusHaut": "Plus haut 24 h",
+    "plusBas": "Plus bas 24 h",
+    "rang": "Rang par capitalisation",
+    "numero": "#{{rang}}",
+    "indisponible": "Indisponible",
+    "nonPropose": "{{nom}} n'est pas encore proposé à l'achat sur Congo Exchange. Vous pouvez suivre son cours ou acheter une crypto disponible.",
+    "voirDisponibles": "Voir les cryptos disponibles"
+  },
+  "portefeuille": {
+    "soldeEstime": "Solde total estimé",
+    "valeurTotale": "Valeur totale",
+    "masquer": "Masquer les soldes",
+    "variation": "{{montant}} sur 24 h",
+    "misAJour": "Mis à jour à {{heure}}",
+    "incomplet": "Un actif sans cours connu n'est pas compté.",
+    "devise": {
+      "titre": "Devise d'affichage",
+      "choisir": "Devise d'affichage : {{code}}",
+      "texte": "Les montants sont convertis à titre indicatif. Vos opérations restent en USD et en crypto."
+    },
+    "recevoir": "Recevoir des cryptos",
+    "historique": "Voir l'activité",
+    "actifs": "Mes actifs",
+    "enAttente": "+ {{montant}} en attente",
+    "gains": {
+      "titre": "Gains de parrainage",
+      "detail_one": "{{montant}} disponibles · {{count}} filleul",
+      "detail_other": "{{montant}} disponibles · {{count}} filleuls",
+      "retirer": "Retirer",
+      "voir": "Voir"
+    },
+    "vide": {
+      "titre": "Votre portefeuille est vide",
+      "texte": "Achetez vos premiers USDT avec Mobile Money ou déposez-les depuis un autre portefeuille."
+    },
+    "actif": {
+      "absent": "Cette crypto n'est pas dans votre portefeuille.",
+      "disponible": "Disponible",
+      "enCours": "En cours d'opération",
+      "valeur": "Valeur",
+      "cours": "Cours",
+      "voirCours": "Voir le cours de {{nom}}",
+      "historique": "Historique {{symbole}}",
+      "vide": "Aucune opération avec cette crypto."
+    }
+  },
+  "operations": {
+    "activite": "Activité",
+    "recente": "Activité récente",
+    "rechercher": "Référence ou crypto",
+    "titreDetail": "Détail de l'opération",
+    "titres": {
+      "achat": "Achat {{symbole}}",
+      "vente": "Vente {{symbole}}",
+      "conversion": "Conversion {{symbole}}",
+      "envoi": "Envoi {{symbole}}",
+      "depot": "Dépôt {{symbole}}",
+      "retrait": "Retrait {{symbole}}",
+      "retraitParrainage": "Retrait des gains {{symbole}}"
+    },
+    "titreConversion": "Conversion {{symbole}} vers {{cible}}",
+    "portefeuille": "Portefeuille",
+    "reseau": "Réseau {{code}}",
+    "aujourdhui": "Aujourd'hui",
+    "aujourdhuiHeure": "aujourd'hui {{heure}}",
+    "filtrer": "Filtrer",
+    "tout": "Tout",
+    "type": "Type d'opération",
+    "statut": "Statut",
+    "periode": "Période",
+    "types": {
+      "achat": "Achats",
+      "vente": "Ventes",
+      "depot": "Dépôts",
+      "retrait": "Retraits",
+      "conversion": "Conversions",
+      "envoi": "Transferts",
+      "retraitParrainage": "Gains de parrainage"
+    },
+    "statuts": {
+      "tous": "Tous",
+      "enCours": "En cours",
+      "terminees": "Terminés",
+      "sansSuite": "Annulés ou échoués"
+    },
+    "periodes": {
+      "toutes": "Toutes",
+      "semaine": "7 jours",
+      "mois": "30 jours",
+      "trimestre": "3 mois"
+    },
+    "retirer": "Retirer le filtre {{filtre}}",
+    "voir_one": "Voir {{count}} opération",
+    "voir_other": "Voir {{count}} opérations",
+    "voir": "Voir les opérations",
+    "vide": {
+      "titre": "Aucune opération",
+      "texte": "Vos achats, ventes, dépôts et retraits apparaîtront ici."
+    },
+    "aucune": {
+      "titre": "Aucune opération trouvée",
+      "texte": "Modifiez la période ou effacez les filtres.",
+      "effacer": "Effacer les filtres"
+    },
+    "partager": "Partager l'opération",
+    "ordre": "Ordre n° {{reference}}",
+    "copierReference": "Copier la référence",
+    "copierAdresse": "Copier l'adresse",
+    "copierTransaction": "Copier la transaction",
+    "ouvrirTransaction": "Ouvrir la transaction dans l'explorateur",
+    "payeQuandMeme": "Si vous avez payé malgré tout, contactez l'assistance avec votre référence de paiement : nous vérifierons et vous rembourserons.",
+    "suite": {
+      "acheter": "Acheter à nouveau",
+      "vendre": "Vendre à nouveau",
+      "recommencerAcheter": "Recommencer l'achat",
+      "recommencerVendre": "Recommencer la vente"
+    },
+    "detail": {
+      "moyenPaiement": "Moyen de paiement",
+      "destinataire": "Destinataire",
+      "message": "Message",
+      "vendu": "Vous avez vendu",
+      "quantite": "Quantité",
+      "montant": "Montant",
+      "valeur": "Valeur",
+      "converti": "Montant converti",
+      "frais": "Frais de service ({{pourcentage}})",
+      "totalPaye": "Total payé",
+      "totalAPayer": "Total à payer",
+      "totalPrevu": "Total qui était à payer",
+      "recu": "Montant reçu",
+      "aRecevoir": "Montant à recevoir",
+      "cours": "Cours appliqué",
+      "taux": "Taux de conversion",
+      "reseau": "Réseau",
+      "adresse": "Adresse de réception",
+      "adresseDepot": "Adresse d'envoi",
+      "hash": "Hash (TXID)",
+      "confirmations": "Confirmations"
+    },
+    "suivi": {
+      "creee": "Ordre créé",
+      "depuis": "Depuis le {{date}}",
+      "fin": {
+        "achat": "Envoi des {{symbole}}",
+        "vente": "Envoi du paiement",
+        "conversion": "{{symbole}} crédités",
+        "envoi": "Envoi des {{symbole}}",
+        "depot": "{{symbole}} crédités",
+        "retrait": "Envoi des {{symbole}}",
+        "retraitParrainage": "Envoi des gains"
+      }
+    }
   }
 }

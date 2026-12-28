@@ -76,10 +76,13 @@ describe('feuille Échanger', () => {
   it('bloque les six opérations hors connexion et en donne la raison', async () => {
     await ouvrir();
     await act(() => onlineManager.setOnline(false));
-    expect(screen.getByText('Hors connexion')).toBeOnTheScreen();
+    expect(screen.getByText(/^Hors connexion/)).toBeOnTheScreen();
 
+    // L'accueil donne déjà cette raison ; la feuille la répète au-dessus des opérations.
+    const raisons = () => screen.getAllByText(/sont indisponibles hors connexion/);
+    expect(raisons()).toHaveLength(1);
     await appuyer('button', 'Échanger');
-    expect(screen.getByText(/sont indisponibles hors connexion/)).toBeOnTheScreen();
+    expect(raisons()).toHaveLength(2);
     expect(screen.getByRole('button', { name: /^Acheter, / })).toBeDisabled();
 
     await appuyer('button', /^Acheter, /);

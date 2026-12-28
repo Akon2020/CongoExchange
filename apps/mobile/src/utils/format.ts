@@ -36,3 +36,17 @@ export function formaterAnciennete(date: Date, t: TFunction, maintenant = Date.n
 
 export const initiales = (prenom: string, nom: string) =>
   `${[...prenom][0] ?? ''}${[...nom][0] ?? ''}`.toLocaleUpperCase();
+
+/** « 31 oct. », avec l'année si elle est passée. */
+export function formaterDateCourte(date: Date, langue: Langue, maintenant = new Date()): string {
+  const autreAnnee = date.getFullYear() !== maintenant.getFullYear();
+  return new Intl.DateTimeFormat(langue, {
+    day: 'numeric',
+    month: 'short',
+    ...(autreAnnee && { year: 'numeric' }),
+  }).format(date);
+}
+
+/** « mai 2026 ». */
+export const formaterMois = (date: Date, langue: Langue) =>
+  new Intl.DateTimeFormat(langue, { month: 'long', year: 'numeric' }).format(date);

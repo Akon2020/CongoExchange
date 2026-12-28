@@ -46,6 +46,24 @@ export function Bouton({
   );
 }
 
+/** Petit bouton principal, placé au bout d'une ligne. */
+export function BoutonPilule({ libelle, disabled, ...props }: Omit<PropsBouton, 'variante' | 'chargement'>) {
+  const styles = useStyles();
+  return (
+    <Pression
+      accessibilityLabel={libelle}
+      {...props}
+      hitSlop={7}
+      disabled={disabled}
+      style={[styles.pilule, disabled && styles.desactive]}
+    >
+      <Texte variante="label" couleur={disabled ? 'textDisabled' : 'onPrimary'} style={styles.textePilule}>
+        {libelle}
+      </Texte>
+    </Pression>
+  );
+}
+
 interface PropsBoutonRond extends Omit<PropsPression, 'children' | 'style'> {
   /** Nom lu par les lecteurs d'écran : l'icône seule ne suffit pas. */
   libelle: string;
@@ -64,6 +82,14 @@ export function BoutonRond({ libelle, icone: IconeBouton, taille = 44, ...props 
 }
 
 const useStyles = creerStyles(({ couleurs }) => ({
+  pilule: {
+    height: 34,
+    paddingHorizontal: space[3],
+    borderRadius: radius.full,
+    justifyContent: 'center',
+    backgroundColor: couleurs.primary,
+  },
+  textePilule: { fontFamily: 'Figtree_700Bold' },
   base: {
     minHeight: size.button,
     paddingHorizontal: space[5],

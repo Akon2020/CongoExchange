@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import {
   ArrowLineDownIcon,
   ArrowLineUpIcon,
@@ -6,6 +7,8 @@ import {
   PaperPlaneTiltIcon,
   ShoppingCartIcon,
 } from '@/components/ui/icones';
+import { useMaintenance } from '@/features/configuration/useParametres';
+import { useEnLigne } from '@/services/reseau';
 
 /** Les six opérations de la feuille « Échanger », dans l'ordre des maquettes. */
 export const OPERATIONS = [
@@ -18,3 +21,13 @@ export const OPERATIONS = [
 ] as const;
 
 export type CleOperation = (typeof OPERATIONS)[number]['cle'];
+
+export const ouvrirOperation = (operation: CleOperation) =>
+  router.push({ pathname: '/echanger/[operation]', params: { operation } });
+
+/** Hors connexion ou pendant une maintenance, aucune opération ne peut commencer. */
+export function useOperationsOuvertes(): boolean {
+  const enLigne = useEnLigne();
+  const maintenance = useMaintenance();
+  return enLigne && maintenance?.type !== 'enCours';
+}

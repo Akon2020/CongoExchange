@@ -126,6 +126,9 @@ function Navigation() {
               <Stack.Screen name="(tabs)" />
               <Stack.Screen name="echanger/[operation]" />
               <Stack.Screen name="profil" />
+              <Stack.Screen name="portefeuille" />
+              <Stack.Screen name="marches/[symbole]" />
+              <Stack.Screen name="notifications" />
             </Stack.Protected>
             <Stack.Protected guard={!ouverte}>
               <Stack.Screen name="(auth)" />

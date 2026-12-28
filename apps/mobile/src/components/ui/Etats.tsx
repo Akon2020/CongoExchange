@@ -1,4 +1,5 @@
-import { useEffect } from 'react';
+import { useEffect, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { View, type DimensionValue } from 'react-native';
 import Animated, {
   useAnimatedStyle,
@@ -9,14 +10,15 @@ import Animated, {
 } from 'react-native-reanimated';
 import { creerStyles, radius, space, useTheme } from '@/theme';
 import { Texte } from './Texte';
-import { CheckIcon, type Icone } from './icones';
+import { CheckIcon, XIcon, type Icone } from './icones';
 
 interface PropsSquelette {
   largeur: DimensionValue;
   hauteur: number;
+  rayon?: number;
 }
 
-export function Squelette({ largeur, hauteur }: PropsSquelette) {
+export function Squelette({ largeur, hauteur, rayon = radius.full }: PropsSquelette) {
   const styles = useStyles();
   const mouvementReduit = useReducedMotion();
   const opacite = useSharedValue(1);
@@ -30,8 +32,22 @@ export function Squelette({ largeur, hauteur }: PropsSquelette) {
     <Animated.View
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
-      style={[styles.squelette, { width: largeur, height: hauteur }, anime]}
+      style={[styles.squelette, { width: largeur, height: hauteur, borderRadius: rayon }, anime]}
     />
+  );
+}
+
+/** Tient la place d'une carte ou d'un graphique. */
+export function SqueletteBloc({ hauteur }: { hauteur: number }) {
+  const { t } = useTranslation();
+  return (
+    <View
+      accessible
+      accessibilityLabel={t('commun.chargement')}
+      style={{ height: hauteur, borderRadius: radius.lg, overflow: 'hidden' }}
+    >
+      <Squelette largeur="100%" hauteur={hauteur} rayon={radius.lg} />
+    </View>
   );
 }
 
@@ -39,9 +55,11 @@ interface PropsEtatVide {
   icone: Icone;
   titre: string;
   texte: string;
+  /** Une action pour en sortir. */
+  action?: ReactNode;
 }
 
-export function EtatVide({ icone: IconeVide, titre, texte }: PropsEtatVide) {
+export function EtatVide({ icone: IconeVide, titre, texte, action }: PropsEtatVide) {
   const styles = useStyles();
   const { couleurs } = useTheme();
   return (
@@ -55,6 +73,7 @@ export function EtatVide({ icone: IconeVide, titre, texte }: PropsEtatVide) {
       <Texte variante="bodySmall" couleur="text2" centre>
         {texte}
       </Texte>
+      {action && <View style={styles.action}>{action}</View>}
     </View>
   );
 }
@@ -96,7 +115,7 @@ export function Progression({ etape, total, libelle, nomEtape }: PropsProgressio
 export interface EtapeSuivi {
   titre: string;
   detail?: string;
-  etat: 'faite' | 'enCours' | 'aVenir';
+  etat: 'faite' | 'enCours' | 'aVenir' | 'echec';
 }
 
 export function SuiviEtapes({ etapes }: { etapes: EtapeSuivi[] }) {
@@ -107,10 +126,11 @@ export function SuiviEtapes({ etapes }: { etapes: EtapeSuivi[] }) {
       {etapes.map(({ titre, detail, etat }, i) => {
         const derniere = i === etapes.length - 1;
         return (
-          <View key={titre} accessible style={styles.etape}>
+          <View key={i} accessible style={styles.etape}>
             <View style={styles.colonne}>
               <View style={[styles.point, styles[etat]]}>
                 {etat === 'faite' && <CheckIcon size={16} color={couleurs.surface} weight="bold" />}
+                {etat === 'echec' && <XIcon size={16} color={couleurs.surface} weight="bold" />}
                 {etat === 'enCours' && <View style={styles.pointInterieur} />}
               </View>
               {!derniere && <View style={[styles.trait, etat === 'faite' && styles.traitFait]} />}
@@ -133,8 +153,9 @@ export function SuiviEtapes({ etapes }: { etapes: EtapeSuivi[] }) {
 }
 
 const useStyles = creerStyles(({ couleurs }) => ({
-  squelette: { borderRadius: radius.full, backgroundColor: couleurs.surface3 },
+  squelette: { backgroundColor: couleurs.surface3 },
   vide: { alignItems: 'center', gap: space[1], paddingHorizontal: space[3], paddingVertical: space[7] },
+  action: { alignSelf: 'stretch', marginTop: space[3], gap: space[2] },
   rondVide: {
     width: 64,
     height: 64,
@@ -160,6 +181,7 @@ const useStyles = creerStyles(({ couleurs }) => ({
   },
   faite: { backgroundColor: couleurs.success },
   enCours: { backgroundColor: couleurs.infoSoft },
+  echec: { backgroundColor: couleurs.danger },
   aVenir: { backgroundColor: couleurs.surface2, borderWidth: 2, borderColor: couleurs.surface3 },
   pointInterieur: { width: 8, height: 8, borderRadius: radius.full, backgroundColor: couleurs.info },
   trait: { flex: 1, width: 2, backgroundColor: couleurs.surface3 },

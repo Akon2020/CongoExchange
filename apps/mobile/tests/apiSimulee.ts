@@ -1,15 +1,17 @@
 import type { components } from '@/services/api/schema';
 import { coffre } from '@/services/coffre';
 import { ouvrirSession } from '@/services/session';
+import { ACTIFS } from './actifsSimules';
 
 type Schemas = components['schemas'];
 type Reponse = [statut: number, corps?: unknown];
 export interface Appel {
   route: string;
+  adresse: URL;
   corps: Record<string, unknown> | undefined;
   enTetes: Record<string, string>;
 }
-type Routes = Record<string, Reponse | ((appel: Appel) => Reponse | Promise<Reponse>)>;
+export type Routes = Record<string, Reponse | ((appel: Appel) => Reponse | Promise<Reponse>)>;
 
 const PARAMETRES = {
   'motDePasse.longueurMinimaleClient': 8,
@@ -81,12 +83,15 @@ export function simulerApi(routes: Routes = {}): Appel[] {
     'GET /v1/compte/securite': [200, SECURITE],
     'GET /v1/compte/sessions': [200, { donnees: [] }],
     'POST /v1/auth/deconnexion': [204],
+    ...ACTIFS,
     ...routes,
   };
   globalThis.fetch = jest.fn(async (url, options) => {
-    const route = `${options?.method} ${new URL(url as string).pathname}`;
+    const adresse = new URL(url as string);
+    const route = `${options?.method} ${adresse.pathname}`;
     const appel: Appel = {
       route,
+      adresse,
       corps: options?.body ? (JSON.parse(options.body as string) as Record<string, unknown>) : undefined,
       enTetes: options?.headers as Record<string, string>,
     };

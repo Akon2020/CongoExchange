@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { View, type ViewStyle } from 'react-native';
 import { Carte } from '@/components/ui/Carte';
 import { SuiviEtapes } from '@/components/ui/Etats';
-import { LogoTether } from '@/components/ui/LogoTether';
+import { LogoCrypto } from '@/components/ui/LogoCrypto';
 import { Texte } from '@/components/ui/Texte';
 import { ArrowsLeftRightIcon, CurrencyBtcIcon, GiftIcon } from '@/components/ui/icones';
 import { creerStyles, elevation, radius, space, useTheme } from '@/theme';
@@ -62,7 +62,7 @@ function Achat() {
           <CurrencyBtcIcon size={30} color="#FFFFFF" weight="bold" />
         </Bulle>
         <View style={{ position: 'absolute', left: 146, top: 78 }}>
-          <LogoTether taille={98} />
+          <LogoCrypto symbole="USDT" taille={98} />
         </View>
         <View style={[styles.boutonEchange, elevation.level2]}>
           <ArrowsLeftRightIcon size={26} color={couleurs.onPrimary} weight="bold" />
@@ -79,7 +79,7 @@ function Suivi() {
     <Cadre>
       <Carte style={styles.carte}>
         <View style={styles.enteteCarte}>
-          <LogoTether taille={38} />
+          <LogoCrypto symbole="USDT" taille={38} />
           <View>
             <Texte variante="subtitle">{t('presentation.exemple.titre')}</Texte>
             <Texte variante="caption" couleur="text3">
