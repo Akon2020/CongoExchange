@@ -266,7 +266,7 @@ Un parcours échouait une fois sur douze : le test quittait la liste avant l'ouv
 
 Écrans : accueil (solde, achat en attente, marchés, premiers pas), marchés avec recherche, détail d'une crypto, portefeuille, détail d'un actif, activité avec filtres et recherche, détail d'une opération. Tirer un onglet vers le bas relit ses données. Hors connexion, les dernières données lues restent affichées avec leur heure et les opérations sont désactivées ; elles ne sont pas gardées après la fermeture de l'application.
 
-Non vérifié : ces écrans sur un téléphone.
+La CI (`.github/workflows/mobile.yml`) réussit sur GitHub (commit `fee9afa`). Non vérifié : ces écrans sur un téléphone.
 
 Écarts avec les maquettes, à valider :
 
@@ -279,6 +279,37 @@ Non vérifié : ces écrans sur un téléphone.
 - Portefeuille vide : l'illustration est celle des autres écrans vides de l'application.
 - XRP et Dogecoin n'ont pas de dessin : leur initiale est affichée.
 - « Payer » ouvre le détail de l'achat, en attendant l'écran de paiement (phase 6). Notifications et parrainage affichent « en cours de construction », et la cloche n'a pas de point rouge.
+
+### Vérification d'identité, fichiers et fiche client, côté API (phase 5)
+
+| Élément | Vérification exécutée le 28 décembre 2026 |
+| --- | --- |
+| `npm run lint`, `npm run typecheck`, `npm run docs:check`, `npm run build` | Réussis |
+| `npm test` | 253 réussis (113 unitaires, 140 d'intégration) sur MySQL 8.0 |
+| Fichiers | Contenus chiffrés sur le disque ; deux contenus échangés sont refusés à la lecture ; chemins hors du dossier refusés |
+| Images | Format reconnu par le contenu (JPG ou PNG) ; taille maximale lue dans les paramètres ; 6 images sans demande au plus par client, effacées après 24 heures |
+| Demande | Deux envois simultanés n'en créent qu'une ; images d'un autre client, inversées ou expirées refusées |
+| Décision | Deux décisions simultanées : une seule passe ; le niveau du client change, donc ses plafonds ; email envoyé |
+| Accès | Lecture d'une pièce réservée aux rôles autorisés, sans mise en cache, inscrite dans le journal d'audit |
+| Clients | Liste, filtres, fiche, connexions, notes ; une suspension ferme aussitôt les sessions |
+| Migration | Structure et données identiques au SQL de référence ; montée, descente et remontée réussies |
+
+Routes : `/v1/identite` (état, images, demande) pour le client ; `/v1/verifications-identite` et `/v1/clients` pour l'équipe.
+
+Choix à confirmer :
+
+- Les fichiers sont dans un dossier privé du serveur (D5), réglé par `STOCKAGE_DOSSIER`. Un stockage objet reste possible sans changer le reste.
+- Valider une identité exige que tous les contrôles soient cochés ; la maquette montre le bouton actif avec un contrôle manquant.
+- Le délai annoncé (24 h) est un paramètre, `kyc.delaiCibleHeures`. La mention « souvent en 1 h » des maquettes n'est pas reprise, faute de mesure.
+- Le nom déclaré est celui du profil : aucune maquette ne le demande. La date de naissance est facultative.
+
+Écarts avec les maquettes et reste à faire :
+
+- Risque d'un client (« Faible ») : aucune règle de calcul connue (D19).
+- « Envoyer un message » et « Exporter » viennent avec la phase 7.
+- Justificatif de domicile (niveau 2) : l'API l'accepte, mais aucune maquette ne montre cet envoi.
+- `kyc.relancer` (relance des demandes incomplètes) n'est pas écrite : le texte et le délai de relance restent à définir.
+- Durée de conservation des pièces d'identité à fixer (D18).
 
 ### Éléments techniques configurés
 
@@ -309,7 +340,7 @@ Les chemins cités dans `docs/design/INDEX.md`, `docs/design/04-ecrans-web/INDEX
 
 ### Problèmes encore présents
 
-- La documentation Word de la base ne décrit pas encore les ajouts des phases 2 à 4 (table `verrous`, colonnes de sécurité, 8 paramètres, colonnes de `modificationsParametres`, de `coursCrypto` et de `cryptomonnaies`) ; le schéma SQL est à jour.
+- La documentation Word de la base ne décrit pas encore les ajouts des phases 2 à 5 (table `verrous`, colonnes de sécurité, 8 paramètres, colonnes de `modificationsParametres`, de `coursCrypto`, de `cryptomonnaies` et de `verificationsIdentite`) ; le schéma SQL est à jour.
 - Aucun serveur d'envoi d'emails n'est choisi (D16) : en développement, les emails sont écrits dans `apps/api/tmp/courriels`.
 - Maquettes au format Android uniquement ; adaptations iOS à définir (D9).
 - `npm audit` signale 7 vulnérabilités modérées dans les dépendances de Sequelize 6 et sequelize-cli (`uuid`, `minimatch`) ; la seule correction proposée est un retour à d'anciennes versions.
@@ -322,6 +353,8 @@ Les chemins cités dans `docs/design/INDEX.md`, `docs/design/04-ecrans-web/INDEX
 ---
 
 ## B. Travail en cours
+
+Phase 5 (vérification d'identité et fichiers) : l'API est écrite et testée ; restent les écrans du web et du mobile.
 
 Phase 4 (cours, marchés, registre et portefeuille) : l'API, le web et le mobile sont écrits et testés ; restent les adresses de dépôt (D6), le choix du fournisseur de cours (D6), l'essai du mobile sur un téléphone et la validation des écarts avec les maquettes.
 
@@ -381,6 +414,15 @@ API et web en place. Pour terminer le mobile (1.3) :
 | Essayer les écrans du mobile sur un téléphone | Build Android de développement | Accueil, marchés, portefeuille et activité contrôlés |
 | Adresses de dépôt | D6 : fournisseur Tron et garde des clés | Une adresse par client et par réseau |
 
+### Phase 5 : vérification d'identité et fichiers
+
+| Tâche | Prérequis | Résultat attendu |
+| --- | --- | --- |
+| Écrans du web | API en place | Vérification par le client, file et examen, liste et fiche des clients |
+| Écrans du mobile | API en place | Photos du document et du selfie avec la caméra, suivi de la demande |
+| Confirmer le stockage des fichiers (D5) | Retour du propriétaire, informations de l'hébergeur | Dossier privé et sauvegardé, ou stockage objet |
+| Fixer la conservation des pièces (D18) et la règle de risque (D19) | Retour du propriétaire et du service juridique | Valeurs inscrites dans les paramètres |
+
 ---
 
 ## D. Historique de progression
@@ -412,3 +454,4 @@ API et web en place. Pour terminer le mobile (1.3) :
 | 28/12/2026 | API de la phase 4 : registre en partie double et contrôle nocturne, relevé des cours, marchés, favoris, portefeuille estimé, activité, tâches planifiées. |
 | 28/12/2026 | Web de la phase 4 : tableau de bord, marchés, détail d'une crypto, portefeuille, activité et détail d'une opération ; identifiant de cours réglable dans le back-office. |
 | 28/12/2026 | Mobile de la phase 4 : accueil, marchés, détail d'une crypto, portefeuille, activité et détail d'une opération, états hors connexion. |
+| 28/12/2026 | API de la phase 5 : fichiers chiffrés, vérification d'identité (photos, demande, examen, décision), liste et fiche des clients, suspension, notes internes. |

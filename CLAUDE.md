@@ -341,7 +341,7 @@ Français par défaut, anglais disponible. Aucun texte en dur dans les composant
 
 - Schéma : `docs/base-de-donnees/congo-exchange-base-de-donnees.sql` (MySQL 8, InnoDB, `utf8mb4_unicode_ci`, base `congoExchange`).
 - Description table par table : `docs/base-de-donnees/congo-exchange-base-de-donnees.docx`.
-- Contenu : 83 tables, 17 domaines, 791 colonnes, 150 clés étrangères, 6 déclencheurs d'ajout seul, 2 vues, données de référence.
+- Contenu : 83 tables, 17 domaines, 792 colonnes, 151 clés étrangères, 6 déclencheurs d'ajout seul, 2 vues, données de référence.
 - La première migration Sequelize doit reproduire exactement ce schéma ; les évolutions suivantes passent par des migrations réversibles, et ce document SQL est mis à jour en même temps.
 
 ### 8.2 Domaines
@@ -440,6 +440,7 @@ Les référentiels (taux, pays, opérateurs, comptes marchands, cryptos, réseau
 | `affichage.themeDefaut` | systeme | Simple | Oui |
 | `fichiers.tailleMaxKycMo` | 5 Mo | Simple | Oui |
 | `exports.dureeValiditeJours` | 7 j | Simple | Oui |
+| `kyc.delaiCibleHeures` | 24 h | Simple | Oui |
 | `invitations.dureeValiditeHeures` | 48 h | Simple | Non |
 | Réseaux (`cryptoReseaux`) | USDT TRC20 actif, 19 confirmations, minimum 10, frais 1 USDT ; USDT BEP20 inactif | Quatre yeux | Oui |
 | Taux (`tauxChange`) | 2 400 FC, 600 XAF, 600 XOF pour 1 USD | Quatre yeux | Oui |
@@ -552,7 +553,7 @@ Seuils : 100 % des fonctions d'argent, de registre et de transition de statut ; 
 | Production | Clients | Base de production | `api.congo-exchange.com`, `congo-exchange.com` |
 
 - Chaque application a son `.env.example` versionné et ses fichiers `.env` non versionnés.
-- API : en place : `NODE_ENV`, `PORT`, `BD_HOTE`, `BD_PORT`, `BD_NOM`, `BD_UTILISATEUR`, `BD_MOT_DE_PASSE`, `BD_MIGRATION_*` (compte des migrations, facultatif), `CORS_ORIGINES`, `PROXYS_DE_CONFIANCE`, `LIMITE_REQUETES_PAR_MINUTE`, `LIMITE_AUTHENTIFICATION_PAR_MINUTE`, `JWT_SECRET_ACCES`, `JWT_SECRET_RAFRAICHISSEMENT`, `CLE_CHIFFREMENT`, `URL_WEB`, `COOKIES_DOMAINE`, `SMTP_*` (obligatoires en production), `COURS_FOURNISSEUR` et `COURS_CLE_API` (facultatives : sans elles, aucun cours n'est relevé), `NIVEAU_JOURNAL` ; ajoutées avec leur module : `STOCKAGE_*`, `SMS_*`, `TRON_*`, `EXPO_PUSH_*`. Variables validées au démarrage ; l'API refuse de démarrer si l'une manque.
+- API : en place : `NODE_ENV`, `PORT`, `BD_HOTE`, `BD_PORT`, `BD_NOM`, `BD_UTILISATEUR`, `BD_MOT_DE_PASSE`, `BD_MIGRATION_*` (compte des migrations, facultatif), `CORS_ORIGINES`, `PROXYS_DE_CONFIANCE`, `LIMITE_REQUETES_PAR_MINUTE`, `LIMITE_AUTHENTIFICATION_PAR_MINUTE`, `JWT_SECRET_ACCES`, `JWT_SECRET_RAFRAICHISSEMENT`, `CLE_CHIFFREMENT`, `URL_WEB`, `COOKIES_DOMAINE`, `SMTP_*` (obligatoires en production), `COURS_FOURNISSEUR` et `COURS_CLE_API` (facultatives : sans elles, aucun cours n'est relevé), `STOCKAGE_DOSSIER` (obligatoire en production, hors de `public_html`), `NIVEAU_JOURNAL` ; ajoutées avec leur module : `SMS_*`, `TRON_*`, `EXPO_PUSH_*`. Variables validées au démarrage ; l'API refuse de démarrer si l'une manque.
 - Web : en place : `API_URL` (serveur), `NEXT_PUBLIC_URL_SITE`, `NEXT_PUBLIC_ENVIRONNEMENT`, `NEXT_PUBLIC_API_URL` (navigateur, figée au build), `GALERIE_COMPOSANTS` (hors production). En production, l'API doit définir `COOKIES_DOMAINE` au domaine parent du site et de l'API.
 - Mobile : `EXPO_PUBLIC_API_URL`, `EXPO_PUBLIC_ENVIRONNEMENT` (`local`, `preproduction`, `production`) ; profils EAS `development`, `preview`, `production`. Aucun secret dans l'application.
 - Sur cPanel, les variables de production se saisissent dans « Setup Node.js App », jamais dans un fichier du dossier public.
@@ -630,7 +631,7 @@ docs: met à jour la feuille de route
 
 ## 17. État actuel du développement
 
-Au 28 décembre 2026, la conception est terminée, les socles de l'API, du web et du mobile sont en place, et la phase 2 (comptes, équipe, permissions, audit) est écrite pour l'API, le web et le mobile. La phase 3 (configuration et référentiels) est écrite pour les trois applications, de même que la phase 4 (cours, marchés, registre et portefeuille), sauf les adresses de dépôt. Le mobile a été essayé sur un téléphone Android, pas encore sur iOS.
+Au 28 décembre 2026, la conception est terminée, les socles de l'API, du web et du mobile sont en place, et la phase 2 (comptes, équipe, permissions, audit) est écrite pour l'API, le web et le mobile. La phase 3 (configuration et référentiels) est écrite pour les trois applications, de même que la phase 4 (cours, marchés, registre et portefeuille), sauf les adresses de dépôt. La phase 5 (vérification d'identité et fichiers) est écrite pour l'API. Le mobile a été essayé sur un téléphone Android, pas encore sur iOS.
 
 | Élément | État | Emplacement |
 | --- | --- | --- |
@@ -640,7 +641,7 @@ Au 28 décembre 2026, la conception est terminée, les socles de l'API, du web e
 | Maquettes mobiles | 107 écrans, clair et sombre | `docs/design/03-ecrans-mobile` |
 | Maquettes web | 116 écrans, 3 formats, 2 thèmes | `docs/design/04-ecrans-web` |
 | Base de données v1.0 | Schéma chargé et testé sur MySQL 8.0 dans un environnement de test, pas encore en production | `docs/base-de-donnees` |
-| `apps/api` | Socle de la phase 1.1, phase 2 (CI réussie sur Node.js 22 et 24), phase 3 et phase 4 (sans les adresses de dépôt, D6) | `apps/api` |
+| `apps/api` | Socle de la phase 1.1, phase 2 (CI réussie sur Node.js 22 et 24), phase 3, phase 4 (sans les adresses de dépôt, D6) et phase 5 | `apps/api` |
 | `apps/web` | Socle de la phase 1.2, écrans de la phase 2 (CI réussie sur Node.js 22 et 24), de la phase 3 et de la phase 4 | `apps/web` |
 | `apps/mobile` | Socle de la phase 1.3, écrans de la phase 2 (CI réussie sur Node.js 24, essayés sur un téléphone Android), de la phase 3 et de la phase 4 ; restent le build et l'essai iOS | `apps/mobile` |
 | Déploiement, configuration cPanel | Non commencés | |
@@ -662,6 +663,8 @@ Côté API, la phase 2 est implémentée et testée : inscription, vérification
 La phase 3 de l'API est aussi implémentée et testée : lecture publique des paramètres, pays, opérateurs, devises, cryptos, réseaux et plafonds ; pour l'équipe, demandes de modification, approbation, refus, annulation, historique et restauration, sur les paramètres et les référentiels ; modèles de messages avec envoi d'essai. Le mode maintenance est un réglage lu par les applications : le blocage des opérations par l'API vient avec elles (phase 6).
 
 La phase 4 de l'API est implémentée et testée, sauf les adresses de dépôt : registre en partie double, soldes et contrôle nocturne ; relevé et allègement des cours, lancés par cron ; marchés, historique des cours et favoris ; portefeuille estimé dans la devise du client ; lecture de l'activité et du détail d'une opération ; préférences du compte. Aucune opération ne peut encore être créée (phase 6), et aucun cours n'est relevé tant que `COURS_FOURNISSEUR` n'est pas renseigné (D6).
+
+La phase 5 de l'API est implémentée et testée : fichiers chiffrés dans un dossier privé, envoi des photos, demande de vérification, file et examen par l'équipe, décision qui change le niveau et prévient le client par email ; liste et fiche des clients, suspension, notes internes. La relance des vérifications incomplètes, l'export des clients et le message envoyé depuis la fiche viennent avec la phase 7.
 
 Côté web, les écrans de la phase 2 utilisent cette API : inscription, connexion, mot de passe oublié, profil et sécurité du client (mot de passe, appareils, application d'authentification, codes de secours) ; connexion et invitation de l'équipe, menu selon les permissions, équipe et rôles, « Mon profil », journal d'audit et son détail.
 
@@ -701,7 +704,7 @@ Le détail, l'ordre et les dépendances sont dans la section 20.
 | Configuration et référentiels | Fait | Fait (bandeaux de maintenance) | Fait | Fait, à essayer sur un téléphone |
 | Cours et marchés | Fait (fournisseur à valider, D6) | Fait | | Fait, à essayer sur un téléphone |
 | Registre et portefeuille | Fait (adresses de dépôt à faire) | Fait (reçu et export à faire) | À faire | Fait, à essayer sur un téléphone |
-| KYC et fichiers | À faire | À faire | À faire | À faire |
+| KYC, fichiers et fiche client | Fait | À faire | À faire | À faire |
 | Achat et vente | À faire | À faire | À faire | À faire |
 | Conversion et envoi | À faire | À faire | À faire | À faire |
 | Dépôt et retrait | À faire | À faire | À faire | À faire |
@@ -829,7 +832,7 @@ Chaque phase indique l'application concernée, ses dépendances et ses critères
 | D2 | Domaines et back-office | Web sur `congo-exchange.com`, API sur `api.congo-exchange.com`, back-office sous `/admin` ou sur `admin.congo-exchange.com` | Phases 1 et 11 |
 | D3 | File de tâches et tâches planifiées | File en table MySQL et cron cPanel, faute de Redis | Phases 1 et 6 |
 | D4 | Outil de supervision | Service externe pour journaux, traces et erreurs | Phase 9 |
-| D5 | Stockage des fichiers (KYC, preuves) | Stockage objet compatible S3, chiffré, ou dossier privé hors du site sur cPanel | Phase 5 |
+| D5 | Stockage des fichiers (KYC, preuves) | En place : dossier privé du serveur, contenus chiffrés par l'API (`STOCKAGE_DOSSIER`). À confirmer, ou à remplacer par un stockage objet compatible S3 sans changer le reste du code ; prévoir ce dossier dans les sauvegardes | Phase 11 |
 | D6 | Fournisseurs externes | Cours crypto : CoinGecko proposé et déjà branché, à activer par `COURS_FOURNISSEUR` ; vérifier ses conditions d'usage commercial et la formule adaptée à un relevé par minute. Réseau Tron : fournisseur, et surtout création des adresses de dépôt et garde des clés privées. SMS, email, Expo Push | Phases 4, 6, 7 |
 | D7 | Publication mobile | Identifiant proposé `com.congoexchange.app` et nom « Congo Exchange » (définitifs après la première publication), comptes développeurs au nom de Fold Company SARL, autorisations réglementaires par pays | Phases 1.3 et 11 |
 | D9 | Adaptations iOS | Appliquer les maquettes Android avec les conventions iOS, sans nouvelles maquettes complètes | Phase 1.3 |
@@ -840,6 +843,8 @@ Chaque phase indique l'application concernée, ses dépendances et ses critères
 | D15 | Règles des comptes | Confirmer les valeurs estimées : session de 30 jours au maximum, 5 essais par code, 5 codes par heure | Phase 11 |
 | D16 | Envoi des emails | Serveur SMTP et adresse d'expédition | Phase 11 |
 | D17 | Frais de dépôt | La maquette « Taux et frais » montre un frais de dépôt, sans paramètre dans la base ; affiché « À définir » en attendant : gratuit, ou nouveau paramètre | Phase 6 |
+| D18 | Conservation des pièces d'identité | Durée légale à fixer par pays, après une décision ou la fermeture du compte ; en attendant, les images d'une demande sont gardées sans limite | Phase 10 |
+| D19 | Niveau de risque d'un client | La fiche client des maquettes affiche un risque (« Faible »), sans règle de calcul connue ; absent de l'API en attendant | Phase 9 |
 
 ---
 
@@ -892,3 +897,7 @@ Chaque phase indique l'application concernée, ses dépendances et ses critères
 | 28/12/2026 | API : les cours sont relevés chaque minute par cron, au lieu de 15 secondes ; un cours par heure est gardé après 2 jours, un par jour après 100 jours. |
 | 28/12/2026 | API : une crypto est suivie si elle a un identifiant chez le fournisseur de cours ; sans opération ouverte, elle est affichée comme « suivie seulement ». |
 | 28/12/2026 | API : la valeur du portefeuille est calculée par l'API dans la devise demandée, avec l'équivalent dans la devise du pays ; un solde sans cours est signalé, jamais estimé. |
+| 28/12/2026 | API : fichiers dans un dossier privé, chiffrés (AES-256-GCM) avec une clé dérivée par fichier ; aucune adresse publique, lecture par l'API seulement (D5). |
+| 28/12/2026 | API : une photo d'identité est envoyée seule, puis rattachée à la demande ; sans demande, elle est effacée après 24 heures. |
+| 28/12/2026 | API : une identité n'est validée que si tous les contrôles sont cochés ; chaque lecture d'une pièce par l'équipe est inscrite dans le journal d'audit. |
+| 28/12/2026 | Base : pays d'émission du document ajouté à `verificationsIdentite`. |
