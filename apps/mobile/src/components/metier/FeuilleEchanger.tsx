@@ -5,6 +5,7 @@ import { Bandeau } from '@/components/ui/Bandeau';
 import { Feuille } from '@/components/ui/Feuille';
 import { Pression } from '@/components/ui/Pression';
 import { Texte } from '@/components/ui/Texte';
+import { useMaintenance } from '@/features/configuration/useParametres';
 import { useEnLigne } from '@/services/reseau';
 import { creerStyles, radius, space, useTheme } from '@/theme';
 import { OPERATIONS, type CleOperation } from './operations';
@@ -19,6 +20,8 @@ export function FeuilleEchanger({ ouverte, surFermeture }: PropsFeuilleEchanger)
   const { couleurs } = useTheme();
   const { t } = useTranslation();
   const enLigne = useEnLigne();
+  const enMaintenance = useMaintenance()?.type === 'enCours';
+  const disponible = enLigne && !enMaintenance;
 
   const choisir = (operation: CleOperation) => {
     surFermeture();
@@ -27,9 +30,9 @@ export function FeuilleEchanger({ ouverte, surFermeture }: PropsFeuilleEchanger)
 
   return (
     <Feuille ouverte={ouverte} surFermeture={surFermeture} titre={t('echanger.titre')}>
-      {!enLigne && (
+      {!disponible && (
         <View style={styles.avertissement}>
-          <Bandeau ton="neutre" texte={t('reseau.operationsIndisponibles')} />
+          <Bandeau ton="neutre" texte={t(enLigne ? 'maintenance.bandeau' : 'reseau.operationsIndisponibles')} />
         </View>
       )}
       <View style={styles.grille}>
@@ -40,11 +43,11 @@ export function FeuilleEchanger({ ouverte, surFermeture }: PropsFeuilleEchanger)
           return (
             <Pression
               key={cle}
-              disabled={!enLigne}
+              disabled={!disponible}
               accessibilityLabel={`${titre}, ${texte}`}
-              accessibilityState={{ disabled: !enLigne }}
+              accessibilityState={{ disabled: !disponible }}
               onPress={() => choisir(cle)}
-              style={[styles.carte, principale && styles.cartePrincipale, !enLigne && styles.desactivee]}
+              style={[styles.carte, principale && styles.cartePrincipale, !disponible && styles.desactivee]}
             >
               <View style={[styles.icone, principale && styles.iconePrincipale]}>
                 <IconeOperation size={22} weight="bold" color={principale ? couleurs.onPrimary : couleurs.text} />

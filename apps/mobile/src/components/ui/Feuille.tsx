@@ -15,6 +15,7 @@ import { XIcon } from './icones';
 
 interface PropsFeuille {
   ouverte: boolean;
+  /** Appelé quand la personne ferme la feuille, pas quand `ouverte` devient faux. */
   surFermeture: () => void;
   titre: string;
   /** Hauteur fixe, en part de l'écran. Sans elle, la feuille prend la taille de son contenu. */
@@ -31,10 +32,12 @@ export function Feuille({ ouverte, surFermeture, titre, hauteur, children }: Pro
   const { t } = useTranslation();
   const { bottom, top } = useSafeAreaInsets();
   const feuille = useRef<BottomSheetModal>(null);
+  const fermeeParApplication = useRef(false);
 
   useEffect(() => {
     if (!ouverte) return;
     const presentee = feuille.current;
+    fermeeParApplication.current = false;
     presentee?.present();
     // Le bouton retour d'Android ferme la feuille au lieu de quitter l'écran.
     const abonnement = BackHandler.addEventListener('hardwareBackPress', () => {
@@ -43,6 +46,7 @@ export function Feuille({ ouverte, surFermeture, titre, hauteur, children }: Pro
     });
     return () => {
       abonnement.remove();
+      fermeeParApplication.current = true;
       presentee?.dismiss();
     };
   }, [ouverte]);
@@ -57,7 +61,9 @@ export function Feuille({ ouverte, surFermeture, titre, hauteur, children }: Pro
       backdropComponent={ArrierePlan}
       backgroundStyle={styles.fond}
       handleIndicatorStyle={styles.poignee}
-      onDismiss={surFermeture}
+      onDismiss={() => {
+        if (!fermeeParApplication.current) surFermeture();
+      }}
     >
       <BottomSheetScrollView
         accessibilityViewIsModal

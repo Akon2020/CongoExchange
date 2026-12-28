@@ -9,6 +9,7 @@ import { ArrowLeftIcon } from '@/components/ui/icones';
 import { useEspaceBarre } from '@/hooks/useEspaceBarre';
 import { creerStyles, size, space } from '@/theme';
 import { BandeauHorsConnexion } from './BandeauHorsConnexion';
+import { BandeauMaintenance } from './BandeauMaintenance';
 
 interface PropsOnglet {
   titre: string;
@@ -31,6 +32,7 @@ export function EcranOnglet({ titre, children }: PropsOnglet) {
         contentContainerStyle={[styles.contenu, { paddingBottom: hauteurTotale + space[5] }]}
       >
         <BandeauHorsConnexion />
+        <BandeauMaintenance />
         {children}
       </ScrollView>
     </View>

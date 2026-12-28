@@ -12,7 +12,8 @@ if (!(environnement in VARIANTES)) {
   throw new Error(`EXPO_PUBLIC_ENVIRONNEMENT doit valoir ${Object.keys(VARIANTES).join(', ')}.`);
 }
 const { suffixe, nom } = VARIANTES[environnement as keyof typeof VARIANTES];
-const identifiant = `com.congoexchange.app${suffixe}`;
+const IDENTIFIANT = 'com.congoexchange.app';
+const identifiant = `${IDENTIFIANT}${suffixe}`;
 
 const NUIT_CONGO = '#0E1B3D';
 const TEXTE_FACE_ID = "Face ID sert à déverrouiller l'application sans saisir votre mot de passe.";
@@ -33,6 +34,8 @@ const config: ExpoConfig = {
   },
   android: {
     package: identifiant,
+    // Adresse de la version publiée. Celle de l'App Store (`ios.appStoreUrl`) sera connue à sa création.
+    playStoreUrl: `https://play.google.com/store/apps/details?id=${IDENTIFIANT}`,
     adaptiveIcon: {
       backgroundColor: NUIT_CONGO,
       foregroundImage: './assets/images/android-icon-foreground.png',

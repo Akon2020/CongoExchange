@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { isValidElement, type ReactElement, type ReactNode } from 'react';
 import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Texte } from '@/components/ui/Texte';
@@ -15,30 +15,29 @@ const TONS: Record<Ton, { fond?: keyof ThemeColors; couleur: keyof ThemeColors }
 };
 
 interface PropsEcranEtat {
-  icone: Icone;
+  /** Icône dans son disque de couleur, ou visuel libre à sa place. */
+  icone: Icone | ReactElement;
   ton?: Ton;
   titre: string;
-  texte: string;
+  texte: ReactNode;
   /** Précision sous le texte, par exemple l'heure de déblocage. */
   note?: string;
+  /** Carte sous le texte, sur toute la largeur. */
+  carte?: ReactNode;
   /** Boutons placés en bas de l'écran. */
   children: ReactNode;
 }
 
 /** État qui occupe tout l'écran : lien introuvable, erreur, maintenance. */
-export function EcranEtat({ icone: IconeEtat, ton = 'neutre', titre, texte, note, children }: PropsEcranEtat) {
+export function EcranEtat({ icone, ton = 'neutre', titre, texte, note, carte, children }: PropsEcranEtat) {
   const styles = useStyles();
-  const { couleurs } = useTheme();
   const { top, bottom } = useSafeAreaInsets();
-  const { fond, couleur } = TONS[ton];
   return (
     <View style={[styles.ecran, { paddingTop: top, paddingBottom: Math.max(bottom, space[4]) }]}>
       <ScrollView contentContainerStyle={styles.contenu}>
         <View style={styles.contour}>
           <View style={styles.disque}>
-            <View style={[styles.centre, fond && { backgroundColor: couleurs[fond] }]}>
-              <IconeEtat size={44} color={couleurs[couleur]} weight="fill" />
-            </View>
+            {isValidElement(icone) ? icone : <IconeCentree icone={icone as Icone} ton={ton} />}
           </View>
         </View>
         <Texte variante="h1" centre accessibilityRole="header">
@@ -52,8 +51,20 @@ export function EcranEtat({ icone: IconeEtat, ton = 'neutre', titre, texte, note
             {note}
           </Texte>
         )}
+        {carte && <View style={styles.carte}>{carte}</View>}
       </ScrollView>
       <View style={styles.pied}>{children}</View>
+    </View>
+  );
+}
+
+function IconeCentree({ icone: IconeEtat, ton }: { icone: Icone; ton: Ton }) {
+  const styles = useStyles();
+  const { couleurs } = useTheme();
+  const { fond, couleur } = TONS[ton];
+  return (
+    <View style={[styles.centre, fond && { backgroundColor: couleurs[fond] }]}>
+      <IconeEtat size={44} color={couleurs[couleur]} weight="fill" />
     </View>
   );
 }
@@ -90,5 +101,6 @@ const useStyles = creerStyles(({ couleurs }) => ({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  carte: { alignSelf: 'stretch', marginTop: space[2], marginHorizontal: space.screenPadding - space[6] },
   pied: { paddingHorizontal: space.screenPadding, gap: space[2] },
 }));

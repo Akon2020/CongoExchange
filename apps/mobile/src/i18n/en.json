@@ -397,5 +397,46 @@
       "texteRetirer": "They will need to log in again. This device stays logged in."
     },
     "deconnexionAutomatique": "For your security, the app closes after {{minutes}} minutes without activity."
+  },
+  "maintenance": {
+    "titre": "Maintenance in progress",
+    "texte": "We are improving Congo Exchange.",
+    "repriseHeure": "Buying, selling, deposits and withdrawals will resume at <fort>{{reprise}}</fort>.",
+    "repriseDate": "Buying, selling, deposits and withdrawals will resume on <fort>{{reprise}}</fort>.",
+    "suspendues": "Buying, selling, deposits and withdrawals are suspended.",
+    "fonds": {
+      "titre": "Your funds are safe",
+      "texte": "Transactions already sent will be processed when service resumes."
+    },
+    "consultation": {
+      "titre": "You can still browse",
+      "texte": "Balance, activity and prices remain visible."
+    },
+    "consulter": "View my wallet",
+    "bandeau": "Maintenance in progress. Transactions are suspended.",
+    "prevue": "Maintenance scheduled on {{jour}}, from {{debut}} to {{fin}}. Transactions will be suspended.",
+    "prevueLongue": "Maintenance scheduled from {{debut}} to {{fin}}. Transactions will be suspended."
+  },
+  "miseAJour": {
+    "obligatoire": {
+      "titre": "Update required",
+      "texte": "This version of the app is no longer supported. Install the latest version to keep using your account safely.",
+      "note": "Your data and balance are kept."
+    },
+    "versions": {
+      "installee": "Your version",
+      "minimale": "Minimum version",
+      "derniere": "Latest version"
+    },
+    "store": {
+      "android": "Update on Google Play",
+      "ios": "Update on the App Store"
+    },
+    "disponible": {
+      "titre": "New version {{version}}",
+      "texte": "A new version is available."
+    },
+    "mettreAJour": "Update",
+    "plusTard": "Later"
   }
 }

@@ -19,10 +19,16 @@ const PARAMETRES = {
   'assistance.whatsapp': '',
 };
 
+/** Configuration publique, avec les réglages propres à un test. */
+export const configuration = (
+  parametres: Record<string, unknown> = {},
+  versionsMobiles: Schemas['ConfigurationPublique']['versionsMobiles'] = { android: null, ios: null },
+): Reponse => [200, { parametres: { ...PARAMETRES, ...parametres }, versionsMobiles }];
+
 export const PAYS: Schemas['ListePays'] = {
   donnees: [
-    { codeIso2: 'cd', nom: 'Congo (RDC)', indicatifTelephonique: '+243', region: 'afriqueCentrale', inscriptionsOuvertes: true },
-    { codeIso2: 'cm', nom: 'Cameroun', indicatifTelephonique: '+237', region: 'afriqueCentrale', inscriptionsOuvertes: true },
+    { codeIso2: 'cd', nom: 'Congo (RDC)', indicatifTelephonique: '+243', region: 'afriqueCentrale', codeDevise: 'CDF', inscriptionsOuvertes: true, operateurs: [] },
+    { codeIso2: 'cm', nom: 'Cameroun', indicatifTelephonique: '+237', region: 'afriqueCentrale', codeDevise: 'XAF', inscriptionsOuvertes: true, operateurs: [] },
   ],
 };
 
@@ -69,7 +75,7 @@ export const erreur = (statut: number, code: string, details: object = {}): Repo
 export function simulerApi(routes: Routes = {}): Appel[] {
   const appels: Appel[] = [];
   const toutes: Routes = {
-    'GET /v1/config/public': [200, { parametres: PARAMETRES }],
+    'GET /v1/config/public': configuration(),
     'GET /v1/pays': [200, PAYS],
     'GET /v1/compte': [200, COMPTE],
     'GET /v1/compte/securite': [200, SECURITE],

@@ -40,6 +40,7 @@ export { ProhibitIcon } from 'phosphor-react-native/src/icons/Prohibit';
 export { ShieldCheckIcon } from 'phosphor-react-native/src/icons/ShieldCheck';
 export { ShoppingCartIcon } from 'phosphor-react-native/src/icons/ShoppingCart';
 export { SignOutIcon } from 'phosphor-react-native/src/icons/SignOut';
+export { SparkleIcon } from 'phosphor-react-native/src/icons/Sparkle';
 export { SunIcon } from 'phosphor-react-native/src/icons/Sun';
 export { UserIcon } from 'phosphor-react-native/src/icons/User';
 export { WalletIcon } from 'phosphor-react-native/src/icons/Wallet';

@@ -5,6 +5,7 @@ import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import { EcranEmpile } from '@/components/metier/Ecran';
+import { BandeauMaintenance } from '@/components/metier/BandeauMaintenance';
 import { PuceLangue } from '@/components/metier/PuceLangue';
 import { TitrePage } from '@/components/metier/TitrePage';
 import { Bandeau } from '@/components/ui/Bandeau';
@@ -162,6 +163,7 @@ function FormulaireConnexion({ surResultat, surBlocage }: PropsFormulaire) {
         </>
       }
     >
+      <BandeauMaintenance />
       <Symbole taille={52} />
       <TitrePage titre={t('authentification.connexion.titre')} texte={t('authentification.connexion.texte')} />
       {erreur && <Bandeau ton="erreur" texte={erreur.message} />}

@@ -41,9 +41,9 @@ jest.mock('expo-device', () => ({ brand: null, modelName: null }));
 
 jest.mock('expo-clipboard', () => ({ setStringAsync: jest.fn(() => Promise.resolve(true)) }));
 
-// Jest n'évalue pas app.config.ts : la version est fournie ici.
+// Jest n'évalue pas app.config.ts : la version et la fiche du store sont fournies ici.
 jest.mock('expo-constants', () => ({
   ...jest.requireActual<object>('expo-constants'),
   __esModule: true,
-  default: { expoConfig: { version: '1.0.0' } },
+  default: { expoConfig: { version: '1.0.0', ios: { appStoreUrl: 'https://store.test/app' } } },
 }));

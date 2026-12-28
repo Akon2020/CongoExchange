@@ -12,10 +12,13 @@ import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import * as SystemUI from 'expo-system-ui';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import { useParametresPublics } from '@/features/configuration/useParametres';
+import { EcranMaintenance } from '@/features/configuration/EcranMaintenance';
+import { EcranMiseAJour } from '@/features/configuration/EcranMiseAJour';
+import { FeuilleMiseAJour } from '@/features/configuration/FeuilleMiseAJour';
+import { useMaintenance, useMiseAJour, useSuivreConfiguration } from '@/features/configuration/useParametres';
 import { DialogueFinSession } from '@/features/session/DialogueFinSession';
 import { EcranBienvenue } from '@/features/session/EcranBienvenue';
 import { EcranVerrou } from '@/features/session/EcranVerrou';
@@ -93,9 +96,22 @@ function Navigation() {
   const ouverte = useSession(({ etat }) => etat === 'ouverte');
   const verrouillee = useSession((etat) => etat.verrouillee);
   const bienvenue = useSession((etat) => etat.bienvenue);
-  const couverte = verrouillee || bienvenue;
-  // Les règles réglées dans le back-office, dont le délai d'inactivité, sont lues dès le lancement.
-  useParametresPublics();
+  useSuivreConfiguration();
+  const miseAJour = useMiseAJour();
+  const maintenance = useMaintenance();
+  const enMaintenance = maintenance?.type === 'enCours';
+  const [consultation, setConsultation] = useState(false);
+  // Une prochaine maintenance doit s'annoncer à nouveau.
+  if (consultation && !enMaintenance) setConsultation(false);
+
+  let couverture: ReactNode = null;
+  if (miseAJour?.type === 'obligatoire') couverture = <EcranMiseAJour {...miseAJour} />;
+  else if (verrouillee) couverture = <EcranVerrou />;
+  else if (bienvenue) couverture = <EcranBienvenue />;
+  else if (ouverte && enMaintenance && !consultation) {
+    couverture = <EcranMaintenance {...maintenance} surConsultation={() => setConsultation(true)} />;
+  }
+  const couverte = couverture !== null;
 
   return (
     <>
@@ -118,11 +134,10 @@ function Navigation() {
               <Stack.Screen name="composants" />
             </Stack.Protected>
           </Stack>
+          <FeuilleMiseAJour masquee={!ouverte || couverte} />
         </BottomSheetModalProvider>
       </View>
-      {couverte && (
-        <View style={StyleSheet.absoluteFill}>{verrouillee ? <EcranVerrou /> : <EcranBienvenue />}</View>
-      )}
+      {couverte && <View style={StyleSheet.absoluteFill}>{couverture}</View>}
     </>
   );
 }

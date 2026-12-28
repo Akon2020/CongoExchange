@@ -1,7 +1,7 @@
-import Constants from 'expo-constants';
 import * as Device from 'expo-device';
 import creerClient from 'openapi-fetch';
 import { Platform } from 'react-native';
+import { PLATEFORME, VERSION } from '@/config/application';
 import { lireEnv } from '@/config/env';
 import {
   fermerSession,
@@ -28,9 +28,8 @@ export function nommerAppareil(marque: string | null, modele: string | null): st
 function enTetes(): Record<string, string> {
   const appareil = lireAppareil();
   return {
-    'X-App-Version': Constants.expoConfig?.version ?? '0.0.0',
-    // Le navigateur, qui sert à contrôler l'interface, se présente comme l'application Android.
-    'X-Platform': Platform.OS === 'ios' ? 'ios' : 'android',
+    'X-App-Version': VERSION,
+    'X-Platform': PLATEFORME,
     'X-Device-Name': nommerAppareil(Device.brand, Device.modelName),
     ...(appareil ? { 'X-Device-Id': appareil } : {}),
   };

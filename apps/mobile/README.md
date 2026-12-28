@@ -2,7 +2,7 @@
 
 Application mobile client de Congo Exchange, pour Android et iOS.
 
-État : socle technique (phase 1.3) et comptes clients (phase 2) : présentation, inscription, connexion, mot de passe oublié, profil et sécurité. Les autres écrans métier ne sont pas développés. Les conventions et la feuille de route sont dans `CLAUDE.md`, à la racine du dépôt.
+État : socle technique (phase 1.3) et comptes clients (phase 2) : présentation, inscription, connexion, mot de passe oublié, profil et sécurité ; maintenance et mise à jour (phase 3). Les autres écrans métier ne sont pas développés. Les conventions et la feuille de route sont dans `CLAUDE.md`, à la racine du dépôt.
 
 Cette application est indépendante : elle ne communique avec les données qu'à travers l'API documentée, et n'importe aucun fichier de `apps/api` ou `apps/web`.
 
@@ -37,6 +37,8 @@ La galerie des composants s'ouvre à l'adresse `/composants`, en développement 
 - Sans réseau, une opération échoue tout de suite. Elle n'est jamais mise en attente ni renvoyée automatiquement.
 - Le jeton de rafraîchissement est dans le stockage sécurisé du système (`src/services/coffre.ts`), le jeton d'accès en mémoire seulement. `src/services/session.ts` est le seul endroit qui les manipule.
 - Après le délai d'inactivité, l'application se verrouille si la biométrie est active ; sinon elle ferme la session (`src/services/verrouillage.ts`).
+- La configuration réglée dans le back-office est lue au lancement, puis suivie par `useSuivreConfiguration`. `src/features/configuration/etats.ts` décide d'une maintenance ou d'une mise à jour à afficher.
+- L'adresse du store vient de `app.config.ts`. Celle de l'App Store (`ios.appStoreUrl`) reste à ajouter ; dans un navigateur, aucune n'est disponible et le bouton est absent.
 - Dans un navigateur (`npm run web`), la session est perdue à chaque rechargement et la biométrie est indisponible. L'API doit autoriser l'adresse dans `CORS_ORIGINES`.
 - L'ajout d'un module natif demande une nouvelle construction de l'application : une mise à jour du JavaScript ne suffit pas.
 - Les dossiers `android/` et `ios/` sont générés et non versionnés.

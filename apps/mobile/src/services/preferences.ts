@@ -13,17 +13,19 @@ interface Preferences {
   langue: Langue;
   /** Faux jusqu'à ce que la présentation du premier lancement ait été vue. */
   presentationVue: boolean;
+  /** Dernière version proposée et remise à plus tard. */
+  versionIgnoree: string | null;
   /** Vrai quand les préférences enregistrées ont été lues, ou que leur lecture a échoué. */
   pretes: boolean;
 }
 
 /** Préférences d'affichage gardées sur l'appareil. Aucune donnée personnelle ici. */
 export const usePreferences = create<Preferences>()(
-  persist((): Preferences => ({ theme: 'systeme', langue: 'fr', presentationVue: false, pretes: false }), {
+  persist((): Preferences => ({ theme: 'systeme', langue: 'fr', presentationVue: false, versionIgnoree: null, pretes: false }), {
     name: 'preferences',
     version: 1,
     storage: createJSONStorage(() => AsyncStorage),
-    partialize: ({ theme, langue, presentationVue }) => ({ theme, langue, presentationVue }),
+    partialize: ({ theme, langue, presentationVue, versionIgnoree }) => ({ theme, langue, presentationVue, versionIgnoree }),
     onRehydrateStorage: () => () => usePreferences.setState({ pretes: true }),
   }),
 );

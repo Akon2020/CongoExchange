@@ -70,12 +70,24 @@ export function LigneInformation({ visuel, libelle, valeur, fin, derniere = fals
   );
 }
 
-export function PastilleIcone({ icone: IconePastille }: { icone: Icone }) {
+const TONS_PASTILLE = {
+  neutre: { fond: 'surface2', couleur: 'text', weight: 'regular' },
+  marque: { fond: 'primarySoft', couleur: 'primaryText', weight: 'regular' },
+  succes: { fond: 'successSoft', couleur: 'success', weight: 'fill' },
+} as const;
+
+interface PropsPastille {
+  icone: Icone;
+  ton?: keyof typeof TONS_PASTILLE;
+}
+
+export function PastilleIcone({ icone: IconePastille, ton = 'neutre' }: PropsPastille) {
   const styles = useStyles();
   const { couleurs } = useTheme();
+  const { fond, couleur, weight } = TONS_PASTILLE[ton];
   return (
-    <View style={styles.pastille}>
-      <IconePastille size={20} color={couleurs.text} />
+    <View style={[styles.pastille, { backgroundColor: couleurs[fond] }]}>
+      <IconePastille size={20} color={couleurs[couleur]} weight={weight} />
     </View>
   );
 }
@@ -96,7 +108,6 @@ const useStyles = creerStyles(({ couleurs, relief }) => ({
     width: 40,
     height: 40,
     borderRadius: 12,
-    backgroundColor: couleurs.surface2,
     alignItems: 'center',
     justifyContent: 'center',
   },

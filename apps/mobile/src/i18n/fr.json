@@ -397,5 +397,46 @@
       "texteRetirer": "Ils devront se connecter à nouveau. Cet appareil reste connecté."
     },
     "deconnexionAutomatique": "Par sécurité, l'application se ferme après {{minutes}} minutes sans activité."
+  },
+  "maintenance": {
+    "titre": "Maintenance en cours",
+    "texte": "Nous améliorons Congo Exchange.",
+    "repriseHeure": "Les achats, ventes, dépôts et retraits reprendront à <fort>{{reprise}}</fort>.",
+    "repriseDate": "Les achats, ventes, dépôts et retraits reprendront le <fort>{{reprise}}</fort>.",
+    "suspendues": "Les achats, ventes, dépôts et retraits sont suspendus.",
+    "fonds": {
+      "titre": "Vos fonds sont en sécurité",
+      "texte": "Les opérations déjà envoyées seront traitées à la reprise."
+    },
+    "consultation": {
+      "titre": "Consultation possible",
+      "texte": "Solde, activité et cours restent visibles."
+    },
+    "consulter": "Consulter mon portefeuille",
+    "bandeau": "Maintenance en cours. Les opérations sont suspendues.",
+    "prevue": "Maintenance prévue {{jour}}, de {{debut}} à {{fin}}. Les opérations seront suspendues.",
+    "prevueLongue": "Maintenance prévue du {{debut}} au {{fin}}. Les opérations seront suspendues."
+  },
+  "miseAJour": {
+    "obligatoire": {
+      "titre": "Mise à jour nécessaire",
+      "texte": "Cette version de l'application n'est plus prise en charge. Installez la dernière version pour continuer à utiliser votre compte en toute sécurité.",
+      "note": "Vos données et votre solde sont conservés."
+    },
+    "versions": {
+      "installee": "Votre version",
+      "minimale": "Version minimale",
+      "derniere": "Dernière version"
+    },
+    "store": {
+      "android": "Mettre à jour sur Google Play",
+      "ios": "Mettre à jour sur l'App Store"
+    },
+    "disponible": {
+      "titre": "Nouvelle version {{version}}",
+      "texte": "Une nouvelle version est disponible."
+    },
+    "mettreAJour": "Mettre à jour",
+    "plusTard": "Plus tard"
   }
 }

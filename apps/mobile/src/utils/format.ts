@@ -11,6 +11,16 @@ export const formaterHeure = (date: Date, langue: Langue) =>
 export const formaterDate = (date: Date, langue: Langue) =>
   new Intl.DateTimeFormat(langue, { day: 'numeric', month: 'long', year: 'numeric' }).format(date);
 
+/** « dimanche 7 juin ». */
+export const formaterJour = (date: Date, langue: Langue) =>
+  new Intl.DateTimeFormat(langue, { weekday: 'long', day: 'numeric', month: 'long' }).format(date);
+
+/** « 7 juin à 02:00 ». */
+export const formaterDateHeure = (date: Date, langue: Langue) =>
+  `${new Intl.DateTimeFormat(langue, { day: 'numeric', month: 'long' }).format(date)}${langue === 'fr' ? ' à' : ','} ${formaterHeure(date, langue)}`;
+
+export const estMemeJour = (a: Date, b: Date) => a.toDateString() === b.toDateString();
+
 /** « Il y a 3 jours ». Les textes viennent des messages : le moteur mobile n'a pas `Intl.RelativeTimeFormat`. */
 export function formaterAnciennete(date: Date, t: TFunction, maintenant = Date.now()): string {
   // L'horloge du téléphone peut retarder sur celle de l'API : la durée n'est jamais négative.
