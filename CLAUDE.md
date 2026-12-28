@@ -176,7 +176,7 @@ Pilotage, opérations (file de validation, achats, ventes, dépôts, retraits, e
 | Stockage sécurisé | expo-secure-store |
 | Réseau | @react-native-community/netinfo |
 | Internationalisation | i18next, react-i18next |
-| Natif | expo-camera (KYC), expo-notifications, expo-haptics, expo-local-authentication (biométrie) |
+| Natif | expo-camera, expo-image-picker, expo-image-manipulator et expo-file-system (KYC), expo-notifications, expo-haptics, expo-local-authentication (biométrie) |
 | QR codes | react-native-qrcode-svg |
 | Tests | jest-expo, @testing-library/react-native, Maestro pour les parcours |
 
@@ -631,7 +631,7 @@ docs: met à jour la feuille de route
 
 ## 17. État actuel du développement
 
-Au 28 décembre 2026, la conception est terminée, les socles de l'API, du web et du mobile sont en place, et la phase 2 (comptes, équipe, permissions, audit) est écrite pour l'API, le web et le mobile. La phase 3 (configuration et référentiels) est écrite pour les trois applications, de même que la phase 4 (cours, marchés, registre et portefeuille), sauf les adresses de dépôt. La phase 5 (vérification d'identité et fichiers) est écrite pour l'API et le web. Le mobile a été essayé sur un téléphone Android, pas encore sur iOS.
+Au 28 décembre 2026, la conception est terminée, les socles de l'API, du web et du mobile sont en place, et la phase 2 (comptes, équipe, permissions, audit) est écrite pour l'API, le web et le mobile. La phase 3 (configuration et référentiels) est écrite pour les trois applications, de même que la phase 4 (cours, marchés, registre et portefeuille), sauf les adresses de dépôt. La phase 5 (vérification d'identité et fichiers) est écrite pour les trois applications. Le mobile a été essayé sur un téléphone Android, pas encore sur iOS.
 
 | Élément | État | Emplacement |
 | --- | --- | --- |
@@ -643,7 +643,7 @@ Au 28 décembre 2026, la conception est terminée, les socles de l'API, du web e
 | Base de données v1.0 | Schéma chargé et testé sur MySQL 8.0 dans un environnement de test, pas encore en production | `docs/base-de-donnees` |
 | `apps/api` | Socle de la phase 1.1, phase 2 (CI réussie sur Node.js 22 et 24), phase 3, phase 4 (sans les adresses de dépôt, D6) et phase 5 | `apps/api` |
 | `apps/web` | Socle de la phase 1.2, écrans de la phase 2 (CI réussie sur Node.js 22 et 24), de la phase 3, de la phase 4 et de la phase 5 | `apps/web` |
-| `apps/mobile` | Socle de la phase 1.3, écrans de la phase 2 (CI réussie sur Node.js 24, essayés sur un téléphone Android), de la phase 3 et de la phase 4 ; restent le build et l'essai iOS | `apps/mobile` |
+| `apps/mobile` | Socle de la phase 1.3, écrans de la phase 2 (CI réussie sur Node.js 24, essayés sur un téléphone Android), de la phase 3, de la phase 4 et de la phase 5 ; restent le build et l'essai iOS | `apps/mobile` |
 | Déploiement, configuration cPanel | Non commencés | |
 
 Incohérences repérées, à traiter en phase 0 :
@@ -674,11 +674,13 @@ Ceux de la phase 4 aussi : tableau de bord, marchés et favoris, détail d'une c
 
 Ceux de la phase 5 aussi : vérification d'identité du client ; file et examen des identités, liste et fiche des clients, suspension et notes internes.
 
-Côté mobile, les écrans de la phase 2 utilisent cette API : présentation, inscription, connexion, mot de passe oublié, profil, informations, sécurité (mot de passe, appareils, application d'authentification, codes de secours), déverrouillage biométrique et verrouillage après inactivité. La vérification d'identité affiche « en cours de construction ».
+Côté mobile, les écrans de la phase 2 utilisent cette API : présentation, inscription, connexion, mot de passe oublié, profil, informations, sécurité (mot de passe, appareils, application d'authentification, codes de secours), déverrouillage biométrique et verrouillage après inactivité.
 
 Ceux de la phase 3 aussi : la configuration est lue au lancement et suivie pendant l'usage ; écran et bandeaux de maintenance, mise à jour obligatoire qui bloque l'application, mise à jour proposée.
 
 Ceux de la phase 4 aussi : accueil, marchés avec recherche et favoris, détail d'une crypto, portefeuille, détail d'un actif, activité avec filtres, détail d'une opération, états hors connexion.
+
+Ceux de la phase 5 aussi : vérification d'identité avec la caméra (document et selfie), relecture et suivi de la demande.
 
 Le socle de l'API comprend : configuration validée au démarrage, connexion MySQL, migration et données de référence identiques au SQL de référence, erreurs, journaux masqués, CORS, limitation, `/health/live`, `/health/ready`, contrat OpenAPI et Swagger UI (réservés à l'équipe connectée en production).
 
@@ -706,7 +708,7 @@ Le détail, l'ordre et les dépendances sont dans la section 20.
 | Configuration et référentiels | Fait | Fait (bandeaux de maintenance) | Fait | Fait, à essayer sur un téléphone |
 | Cours et marchés | Fait (fournisseur à valider, D6) | Fait | | Fait, à essayer sur un téléphone |
 | Registre et portefeuille | Fait (adresses de dépôt à faire) | Fait (reçu et export à faire) | À faire | Fait, à essayer sur un téléphone |
-| KYC, fichiers et fiche client | Fait | Fait | Fait | À faire |
+| KYC, fichiers et fiche client | Fait | Fait | Fait | Fait, à essayer sur un téléphone |
 | Achat et vente | À faire | À faire | À faire | À faire |
 | Conversion et envoi | À faire | À faire | À faire | À faire |
 | Dépôt et retrait | À faire | À faire | À faire | À faire |
@@ -903,3 +905,4 @@ Chaque phase indique l'application concernée, ses dépendances et ses critères
 | 28/12/2026 | API : une photo d'identité est envoyée seule, puis rattachée à la demande ; sans demande, elle est effacée après 24 heures. |
 | 28/12/2026 | API : une identité n'est validée que si tous les contrôles sont cochés ; chaque lecture d'une pièce par l'équipe est inscrite dans le journal d'audit. |
 | 28/12/2026 | Base : pays d'émission du document ajouté à `verificationsIdentite`. |
+| 28/12/2026 | Mobile : une photo d'identité est réduite, débarrassée de son lieu et de sa date, puis effacée du téléphone après l'envoi ; le selfie se prend seulement dans l'application. |

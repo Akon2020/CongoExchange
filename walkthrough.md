@@ -323,6 +323,8 @@ La CI (`.github/workflows/api.yml`) réussit sur GitHub (commit `8e07c3a`).
 | Parcours contre la véritable API et une base MySQL vide | 16 réussis : un client envoie ses photos, l'équipe les ouvre et valide, le client reçoit l'email |
 | Interface | Comparée aux maquettes en clair, à 1440 et 390 |
 
+La CI (`.github/workflows/web.yml`) réussit sur GitHub avec Node.js 22 et 24 (commit `5933786`).
+
 Écrans : vérification d'identité du client (trois étapes, suivi, refus, nouveau document demandé, identité vérifiée) ; dans le back-office, file des vérifications avec son délai moyen, examen des pièces, liste des clients avec filtres et recherche, fiche d'un client (opérations, soldes, identité, connexions, notes internes, suspension). Le menu compte les identités à vérifier.
 
 Écarts avec les maquettes, à valider :
@@ -335,6 +337,28 @@ La CI (`.github/workflows/api.yml`) réussit sur GitHub (commit `8e07c3a`).
 - Liste des clients : la ligne entière ouvre la fiche, à la place du bouton « ... ».
 - Fiche d'un client : les notes internes sont dans leur carte, sans onglet en double ; pas de risque (D19), ni « Envoyer un message » (phase 7) ; les opérations n'ont pas encore de lien (phase 6).
 - Pas d'export des clients (phase 7) ; les avatars des clients sont d'une seule couleur.
+
+### Vérification d'identité, côté mobile (phase 5)
+
+| Élément | Vérification exécutée le 28 décembre 2026 |
+| --- | --- |
+| Lint, types, tokens | Réussis |
+| Tests | 132 réussis, dont 10 pour cette phase : envoi complet, passeport, reprise, galerie, photo illisible, demande échouée puis reprise, caméra refusée, refus, identité vérifiée, profil |
+| JavaScript d'Android et d'iOS | Compilé (`npm run bundle`) |
+| Interface | 9 écrans et états comparés aux maquettes dans un navigateur, 412 x 915, clair et sombre, avec une API et une caméra simulées |
+
+Écrans : présentation, choix du document et de son pays d'émission, photo du recto et du verso (ou de la page du passeport) puis selfie, relecture de chaque photo, suivi de la demande, refus ou nouveau document demandé, identité vérifiée. Le profil et l'accueil montrent une vérification en cours.
+
+Chaque photo est réduite à 2 000 pixels et réécrite en JPEG, ce qui retire le lieu et la date de prise de vue, puis envoyée dès qu'elle est acceptée. Envoyée, reprise ou abandonnée, elle est effacée du téléphone. Après un échec de la demande, les photos déjà reçues ne repartent pas.
+
+Non vérifié : la vraie caméra et la galerie sur un téléphone. Quatre modules natifs ont été ajoutés (`expo-camera`, `expo-file-system`, `expo-image-manipulator`, `expo-image-picker`) : l'application de développement installée ne les contient pas, il faut un nouveau build.
+
+Écarts avec les maquettes, à valider :
+
+- Les promesses « en 2 minutes » et « souvent en 1 h » sont retirées ; le délai affiché est celui du back-office (`kyc.delaiCibleHeures`).
+- Le selfie se prend seulement dans l'application, comme l'annonce la présentation : pas de bouton de galerie, ni de lampe.
+- La relecture d'une photo, la caméra refusée ou indisponible, le refus et l'identité vérifiée n'ont pas de maquette : ils reprennent les composants existants.
+- La consigne « Cadrez toute la carte » devient « Cadrez tout le document », valable aussi pour un passeport ou un permis.
 
 ### Éléments techniques configurés
 
@@ -369,7 +393,7 @@ Les chemins cités dans `docs/design/INDEX.md`, `docs/design/04-ecrans-web/INDEX
 - Aucun serveur d'envoi d'emails n'est choisi (D16) : en développement, les emails sont écrits dans `apps/api/tmp/courriels`.
 - Maquettes au format Android uniquement ; adaptations iOS à définir (D9).
 - `npm audit` signale 7 vulnérabilités modérées dans les dépendances de Sequelize 6 et sequelize-cli (`uuid`, `minimatch`) ; la seule correction proposée est un retour à d'anciennes versions.
-- Mobile : `npm audit` signale 24 vulnérabilités (22 modérées, 2 élevées) dans les outils de test et de build et dans l'analyse CSS de `react-native-svg`, que l'application n'utilise pas ; la seule correction proposée est un retour à d'anciennes versions majeures.
+- Mobile : `npm audit` signale 29 vulnérabilités (22 modérées, 7 élevées) dans les outils de test et de build et dans l'analyse CSS de `react-native-svg`, que l'application n'utilise pas ; la seule correction proposée est un retour à d'anciennes versions majeures.
 - Des fichiers générés par les outils dans `apps/mobile` contredisent la règle d'identité neutre : ils sont exclus de Git sur ce poste. Côté web, leur génération est désactivée dans `next.config.ts`.
 - La page 404 du web s'affiche après le chargement du JavaScript ; le statut HTTP 404 est correct.
 - Décisions restantes de `CLAUDE.md` (annexe A) en attente, dont la visibilité du dépôt GitHub (D13).
@@ -379,7 +403,7 @@ Les chemins cités dans `docs/design/INDEX.md`, `docs/design/04-ecrans-web/INDEX
 
 ## B. Travail en cours
 
-Phase 5 (vérification d'identité et fichiers) : l'API et le web sont écrits et testés ; restent les écrans du mobile.
+Phase 5 (vérification d'identité et fichiers) : l'API, le web et le mobile sont écrits et testés ; restent l'essai de la caméra sur un téléphone, la validation des écarts avec les maquettes et les décisions D5, D18 et D19.
 
 Phase 4 (cours, marchés, registre et portefeuille) : l'API, le web et le mobile sont écrits et testés ; restent les adresses de dépôt (D6), le choix du fournisseur de cours (D6), l'essai du mobile sur un téléphone et la validation des écarts avec les maquettes.
 
@@ -443,8 +467,8 @@ API et web en place. Pour terminer le mobile (1.3) :
 
 | Tâche | Prérequis | Résultat attendu |
 | --- | --- | --- |
-| Valider les écarts du web avec les maquettes | Retour du propriétaire | Écarts acceptés ou corrigés |
-| Écrans du mobile | API en place | Photos du document et du selfie avec la caméra, suivi de la demande |
+| Valider les écarts du web et du mobile avec les maquettes | Retour du propriétaire | Écarts acceptés ou corrigés |
+| Essayer la vérification d'identité sur un téléphone | Nouveau build Android de développement | Caméra, lampe, galerie et envoi contrôlés |
 | Confirmer le stockage des fichiers (D5) | Retour du propriétaire, informations de l'hébergeur | Dossier privé et sauvegardé, ou stockage objet |
 | Fixer la conservation des pièces (D18) et la règle de risque (D19) | Retour du propriétaire et du service juridique | Valeurs inscrites dans les paramètres |
 
@@ -481,3 +505,4 @@ API et web en place. Pour terminer le mobile (1.3) :
 | 28/12/2026 | Mobile de la phase 4 : accueil, marchés, détail d'une crypto, portefeuille, activité et détail d'une opération, états hors connexion. |
 | 28/12/2026 | API de la phase 5 : fichiers chiffrés, vérification d'identité (photos, demande, examen, décision), liste et fiche des clients, suspension, notes internes. |
 | 28/12/2026 | Web de la phase 5 : vérification d'identité du client, file et examen des identités, liste et fiche des clients, suspension, notes internes. |
+| 28/12/2026 | Mobile de la phase 5 : vérification d'identité avec la caméra (document et selfie), relecture, envoi et suivi de la demande. |
