@@ -50,6 +50,9 @@ const schemaEnv = z
     SMTP_UTILISATEUR: texteObligatoire.optional(),
     SMTP_MOT_DE_PASSE: z.string().optional(),
     SMTP_EXPEDITEUR: texteObligatoire.optional(),
+    /** Source des cours des cryptos. Absent : aucun cours n'est relevé. */
+    COURS_FOURNISSEUR: z.enum(['coingecko']).optional(),
+    COURS_CLE_API: texteObligatoire.optional(),
     NIVEAU_JOURNAL: z
       .enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'])
       .default('info'),

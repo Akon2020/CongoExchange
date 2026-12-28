@@ -4,7 +4,7 @@ import { Sequelize, type QueryInterface } from 'sequelize';
 import request from 'supertest';
 import { creerApp } from '../../../src/app';
 import { chargerEnv } from '../../../src/config/env';
-import { creerContexte } from '../../../src/contexte';
+import { creerContexte, type Remplacements } from '../../../src/contexte';
 import { creerJournal } from '../../../src/lib/journal';
 import { calculerTotp, pasTotp } from '../../../src/lib/totp';
 import type { z } from '../../../src/lib/zod';
@@ -15,7 +15,7 @@ interface Migration {
 }
 
 /** Crée une base propre au fichier de test, avec les migrations et les données de référence. */
-export async function preparerApi(suffixe: string) {
+export async function preparerApi(suffixe: string, remplacements: Remplacements = {}) {
   const env = chargerEnv();
   if (!env.BD_NOM.includes('test')) {
     throw new Error('BD_NOM doit contenir « test » : ces tests suppriment et recréent des bases.');
@@ -47,6 +47,7 @@ export async function preparerApi(suffixe: string) {
     { ...env, BD_NOM: base, LIMITE_AUTHENTIFICATION_PAR_MINUTE: 10_000, LIMITE_REQUETES_PAR_MINUTE: 10_000 },
     creerJournal({ NIVEAU_JOURNAL: 'silent' }),
     {
+      ...remplacements,
       transporteur: (email) => {
         emails.push(email);
         return Promise.resolve({ idExterne: 'essai' });

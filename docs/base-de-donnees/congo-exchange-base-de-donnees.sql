@@ -135,6 +135,7 @@ CREATE TABLE `cryptomonnaies` (
   `depotActif` TINYINT(1) NOT NULL DEFAULT 0 COMMENT 'Dépôt possible.',
   `retraitActif` TINYINT(1) NOT NULL DEFAULT 0 COMMENT 'Retrait possible.',
   `ordreAffichage` SMALLINT UNSIGNED NOT NULL DEFAULT 0 COMMENT 'Ordre dans les listes.',
+  `identifiantCours` VARCHAR(60) NULL COMMENT 'Identifiant de la crypto chez le fournisseur de cours. Vide : cours non suivi.',
   `dateCreation` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT 'Date de création de la ligne (UTC).',
   `dateModification` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3) COMMENT 'Date de la dernière modification (UTC).',
   PRIMARY KEY (`idCrypto`),
@@ -191,6 +192,9 @@ CREATE TABLE `coursCrypto` (
   `variation24h` DECIMAL(6,3) NULL COMMENT 'Variation sur 24 heures, en pourcentage.',
   `volume24hUsd` DECIMAL(24,2) NULL COMMENT 'Volume échangé sur 24 heures.',
   `capitalisationUsd` DECIMAL(24,2) NULL COMMENT 'Capitalisation de marché.',
+  `plusHaut24hUsd` DECIMAL(36,18) NULL COMMENT 'Prix le plus haut sur 24 heures.',
+  `plusBas24hUsd` DECIMAL(36,18) NULL COMMENT 'Prix le plus bas sur 24 heures.',
+  `rangCapitalisation` INT UNSIGNED NULL COMMENT 'Rang mondial par capitalisation.',
   `dateCours` DATETIME(3) NOT NULL COMMENT 'Date du cours.',
   PRIMARY KEY (`idCours`),
   KEY `idxCoursCryptoIdCryptoDateCours` (`idCrypto`, `dateCours`)
@@ -634,7 +638,7 @@ CREATE TABLE `comptesRegistre` (
   `dateCreation` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT 'Date de création de la ligne (UTC).',
   `dateModification` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3) COMMENT 'Date de la dernière modification (UTC).',
   PRIMARY KEY (`idCompteRegistre`),
-  UNIQUE KEY `uqComptesRegistreTypeIdUtilisateurIdCryptoCodeDevise` (`type`, `idUtilisateur`, `idCrypto`, `codeDevise`),
+  UNIQUE KEY `uqComptesRegistreIdentite` (`type`, (COALESCE(`idUtilisateur`, 0)), (COALESCE(`idCrypto`, 0)), (COALESCE(`codeDevise`, '')), (COALESCE(`idCompteMarchand`, 0)), (COALESCE(`idAdresseReserve`, 0))),
   CONSTRAINT `chkComptesRegistre1` CHECK ((idCrypto IS NULL) <> (codeDevise IS NULL))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
   COMMENT='Comptes du registre : soldes des clients, réserves de la plateforme, revenus de frais.';
@@ -1966,6 +1970,23 @@ UPDATE `modelesMessages` SET `variables` = '["prenom", "motif"]' WHERE `code` = 
 UPDATE `modelesMessages` SET `variables` = '["prenom", "lien", "minutes"]' WHERE `code` = 'reinitialisationMotDePasse';
 UPDATE `modelesMessages` SET `variables` = '["prenom"]' WHERE `code` = 'motDePasseModifie';
 UPDATE `modelesMessages` SET `variables` = '["prenom", "invitant", "role", "lien", "heures"]' WHERE `code` = 'invitationEquipe';
+
+-- Cours des cryptos et tâches qui les tiennent à jour.
+UPDATE `cryptomonnaies` SET `identifiantCours` = 'tether' WHERE `symbole` = 'USDT';
+UPDATE `cryptomonnaies` SET `identifiantCours` = 'bitcoin' WHERE `symbole` = 'BTC';
+UPDATE `cryptomonnaies` SET `identifiantCours` = 'ethereum' WHERE `symbole` = 'ETH';
+UPDATE `cryptomonnaies` SET `identifiantCours` = 'binancecoin' WHERE `symbole` = 'BNB';
+UPDATE `cryptomonnaies` SET `identifiantCours` = 'solana' WHERE `symbole` = 'SOL';
+UPDATE `cryptomonnaies` SET `identifiantCours` = 'tron' WHERE `symbole` = 'TRX';
+
+-- Le cron de l'hébergement ne descend pas sous la minute.
+UPDATE `tachesPlanifiees` SET `frequence` = '* * * * *' WHERE `code` = 'cours.actualiser';
+INSERT INTO `tachesPlanifiees` (`code`, `description`, `frequence`) VALUES
+('cours.alleger', 'Réduit l''historique des cours : un par heure, puis un par jour', '15 3 * * *');
+
+-- Met en série l'ouverture des comptes du registre.
+INSERT INTO `verrous` (`code`) VALUES
+('registre');
 
 SET FOREIGN_KEY_CHECKS = 1;
 

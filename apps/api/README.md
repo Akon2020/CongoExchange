@@ -2,7 +2,7 @@
 
 API de Congo Exchange : seul point d'accès à la base MySQL et aux règles métier, utilisée par `apps/web` et `apps/mobile`.
 
-État : socle technique (phase 1.1), comptes clients, équipe, permissions et journal d'audit (phase 2). Les conventions et la feuille de route sont dans `CLAUDE.md`, à la racine du dépôt.
+État : socle technique (phase 1.1), comptes clients, équipe, permissions et journal d'audit (phase 2), configuration et référentiels (phase 3), registre, cours, marchés, portefeuille et activité (phase 4, sans les adresses de dépôt). Les conventions et la feuille de route sont dans `CLAUDE.md`, à la racine du dépôt.
 
 ## Démarrer
 
@@ -26,6 +26,7 @@ Sans `SMTP_HOTE`, les emails (codes, liens) sont écrits dans `tmp/courriels` au
 | `npm test` | Tous les tests ; `test:unitaires` ne demande pas de base de données |
 | `npm run docs:check` | Vérifie que chaque route est documentée, et inversement |
 | `npm run db:migrate`, `npm run db:seed` | Applique les migrations et les données de référence compilées (après `npm run build`) |
+| `npm run tache -- <code>` | Lance une tâche planifiée (après `npm run build`) |
 | `npm run secrets:generer` | Affiche trois secrets neufs pour `.env` ou cPanel |
 | `npm run equipe:creer-super-admin` | Invite le premier Super administrateur (après `npm run build`) |
 | `npm run db:migrate:undo`, `npm run db:seed:undo:all` | Annule (refusé en production pour le schéma initial et les données de référence) |
@@ -33,6 +34,22 @@ Sans `SMTP_HOTE`, les emails (codes, liens) sont écrits dans `tmp/courriels` au
 ## Tests d'intégration
 
 Ils lisent `.env.test` ou les variables d'environnement. `BD_NOM` doit contenir « test » : les bases dont le nom commence par `<BD_NOM>_` sont supprimées et recréées à chaque lancement, et le compte MySQL doit pouvoir créer des bases. Ils comparent le résultat des migrations au schéma de référence `docs/base-de-donnees/congo-exchange-base-de-donnees.sql`.
+
+## Tâches planifiées
+
+En production, cron lance `node dist/jobs/lancer.js <code>` depuis le dossier de l'API. Le code de sortie vaut 1 en cas d'échec ; chaque exécution est notée dans `executionsTaches` pendant 30 jours. Deux exécutions de la même tâche ne se chevauchent pas.
+
+| Code | Fréquence | Rôle |
+| --- | --- | --- |
+| `cours.actualiser` | `* * * * *` | Relève les cours chez le fournisseur choisi par `COURS_FOURNISSEUR` |
+| `cours.alleger` | `15 3 * * *` | Garde un cours par heure après 2 jours, un par jour après 100 jours |
+| `registre.verifierSoldes` | `30 3 * * *` | Échoue si un solde ne se retrouve pas à partir des écritures ; ne corrige rien |
+
+Les autres tâches de la table `tachesPlanifiees` arrivent avec leur module. `estActive` à 0 suspend une tâche.
+
+## Registre
+
+Tout mouvement d'argent passe par `ServiceRegistre.enregistrer`, dans la transaction de l'opération : il refuse un mouvement déséquilibré, verrouille les comptes, refuse un solde client négatif et met `soldesComptes` à jour. Un solde vaut les crédits moins les débits : positif sur un compte client, négatif sur un compte de réserve.
 
 ## Sessions
 

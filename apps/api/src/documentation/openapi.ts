@@ -5,7 +5,10 @@ import { COOKIES } from '../modules/auth/cookies';
 import { documenterCompte } from '../modules/compte/compte.docs';
 import { documenterConfiguration } from '../modules/configuration/configuration.docs';
 import { documenterGestion } from '../modules/configuration/gestion.docs';
+import { documenterCours } from '../modules/cours/cours.docs';
 import { documenterEquipe } from '../modules/equipe/equipe.docs';
+import { documenterOperations } from '../modules/operations/operations.docs';
+import { documenterPortefeuille } from '../modules/portefeuille/portefeuille.docs';
 import { documenterSante } from '../modules/sante/sante.docs';
 
 /** Chaque module ajoute ici la fonction qui décrit ses routes. */
@@ -13,6 +16,9 @@ const documentations = [
   documenterSante,
   documenterConfiguration,
   documenterGestion,
+  documenterCours,
+  documenterPortefeuille,
+  documenterOperations,
   documenterAuth,
   documenterCompte,
   documenterEquipe,

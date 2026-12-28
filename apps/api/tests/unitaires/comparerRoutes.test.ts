@@ -37,7 +37,7 @@ describe('accès aux routes', () => {
     METHODES.filter((methode) => operations[methode]?.security).map((methode) => ({ methode, chemin })),
   );
   // Toute route absente de cette liste doit exiger une session.
-  const PUBLIQUES = /^\/(health\/|v1\/config\/public$|v1\/(pays|devises|cryptos|niveaux-verification)$|v1\/auth\/|v1\/equipe\/auth\/)/;
+  const PUBLIQUES = /^\/(health\/|v1\/config\/public$|v1\/(pays|devises|cryptos|niveaux-verification)$|v1\/marches(\/|$)|v1\/auth\/|v1\/equipe\/auth\/)/;
 
   it('documente une session pour chaque route privée', () => {
     const chemins = Object.keys(genererDocument().paths ?? {}).filter((chemin) => !PUBLIQUES.test(chemin));

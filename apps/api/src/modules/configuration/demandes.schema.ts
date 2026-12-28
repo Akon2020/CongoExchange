@@ -103,6 +103,11 @@ export const CHAMPS_CREATION = {
     symbole: z.string().regex(/^[A-Z0-9]{2,10}$/, 'Symbole en majuscules attendu (USDT)'),
     nom: texte(60),
     decimales: z.number().int().min(0).max(18),
+    identifiantCours: z
+      .string()
+      .regex(/^[a-z0-9-]{1,60}$/, 'Identifiant du fournisseur de cours attendu (bitcoin)')
+      .nullable()
+      .default(null),
   }),
   reseaux: z.strictObject({
     code: z.string().regex(/^[A-Z0-9]{2,20}$/, 'Code en majuscules attendu (TRC20)'),

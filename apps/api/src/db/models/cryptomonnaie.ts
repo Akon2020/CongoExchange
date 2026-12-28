@@ -18,6 +18,7 @@ export class Cryptomonnaie extends Model<InferAttributes<Cryptomonnaie>, InferCr
   declare depotActif: CreationOptional<boolean>;
   declare retraitActif: CreationOptional<boolean>;
   declare ordreAffichage: CreationOptional<number>;
+  declare identifiantCours: CreationOptional<string | null>;
   declare dateCreation: CreationOptional<Date>;
   declare dateModification: CreationOptional<Date>;
 }
@@ -34,6 +35,7 @@ export function initialiserCryptomonnaie(sequelize: Sequelize): void {
       depotActif: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
       retraitActif: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
       ordreAffichage: { type: DataTypes.SMALLINT.UNSIGNED, allowNull: false, defaultValue: 0 },
+      identifiantCours: DataTypes.STRING(60),
       dateCreation: DataTypes.DATE(3),
       dateModification: DataTypes.DATE(3),
     },

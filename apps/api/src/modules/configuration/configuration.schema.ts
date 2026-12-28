@@ -160,6 +160,7 @@ export const schemaCryptosGestion = liste(
   crypto.extend({
     idCrypto: champIdentifiant,
     ordreAffichage: z.number().int(),
+    identifiantCours: z.string().nullable(),
     reseaux: z.array(
       reseau.extend({
         idCryptoReseau: champIdentifiant,

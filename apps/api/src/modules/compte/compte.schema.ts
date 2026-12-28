@@ -1,5 +1,13 @@
-import { champCodeTotp, champDate, champIdentifiant, champJeton, champMotDePasse } from '../../lib/champs';
+import {
+  champCodeTotp,
+  champDate,
+  champIdentifiant,
+  champJeton,
+  champLangue,
+  champMotDePasse,
+} from '../../lib/champs';
 import { z } from '../../lib/zod';
+import { champDevise } from '../portefeuille/portefeuille.schema';
 
 export const parametresSession = z.object({ idSession: champIdentifiant });
 
@@ -22,6 +30,12 @@ export const corpsReglagesSecurite = z
   .partial()
   .refine((valeurs) => Object.keys(valeurs).length > 0, 'Indiquez au moins un réglage')
   .openapi('ReglagesSecurite');
+
+export const corpsPreferences = z
+  .object({ langue: champLangue, codeDeviseAffichage: champDevise, theme: z.enum(['systeme', 'clair', 'sombre']) })
+  .partial()
+  .refine((valeurs) => Object.keys(valeurs).length > 0, 'Indiquez au moins une préférence')
+  .openapi('Preferences');
 
 export const schemaEtatSecurite = z
   .object({

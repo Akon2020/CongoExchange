@@ -196,6 +196,7 @@ export class ServiceConsultation {
       depotActif: c.depotActif,
       retraitActif: c.retraitActif,
       ordreAffichage: c.ordreAffichage,
+      identifiantCours: c.identifiantCours,
       reseaux: (liensParCrypto.get(c.idCrypto) ?? []).map((lien) => ({
         idCryptoReseau: lien.idCryptoReseau,
         idReseau: lien.idReseau,

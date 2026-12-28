@@ -19,15 +19,24 @@ import { ServiceConfiguration } from './modules/configuration/configuration.serv
 import { ServiceConsultation } from './modules/configuration/consultation.service';
 import { ServiceModelesMessages } from './modules/configuration/modelesMessages.service';
 import { ServiceModifications } from './modules/configuration/modifications.service';
+import { ServiceCours } from './modules/cours/cours.service';
+import { creerFournisseurCours, type FournisseurCours } from './modules/cours/fournisseurCours';
+import { ServiceMarches } from './modules/cours/marches.service';
 import { ServiceAuthEquipe } from './modules/equipe/equipeAuth.service';
 import { ServiceInvitations } from './modules/equipe/invitations.service';
 import { ServiceMembres } from './modules/equipe/membres.service';
 import { ServicePermissions } from './modules/equipe/permissions.service';
 import { creerTransporteur, Messagerie, type Transporteur } from './modules/notifications/messagerie';
+import { ServiceLectureOperations } from './modules/operations/lectureOperations.service';
+import { ServicePortefeuille } from './modules/portefeuille/portefeuille.service';
+import { controlerRegistre } from './modules/registre/controlerRegistre';
+import { ServiceRegistre } from './modules/registre/registre.service';
+import { ServiceTaches } from './modules/taches/taches.service';
 
 export interface Remplacements {
   verifierBase?: () => Promise<void>;
   transporteur?: Transporteur;
+  fournisseurCours?: FournisseurCours;
 }
 
 /** Assemble les services. Aucune connexion n'est ouverte avant la première requête SQL. */
@@ -47,6 +56,10 @@ export function creerContexte(env: Env, journal: Journal, remplacements: Remplac
   const doubleAuthentification = new ServiceDoubleAuthentification(coffre);
   const permissions = new ServicePermissions();
   const invitations = new ServiceInvitations(sequelize, configuration, messagerie, audit, env.URL_WEB);
+  const consultation = new ServiceConsultation(sequelize);
+  const registre = new ServiceRegistre(sequelize);
+  const cours = new ServiceCours(sequelize, remplacements.fournisseurCours ?? creerFournisseurCours(env));
+  const marches = new ServiceMarches(cours);
 
   return {
     env,
@@ -60,7 +73,18 @@ export function creerContexte(env: Env, journal: Journal, remplacements: Remplac
     invitations,
     verifierBase: remplacements.verifierBase ?? (() => verifierConnexion(sequelize)),
     lectureAudit: new ServiceLectureAudit(),
-    consultation: new ServiceConsultation(sequelize),
+    consultation,
+    registre,
+    cours,
+    marches,
+    portefeuille: new ServicePortefeuille(consultation, marches, registre),
+    lectureOperations: new ServiceLectureOperations(sequelize),
+    /** Une tâche absente d'ici n'est pas encore écrite, même si elle est prévue en base. */
+    tachesPlanifiees: new ServiceTaches(sequelize, journal, {
+      'cours.actualiser': () => cours.actualiser(),
+      'cours.alleger': () => cours.alleger(),
+      'registre.verifierSoldes': () => controlerRegistre(registre),
+    }),
     modifications: new ServiceModifications(sequelize, configuration, permissions, audit),
     modelesMessages: new ServiceModelesMessages(sequelize, messagerie, audit),
     auth: new ServiceAuth(

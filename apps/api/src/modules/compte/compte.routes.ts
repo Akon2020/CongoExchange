@@ -3,11 +3,11 @@ import type { Contexte } from '../../contexte';
 import { Pays, Utilisateur } from '../../db/models';
 import { masquerEmail } from '../../lib/masquage';
 import { sessionDe, type Gardes } from '../../middlewares/authentification';
-import { corpsReglagesSecurite } from './compte.schema';
+import { corpsPreferences, corpsReglagesSecurite } from './compte.schema';
 import { creerControleurSecurite } from './securite.controller';
 
 export function creerRouteurCompte(contexte: Contexte, { client }: Gardes, limite: RequestHandler): Router {
-  const { securite, configuration } = contexte;
+  const { securite, configuration, portefeuille } = contexte;
   const controleur = creerControleurSecurite(contexte);
   const routeur = Router();
 
@@ -25,7 +25,7 @@ export function creerRouteurCompte(contexte: Contexte, { client }: Gardes, limit
     });
   };
 
-  routeur.get('/', client, async (req, res) => {
+  const lireCompte = async (req: Request, res: Response) => {
     const utilisateur = await Utilisateur.findByPk(sessionDe(req).titulaire.id, { rejectOnEmpty: true });
     const pays = await Pays.findByPk(utilisateur.idPays, { rejectOnEmpty: true });
     const { prenom, nom, email, telephone, niveauVerification, codeParrainage, dateInscription } = utilisateur;
@@ -44,6 +44,14 @@ export function creerRouteurCompte(contexte: Contexte, { client }: Gardes, limit
       theme,
       dateInscription,
     });
+  };
+
+  routeur.get('/', client, lireCompte);
+  routeur.patch('/preferences', client, async (req, res) => {
+    const valeurs = corpsPreferences.parse(req.body);
+    if (valeurs.codeDeviseAffichage) await portefeuille.verifierDevise(valeurs.codeDeviseAffichage);
+    await Utilisateur.update(valeurs, { where: { idUtilisateur: sessionDe(req).titulaire.id } });
+    await lireCompte(req, res);
   });
   routeur.get('/securite', client, lireSecurite);
   routeur.patch('/securite', client, async (req, res) => {

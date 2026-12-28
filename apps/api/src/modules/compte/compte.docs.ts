@@ -4,6 +4,7 @@ import {
   corpsActivationTotp,
   corpsConfirmation,
   corpsMotDePasse,
+  corpsPreferences,
   corpsReglagesSecurite,
   parametresSession,
   schemaCodesSecours,
@@ -86,6 +87,14 @@ export function documenterCompte(registre: OpenAPIRegistry): void {
     resume: 'Lit le compte connecté',
     acces: 'client',
     succes: { description: 'Compte.', schema: schemaCompte },
+  });
+  decrire({
+    methode: 'patch',
+    chemin: '/preferences',
+    resume: "Modifie la langue, la devise d'affichage ou le thème",
+    acces: 'client',
+    corps: corpsPreferences,
+    succes: { description: 'Compte à jour.', schema: schemaCompte },
   });
   decrire({
     methode: 'get',
