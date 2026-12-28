@@ -53,6 +53,14 @@ describe('validerEnv', () => {
     expect(() => validerEnv({ ...valide, [nom]: valeur })).toThrow(new RegExp(nom));
   });
 
+  it.each(['fichiers', '/home/compte/public_html/fichiers', '/home/compte/www', undefined])(
+    'refuse en production le dossier de fichiers « %s »',
+    (dossier) => {
+      const valider = () => validerEnv({ ...valide, NODE_ENV: 'production', STOCKAGE_DOSSIER: dossier });
+      expect(valider).toThrow(/STOCKAGE_DOSSIER/);
+    },
+  );
+
   it("exige un serveur d'envoi des emails en production", () => {
     expect(() => validerEnv({ ...valide, NODE_ENV: 'production' })).toThrow(/SMTP_HOTE : variable manquante/);
   });

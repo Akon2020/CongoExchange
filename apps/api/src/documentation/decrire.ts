@@ -1,5 +1,6 @@
 import type { OpenAPIRegistry, ResponseConfig, RouteConfig } from '@asteasolutions/zod-to-openapi';
-import type { z } from '../lib/zod';
+import { TYPES_IMAGE } from '../lib/images';
+import { z } from '../lib/zod';
 import { reponseJson, schemaErreur } from './schemas';
 
 const ERREURS = {
@@ -8,6 +9,7 @@ const ERREURS = {
   404: 'Ressource introuvable.',
   409: "Conflit avec l'état actuel.",
   410: 'Code, lien ou étape expiré.',
+  413: 'Contenu trop volumineux.',
   422: 'Informations invalides.',
   429: 'Trop de requêtes, trop de codes ou compte bloqué.',
   503: 'Service indisponible.',
@@ -22,16 +24,22 @@ interface Route {
   acces?: 'client' | 'equipe';
   permission?: string;
   corps?: z.ZodType;
+  /** Le corps ou la réponse est une image, et non du JSON. */
+  image?: 'corps' | 'reponse';
   parametres?: z.ZodObject;
   requete?: z.ZodObject;
   succes: { statut?: number; description: string; schema?: z.ZodType };
   erreurs?: (keyof typeof ERREURS)[];
 }
 
+const contenuImage = Object.fromEntries(
+  TYPES_IMAGE.map((type) => [type, { schema: z.string().openapi({ format: 'binary' }) }]),
+);
+
 /** Décrit une route sous un préfixe et une étiquette, avec ses erreurs au format commun. */
 export function creerDescripteur(registre: OpenAPIRegistry, prefixe: string, etiquette: string) {
   return (route: Route): void => {
-    const { acces, permission, corps, parametres, requete, succes } = route;
+    const { acces, permission, corps, image, parametres, requete, succes } = route;
     const erreurs = new Set<keyof typeof ERREURS>([429, ...(route.erreurs ?? [])]);
     if (acces) erreurs.add(401);
     if (permission) erreurs.add(403);
@@ -39,7 +47,7 @@ export function creerDescripteur(registre: OpenAPIRegistry, prefixe: string, eti
     const responses: Record<number, ResponseConfig> = {
       [succes.statut ?? 200]: succes.schema
         ? reponseJson(succes.description, succes.schema)
-        : { description: succes.description },
+        : { description: succes.description, ...(image === 'reponse' ? { content: contenuImage } : {}) },
     };
     for (const statut of erreurs) responses[statut] = reponseJson(ERREURS[statut], schemaErreur);
 
@@ -55,6 +63,7 @@ export function creerDescripteur(registre: OpenAPIRegistry, prefixe: string, eti
       ...(acces ? { security: [{ [`jeton-${acces}`]: [] }, { [`cookie-${acces}`]: [] }] } : {}),
       request: {
         ...(corps ? { body: { required: true, content: { 'application/json': { schema: corps } } } } : {}),
+        ...(image === 'corps' ? { body: { required: true, content: contenuImage } } : {}),
         ...(parametres ? { params: parametres } : {}),
         ...(requete ? { query: requete } : {}),
       },

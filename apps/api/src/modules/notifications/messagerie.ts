@@ -57,7 +57,14 @@ const remplir = (texte: string, variables: Record<string, string>) =>
   });
 
 interface Envoi {
-  modele: 'codeVerification' | 'reinitialisationMotDePasse' | 'motDePasseModifie' | 'invitationEquipe';
+  modele:
+    | 'codeVerification'
+    | 'reinitialisationMotDePasse'
+    | 'motDePasseModifie'
+    | 'invitationEquipe'
+    | 'identiteValidee'
+    | 'identiteRefusee'
+    | 'identiteDocumentDemande';
   destinataire: string;
   langue: string;
   variables: Record<string, string>;

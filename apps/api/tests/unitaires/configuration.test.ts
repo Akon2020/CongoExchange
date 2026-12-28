@@ -6,7 +6,7 @@ import { corpsDemande, variablesDe } from '../../src/modules/configuration/deman
 import { GROUPES, PARAMETRES, trouverIncoherence } from '../../src/modules/configuration/parametres';
 
 const DOSSIER = join(__dirname, '../../src/db/seeders/sql');
-const lignes = ['20261227090000-donnees-reference.sql', '20261227150000-donnees-identite.sql'].flatMap((nom) => [
+const lignes = ['20261227090000-donnees-reference.sql', '20261227150000-donnees-identite.sql', '20261228150000-donnees-verification.sql'].flatMap((nom) => [
   ...readFileSync(join(DOSSIER, nom), 'utf8').matchAll(
     /^\('([a-z]\w*(?:\.\w+)+)', '(.*?)', '(?:nombre|texte|booleen|duree|montant|pourcentage)', (?:NULL|'[^']*'), '(\w+)'/gm,
   ),

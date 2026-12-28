@@ -1,9 +1,11 @@
+import { resolve } from 'node:path';
 import type { Sequelize } from 'sequelize';
 import type { Env } from './config/env';
 import { creerConnexion, verifierConnexion } from './db/connexion';
 import { initialiserModeles } from './db/models';
 import { Coffre } from './lib/chiffrement';
 import type { Journal } from './lib/journal';
+import { StockageDossier, type Stockage } from './lib/stockage';
 import { TachesDeFond } from './lib/tachesDeFond';
 import { ServiceAudit } from './modules/audit/audit.service';
 import { ServiceLectureAudit } from './modules/audit/lectureAudit.service';
@@ -14,6 +16,7 @@ import { ServiceDoubleAuthentification } from './modules/auth/doubleAuthentifica
 import { ServiceMotsDePasse } from './modules/auth/motsDePasse.service';
 import { ServiceSessions } from './modules/auth/sessions.service';
 import { ServiceTentatives } from './modules/auth/tentatives.service';
+import { ServiceClients } from './modules/clients/clients.service';
 import { ServiceSecuriteCompte } from './modules/compte/compte.service';
 import { ServiceConfiguration } from './modules/configuration/configuration.service';
 import { ServiceConsultation } from './modules/configuration/consultation.service';
@@ -26,6 +29,9 @@ import { ServiceAuthEquipe } from './modules/equipe/equipeAuth.service';
 import { ServiceInvitations } from './modules/equipe/invitations.service';
 import { ServiceMembres } from './modules/equipe/membres.service';
 import { ServicePermissions } from './modules/equipe/permissions.service';
+import { ServiceFichiers } from './modules/fichiers/fichiers.service';
+import { ServiceExamenIdentite } from './modules/identite/examen.service';
+import { ServiceIdentite } from './modules/identite/identite.service';
 import { creerTransporteur, Messagerie, type Transporteur } from './modules/notifications/messagerie';
 import { ServiceLectureOperations } from './modules/operations/lectureOperations.service';
 import { ServicePortefeuille } from './modules/portefeuille/portefeuille.service';
@@ -37,7 +43,11 @@ export interface Remplacements {
   verifierBase?: () => Promise<void>;
   transporteur?: Transporteur;
   fournisseurCours?: FournisseurCours;
+  stockage?: Stockage;
 }
+
+/** Dossier ignoré par Git. En production, validerEnv exige STOCKAGE_DOSSIER. */
+const DOSSIER_DEVELOPPEMENT = resolve(__dirname, '../tmp/fichiers');
 
 /** Assemble les services. Aucune connexion n'est ouverte avant la première requête SQL. */
 export function creerContexte(env: Env, journal: Journal, remplacements: Remplacements = {}) {
@@ -60,6 +70,8 @@ export function creerContexte(env: Env, journal: Journal, remplacements: Remplac
   const registre = new ServiceRegistre(sequelize);
   const cours = new ServiceCours(sequelize, remplacements.fournisseurCours ?? creerFournisseurCours(env));
   const marches = new ServiceMarches(cours);
+  const stockage = remplacements.stockage ?? new StockageDossier(env.STOCKAGE_DOSSIER ?? DOSSIER_DEVELOPPEMENT);
+  const fichiers = new ServiceFichiers(stockage, coffre);
 
   return {
     env,
@@ -79,10 +91,15 @@ export function creerContexte(env: Env, journal: Journal, remplacements: Remplac
     marches,
     portefeuille: new ServicePortefeuille(consultation, marches, registre),
     lectureOperations: new ServiceLectureOperations(sequelize),
+    fichiers,
+    identite: new ServiceIdentite(sequelize, fichiers, audit),
+    examenIdentite: new ServiceExamenIdentite(sequelize, fichiers, configuration, messagerie, taches, audit),
+    clients: new ServiceClients(sequelize, registre, sessions, audit),
     /** Une tâche absente d'ici n'est pas encore écrite, même si elle est prévue en base. */
     tachesPlanifiees: new ServiceTaches(sequelize, journal, {
       'cours.actualiser': () => cours.actualiser(),
       'cours.alleger': () => cours.alleger(),
+      'donnees.effacer': () => fichiers.effacerEchus(),
       'registre.verifierSoldes': () => controlerRegistre(registre),
     }),
     modifications: new ServiceModifications(sequelize, configuration, permissions, audit),

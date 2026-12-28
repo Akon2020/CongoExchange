@@ -2,7 +2,7 @@
 
 API de Congo Exchange : seul point d'accès à la base MySQL et aux règles métier, utilisée par `apps/web` et `apps/mobile`.
 
-État : socle technique (phase 1.1), comptes clients, équipe, permissions et journal d'audit (phase 2), configuration et référentiels (phase 3), registre, cours, marchés, portefeuille et activité (phase 4, sans les adresses de dépôt). Les conventions et la feuille de route sont dans `CLAUDE.md`, à la racine du dépôt.
+État : socle technique (phase 1.1), comptes clients, équipe, permissions et journal d'audit (phase 2), configuration et référentiels (phase 3), registre, cours, marchés, portefeuille et activité (phase 4, sans les adresses de dépôt), vérification d'identité, fichiers et fiche client (phase 5). Les conventions et la feuille de route sont dans `CLAUDE.md`, à la racine du dépôt.
 
 ## Démarrer
 
@@ -43,6 +43,7 @@ En production, cron lance `node dist/jobs/lancer.js <code>` depuis le dossier de
 | --- | --- | --- |
 | `cours.actualiser` | `* * * * *` | Relève les cours chez le fournisseur choisi par `COURS_FOURNISSEUR` |
 | `cours.alleger` | `15 3 * * *` | Garde un cours par heure après 2 jours, un par jour après 100 jours |
+| `donnees.effacer` | `0 4 * * *` | Efface les fichiers arrivés à leur date de suppression, dont les photos envoyées sans demande |
 | `registre.verifierSoldes` | `30 3 * * *` | Échoue si un solde ne se retrouve pas à partir des écritures ; ne corrige rien |
 
 Les autres tâches de la table `tachesPlanifiees` arrivent avec leur module. `estActive` à 0 suspend une tâche.
@@ -50,6 +51,12 @@ Les autres tâches de la table `tachesPlanifiees` arrivent avec leur module. `es
 ## Registre
 
 Tout mouvement d'argent passe par `ServiceRegistre.enregistrer`, dans la transaction de l'opération : il refuse un mouvement déséquilibré, verrouille les comptes, refuse un solde client négatif et met `soldesComptes` à jour. Un solde vaut les crédits moins les débits : positif sur un compte client, négatif sur un compte de réserve.
+
+## Fichiers
+
+`ServiceFichiers` chiffre chaque contenu avant de l'écrire dans `STOCKAGE_DOSSIER` (`tmp/fichiers` par défaut en développement) et garde sa référence dans `fichiers`. Aucun fichier n'a d'adresse publique : il se lit par une route protégée.
+
+En production, ce dossier est hors de `public_html` et fait partie des sauvegardes. Sans la même `CLE_CHIFFREMENT`, son contenu est illisible : garder cette clé à part, en lieu sûr. Un autre stockage s'ajoute en écrivant l'interface `Stockage` (`src/lib/stockage.ts`).
 
 ## Sessions
 

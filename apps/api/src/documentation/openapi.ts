@@ -2,11 +2,13 @@ import { OpenApiGeneratorV31, OpenAPIRegistry } from '@asteasolutions/zod-to-ope
 import { documenterAudit } from '../modules/audit/audit.docs';
 import { documenterAuth } from '../modules/auth/auth.docs';
 import { COOKIES } from '../modules/auth/cookies';
+import { documenterClients } from '../modules/clients/clients.docs';
 import { documenterCompte } from '../modules/compte/compte.docs';
 import { documenterConfiguration } from '../modules/configuration/configuration.docs';
 import { documenterGestion } from '../modules/configuration/gestion.docs';
 import { documenterCours } from '../modules/cours/cours.docs';
 import { documenterEquipe } from '../modules/equipe/equipe.docs';
+import { documenterIdentite } from '../modules/identite/identite.docs';
 import { documenterOperations } from '../modules/operations/operations.docs';
 import { documenterPortefeuille } from '../modules/portefeuille/portefeuille.docs';
 import { documenterSante } from '../modules/sante/sante.docs';
@@ -21,7 +23,9 @@ const documentations = [
   documenterOperations,
   documenterAuth,
   documenterCompte,
+  documenterIdentite,
   documenterEquipe,
+  documenterClients,
   documenterAudit,
 ];
 

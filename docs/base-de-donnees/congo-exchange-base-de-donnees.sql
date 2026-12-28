@@ -440,7 +440,8 @@ CREATE TABLE `fichiers` (
   `idMembre` BIGINT UNSIGNED NULL COMMENT 'Membre qui a envoyé le fichier.',
   `dateSuppressionPrevue` DATETIME(3) NULL COMMENT 'Date d''effacement prévue par la politique de conservation.',
   `dateCreation` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT 'Date de création de la ligne (UTC).',
-  PRIMARY KEY (`idFichier`)
+  PRIMARY KEY (`idFichier`),
+  KEY `idxFichiersDateSuppressionPrevue` (`dateSuppressionPrevue`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
   COMMENT='Fichiers envoyés ou produits (pièces d''identité, preuves de paiement, relevés, exports). La base garde la référence, pas le contenu.';
 
@@ -449,6 +450,7 @@ CREATE TABLE `verificationsIdentite` (
   `idUtilisateur` BIGINT UNSIGNED NOT NULL COMMENT 'Client.',
   `niveauDemande` TINYINT UNSIGNED NOT NULL COMMENT 'Niveau visé (1 ou 2).',
   `typeDocument` ENUM('carteElecteur','passeport','permisConduire','justificatifDomicile') NOT NULL COMMENT 'Document fourni.',
+  `idPaysDocument` BIGINT UNSIGNED NULL COMMENT 'Pays d''émission du document.',
   `numeroDocumentChiffre` VARBINARY(255) NULL COMMENT 'Numéro du document, chiffré.',
   `nomDeclare` VARCHAR(160) NOT NULL COMMENT 'Nom complet déclaré.',
   `dateNaissance` DATE NULL COMMENT 'Date de naissance déclarée.',
@@ -1436,6 +1438,7 @@ ALTER TABLE `consentements` ADD CONSTRAINT `fkConsentementsIdUtilisateur` FOREIG
 ALTER TABLE `fichiers` ADD CONSTRAINT `fkFichiersIdUtilisateur` FOREIGN KEY (`idUtilisateur`) REFERENCES `utilisateurs` (`idUtilisateur`) ON DELETE SET NULL ON UPDATE RESTRICT;
 ALTER TABLE `fichiers` ADD CONSTRAINT `fkFichiersIdMembre` FOREIGN KEY (`idMembre`) REFERENCES `membresEquipe` (`idMembre`) ON DELETE SET NULL ON UPDATE RESTRICT;
 ALTER TABLE `verificationsIdentite` ADD CONSTRAINT `fkVerificationsIdentiteIdUtilisateur` FOREIGN KEY (`idUtilisateur`) REFERENCES `utilisateurs` (`idUtilisateur`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `verificationsIdentite` ADD CONSTRAINT `fkVerificationsIdentiteIdPaysDocument` FOREIGN KEY (`idPaysDocument`) REFERENCES `pays` (`idPays`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `verificationsIdentite` ADD CONSTRAINT `fkVerificationsIdentiteIdMembreExaminateur` FOREIGN KEY (`idMembreExaminateur`) REFERENCES `membresEquipe` (`idMembre`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `documentsVerification` ADD CONSTRAINT `fkDocumentsVerificationIdVerificationIdentite` FOREIGN KEY (`idVerificationIdentite`) REFERENCES `verificationsIdentite` (`idVerificationIdentite`) ON DELETE CASCADE ON UPDATE RESTRICT;
 ALTER TABLE `documentsVerification` ADD CONSTRAINT `fkDocumentsVerificationIdFichier` FOREIGN KEY (`idFichier`) REFERENCES `fichiers` (`idFichier`) ON DELETE RESTRICT ON UPDATE RESTRICT;
@@ -1987,6 +1990,17 @@ INSERT INTO `tachesPlanifiees` (`code`, `description`, `frequence`) VALUES
 -- Met en série l'ouverture des comptes du registre.
 INSERT INTO `verrous` (`code`) VALUES
 ('registre');
+
+-- Vérification d'identité.
+INSERT INTO `parametres` (`cle`, `valeur`, `typeValeur`, `unite`, `groupe`, `libelle`, `estSensible`, `estPublic`) VALUES
+('kyc.delaiCibleHeures', '24', 'duree', 'h', 'kyc', 'Délai de vérification annoncé aux clients', 0, 1);
+
+INSERT INTO `modelesMessages` (`code`, `canal`, `langue`, `objet`, `contenu`, `variables`) VALUES
+('identiteRefusee', 'email', 'en', 'Identity check declined', 'Hello {{prenom}}, your identity check was declined: {{motif}}. You can send your documents again.', '["prenom", "motif"]'),
+('identiteValidee', 'email', 'fr', 'Votre identité est vérifiée', 'Bonjour {{prenom}}, votre identité est vérifiée. Vos nouveaux plafonds s''appliquent dès maintenant.', '["prenom"]'),
+('identiteValidee', 'email', 'en', 'Your identity is verified', 'Hello {{prenom}}, your identity is verified. Your new limits apply from now on.', '["prenom"]'),
+('identiteDocumentDemande', 'email', 'fr', 'Un nouveau document est nécessaire', 'Bonjour {{prenom}}, nous avons besoin d''un nouveau document pour vérifier votre identité : {{motif}}. Renvoyez vos photos depuis votre profil.', '["prenom", "motif"]'),
+('identiteDocumentDemande', 'email', 'en', 'A new document is needed', 'Hello {{prenom}}, we need a new document to check your identity: {{motif}}. Send your photos again from your profile.', '["prenom", "motif"]');
 
 SET FOREIGN_KEY_CHECKS = 1;
 

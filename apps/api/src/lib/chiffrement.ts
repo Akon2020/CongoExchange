@@ -29,21 +29,25 @@ export class Coffre {
     return Buffer.from(hkdfSync('sha256', this.cleMaitre, '', `congo-exchange/${usage}`, 32));
   }
 
-  chiffrer(usage: string, clair: string): Buffer {
+  chiffrer(usage: string, clair: string | Buffer): Buffer {
     const iv = randomBytes(TAILLE_IV);
     const chiffreur = createCipheriv('aes-256-gcm', this.cle(usage), iv);
-    const contenu = Buffer.concat([chiffreur.update(clair, 'utf8'), chiffreur.final()]);
+    const contenu = Buffer.concat([chiffreur.update(typeof clair === 'string' ? Buffer.from(clair) : clair), chiffreur.final()]);
     return Buffer.concat([iv, chiffreur.getAuthTag(), contenu]);
   }
 
   /** Lève une erreur si la donnée a été modifiée ou chiffrée pour un autre usage. */
-  dechiffrer(usage: string, donnee: Buffer): string {
+  dechiffrerOctets(usage: string, donnee: Buffer): Buffer {
     const dechiffreur = createDecipheriv('aes-256-gcm', this.cle(usage), donnee.subarray(0, TAILLE_IV), {
       authTagLength: TAILLE_SCEAU,
     });
     dechiffreur.setAuthTag(donnee.subarray(TAILLE_IV, TAILLE_IV + TAILLE_SCEAU));
     const contenu = donnee.subarray(TAILLE_IV + TAILLE_SCEAU);
-    return Buffer.concat([dechiffreur.update(contenu), dechiffreur.final()]).toString('utf8');
+    return Buffer.concat([dechiffreur.update(contenu), dechiffreur.final()]);
+  }
+
+  dechiffrer(usage: string, donnee: Buffer): string {
+    return this.dechiffrerOctets(usage, donnee).toString('utf8');
   }
 
   /** Empreinte à clé : un code court ne peut pas être retrouvé à partir de la base seule. */

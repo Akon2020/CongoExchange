@@ -1,5 +1,5 @@
 import { existsSync, readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { isAbsolute, resolve } from 'node:path';
 import { parseEnv } from 'node:util';
 import { z } from '../lib/zod';
 
@@ -53,6 +53,10 @@ const schemaEnv = z
     /** Source des cours des cryptos. Absent : aucun cours n'est relevé. */
     COURS_FOURNISSEUR: z.enum(['coingecko']).optional(),
     COURS_CLE_API: texteObligatoire.optional(),
+    /** Dossier privé des fichiers chiffrés. Absent hors production : tmp/fichiers. */
+    STOCKAGE_DOSSIER: texteObligatoire
+      .refine((chemin) => !/(^|[\\/])(public_html|www)([\\/]|$)/.test(chemin), 'ne doit pas être servi par le web')
+      .optional(),
     NIVEAU_JOURNAL: z
       .enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'])
       .default('info'),
@@ -64,6 +68,10 @@ const schemaEnv = z
   .refine((env) => env.JWT_SECRET_ACCES !== env.JWT_SECRET_RAFRAICHISSEMENT, {
     path: ['JWT_SECRET_RAFRAICHISSEMENT'],
     message: 'doit être différent de JWT_SECRET_ACCES',
+  })
+  .refine((env) => env.NODE_ENV !== 'production' || isAbsolute(env.STOCKAGE_DOSSIER ?? ''), {
+    path: ['STOCKAGE_DOSSIER'],
+    message: 'chemin complet obligatoire en production',
   })
   .superRefine((env, contexte) => {
     // Hors production et sans serveur SMTP, les emails sont écrits dans tmp/courriels.

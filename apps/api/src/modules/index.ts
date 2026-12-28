@@ -5,6 +5,7 @@ import { limitation } from '../middlewares/limitation';
 import { creerRouteurAudit } from './audit/audit.routes';
 import { creerRouteurAuth } from './auth/auth.routes';
 import { CookiesSession } from './auth/cookies';
+import { creerRouteurClients } from './clients/clients.routes';
 import { creerRouteurCompte } from './compte/compte.routes';
 import { creerRouteurConfiguration } from './configuration/configuration.routes';
 import { creerRouteurGestion } from './configuration/gestion.routes';
@@ -12,6 +13,7 @@ import { creerRouteurFavoris, creerRouteurMarches } from './cours/marches.routes
 import { creerRouteurEquipe } from './equipe/equipe.routes';
 import { creerRouteurAuthEquipe } from './equipe/equipeAuth.routes';
 import { creerRouteurProfil } from './equipe/profil.routes';
+import { creerRouteurIdentite, creerRouteurVerifications } from './identite/identite.routes';
 import { creerRouteurOperations } from './operations/operations.routes';
 import { creerRouteurPortefeuille } from './portefeuille/portefeuille.routes';
 import { creerRouteurSante } from './sante/sante.routes';
@@ -37,6 +39,9 @@ export function creerModules(contexte: Contexte): ModuleApi[] {
     { prefixe: '/v1/operations', routeur: creerRouteurOperations(contexte, gardes) },
     { prefixe: '/v1/auth', routeur: creerRouteurAuth(contexte, cookies, limite) },
     { prefixe: '/v1/compte', routeur: creerRouteurCompte(contexte, gardes, limite) },
+    { prefixe: '/v1/identite', routeur: creerRouteurIdentite(contexte, gardes) },
+    { prefixe: '/v1/verifications-identite', routeur: creerRouteurVerifications(contexte, gardes) },
+    { prefixe: '/v1/clients', routeur: creerRouteurClients(contexte, gardes) },
     { prefixe: '/v1/equipe/auth', routeur: creerRouteurAuthEquipe(contexte, cookies, limite) },
     { prefixe: '/v1/equipe/moi', routeur: creerRouteurProfil(contexte, gardes, limite) },
     { prefixe: '/v1/equipe', routeur: creerRouteurEquipe(contexte, gardes) },
