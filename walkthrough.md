@@ -238,7 +238,7 @@ Pas encore fait :
 | Parcours dans un navigateur, API simulée | 320 parcours joués aux formats 390, 768 et 1440 ; accessibilité contrôlée dans les deux thèmes |
 | Interface | Comparée aux maquettes : 1440 et 390 en clair, 768 en sombre |
 
-Les parcours contre la véritable API et une base MySQL s'exécutent dans la CI (`.github/workflows/web.yml`).
+La CI (`.github/workflows/web.yml`) réussit sur GitHub (commit `b4212bd`), y compris les parcours contre la véritable API et une base MySQL.
 
 Écrans : tableau de bord (solde estimé, achat en attente, marchés, actifs, activité récente, premiers pas d'un nouveau client), marchés avec favoris, détail d'une crypto avec graphique, portefeuille, activité avec filtres et recherche, détail d'une opération. Dans le back-office, l'identifiant d'une crypto chez le fournisseur de cours se règle dans « Cryptos et réseaux ».
 
@@ -254,6 +254,31 @@ Un parcours échouait une fois sur douze : le test quittait la liste avant l'ouv
 - Pas de réseau sur les actifs : un solde n'est pas rattaché à un réseau.
 - L'aide par WhatsApp n'apparaît que si un numéro est réglé dans le back-office.
 - Les liens vers les écrans des phases 5 à 8 mènent encore à la page 404.
+
+### Cours, marchés et portefeuille, côté mobile (phase 4)
+
+| Élément | Vérification exécutée le 28 décembre 2026 |
+| --- | --- |
+| Lint, types, tokens | Réussis |
+| Tests | 122 réussis, dont 44 pour cette phase : montants, filtres, solde caché, devise, favoris, activité, détail, hors connexion |
+| JavaScript d'Android et d'iOS | Compilé (`npm run bundle`) |
+| Interface | 17 écrans et états comparés aux maquettes dans un navigateur, 412 x 915, clair et sombre, avec une API simulée |
+
+Écrans : accueil (solde, achat en attente, marchés, premiers pas), marchés avec recherche, détail d'une crypto, portefeuille, détail d'un actif, activité avec filtres et recherche, détail d'une opération. Tirer un onglet vers le bas relit ses données. Hors connexion, les dernières données lues restent affichées avec leur heure et les opérations sont désactivées ; elles ne sont pas gardées après la fermeture de l'application.
+
+Non vérifié : ces écrans sur un téléphone.
+
+Écarts avec les maquettes, à valider :
+
+- « sur 24 h » remplace « aujourd'hui ». Le détail d'une crypto ou d'un actif ne donne pas l'équivalent en monnaie locale ; seule la valeur totale l'a.
+- Activité : toutes les dates par défaut au lieu de 30 jours ; pas de période personnalisée ; le bouton des filtres est au début de la rangée, pour rester visible ; la barre du bas n'est pas affichée sur cet écran.
+- « Commissions » s'appelle « Gains de parrainage », comme ailleurs dans l'application.
+- Détail d'un actif : le cours remplace le réseau, car un solde n'est pas rattaché à un réseau. Seules les cryptos détenues sont listées.
+- Détail d'une opération : les étapes reprennent les statuts de la base ; la référence du paiement et le délai estimé viendront avec la phase 6.
+- Premiers pas : la durée « 2 minutes » de la vérification n'est pas annoncée, faute de valeur confirmée.
+- Portefeuille vide : l'illustration est celle des autres écrans vides de l'application.
+- XRP et Dogecoin n'ont pas de dessin : leur initiale est affichée.
+- « Payer » ouvre le détail de l'achat, en attendant l'écran de paiement (phase 6). Notifications et parrainage affichent « en cours de construction », et la cloche n'a pas de point rouge.
 
 ### Éléments techniques configurés
 
@@ -298,7 +323,7 @@ Les chemins cités dans `docs/design/INDEX.md`, `docs/design/04-ecrans-web/INDEX
 
 ## B. Travail en cours
 
-Phase 4 (cours, marchés, registre et portefeuille) : l'API, sauf les adresses de dépôt, et le web sont écrits et testés ; suivent les écrans du mobile.
+Phase 4 (cours, marchés, registre et portefeuille) : l'API, le web et le mobile sont écrits et testés ; restent les adresses de dépôt (D6), le choix du fournisseur de cours (D6), l'essai du mobile sur un téléphone et la validation des écarts avec les maquettes.
 
 Phase 3 (configuration et référentiels) : l'API, le web et le mobile sont écrits et testés ; restent l'essai du mobile sur un téléphone et la validation des écarts avec les maquettes.
 
@@ -352,8 +377,8 @@ API et web en place. Pour terminer le mobile (1.3) :
 | Tâche | Prérequis | Résultat attendu |
 | --- | --- | --- |
 | Choisir le fournisseur de cours (D6) | Retour du propriétaire | `COURS_FOURNISSEUR` renseigné, cours relevés chaque minute |
-| Valider les écarts du web avec les maquettes | Retour du propriétaire | Écarts acceptés ou corrigés |
-| Écrans mobiles équivalents | API de la phase 4 | Conformes aux maquettes, avec les états chargement, vide, erreur et hors connexion |
+| Valider les écarts du web et du mobile avec les maquettes | Retour du propriétaire | Écarts acceptés ou corrigés |
+| Essayer les écrans du mobile sur un téléphone | Build Android de développement | Accueil, marchés, portefeuille et activité contrôlés |
 | Adresses de dépôt | D6 : fournisseur Tron et garde des clés | Une adresse par client et par réseau |
 
 ---
@@ -386,3 +411,4 @@ API et web en place. Pour terminer le mobile (1.3) :
 | 28/12/2026 | Mobile de la phase 3 : configuration lue au lancement, écran et bandeaux de maintenance, mise à jour obligatoire ou proposée. |
 | 28/12/2026 | API de la phase 4 : registre en partie double et contrôle nocturne, relevé des cours, marchés, favoris, portefeuille estimé, activité, tâches planifiées. |
 | 28/12/2026 | Web de la phase 4 : tableau de bord, marchés, détail d'une crypto, portefeuille, activité et détail d'une opération ; identifiant de cours réglable dans le back-office. |
+| 28/12/2026 | Mobile de la phase 4 : accueil, marchés, détail d'une crypto, portefeuille, activité et détail d'une opération, états hors connexion. |
