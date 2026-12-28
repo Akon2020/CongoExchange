@@ -28,7 +28,8 @@
       "reseau": "Le service ne répond pas. Vérifiez votre connexion. Aucune action n'a été enregistrée.",
       "reference": "Référence {reference} · {heure}",
       "copierReference": "Copier la référence"
-    }
+    },
+    "toutVoir": "Tout voir"
   },
   "metadonnees": {
     "titre": "Congo Exchange : cryptos et Mobile Money en Afrique",
@@ -201,7 +202,8 @@
       "profil": "Profil",
       "assistance": "Assistance",
       "notifications": "Notifications",
-      "rechercher": "Rechercher une crypto, une opération"
+      "rechercher": "Rechercher une crypto, une opération",
+      "retour": "Retour"
     },
     "echanger": {
       "bouton": "Échanger",
@@ -279,6 +281,251 @@
       },
       "totp": {
         "titre": "Activer l'application d'authentification"
+      }
+    },
+    "actions": {
+      "acheter": "Acheter",
+      "vendre": "Vendre",
+      "convertir": "Convertir",
+      "envoyer": "Envoyer",
+      "deposer": "Déposer",
+      "retirer": "Retirer"
+    },
+    "tableau": {
+      "titre": "Tableau de bord",
+      "bonjour": "Bonjour, {prenom}",
+      "bienvenue": "Bienvenue, {prenom}",
+      "attente": {
+        "titre": "Achat en attente de votre paiement",
+        "montant": "{montant} via {moyen}",
+        "expire": "expire {delai}",
+        "payer": "Payer"
+      },
+      "vide": {
+        "titre": "Votre portefeuille est vide",
+        "texte": "Achetez des USDT avec votre Mobile Money ou déposez des cryptos depuis un autre portefeuille.",
+        "acheter": "Acheter des USDT"
+      },
+      "demarrer": {
+        "titre": "Pour bien démarrer",
+        "avancement": "{faites} sur {total}",
+        "faite": "Terminé",
+        "identite": {
+          "titre": "Vérifiez votre identité",
+          "texte": "Nécessaire pour retirer vos fonds."
+        },
+        "achat": {
+          "titre": "Achetez vos premiers USDT",
+          "texte": "À partir de {montant} avec Mobile Money."
+        },
+        "parrainage": {
+          "titre": "Invitez vos amis",
+          "texte": "{montant} par ami inscrit."
+        }
+      }
+    },
+    "marches": {
+      "filtres": {
+        "toutes": "Toutes",
+        "favoris": "Favoris",
+        "hausses": "Hausses",
+        "baisses": "Baisses"
+      },
+      "favoris": "Favoris",
+      "favori": "{nom} dans vos favoris",
+      "miseAJour": "Mis à jour {delai}",
+      "sansCours": "Cours indisponible",
+      "indisponible": "Indisponible",
+      "colonnes": {
+        "crypto": "Crypto",
+        "prix": "Prix",
+        "variation": "24 h",
+        "volume": "Volume 24 h",
+        "courbe": "7 jours",
+        "actions": "Actions"
+      },
+      "acheter": "Acheter",
+      "vendre": "Vendre",
+      "acheterCrypto": "Acheter {nom}",
+      "vendreCrypto": "Vendre {nom}",
+      "suivi": "Suivi seulement",
+      "suiviTexte": "L'achat et la vente de {nom} ne sont pas ouverts pour le moment.",
+      "vide": {
+        "titre": "Aucune crypto ici",
+        "texte": "Aucune crypto ne correspond à ce filtre pour le moment.",
+        "favoris": "Aucun favori",
+        "favorisTexte": "Touchez l'étoile d'une crypto pour la retrouver ici."
+      },
+      "variation24h": "{variation} (24 h)",
+      "periode": "Période du graphique",
+      "periodes": {
+        "24h": "24 H",
+        "7j": "7 J",
+        "1m": "1 M",
+        "3m": "3 M",
+        "1a": "1 A"
+      },
+      "graphique": {
+        "titre": "Cours de {nom}",
+        "resume": "Cours de {nom} : {debut} au début de la période, {fin} à la fin.",
+        "vide": "Pas encore de graphique",
+        "videTexte": "Trop peu de cours ont été relevés sur cette période."
+      },
+      "statistiques": {
+        "titre": "Statistiques",
+        "plusHaut": "Plus haut 24 h",
+        "plusBas": "Plus bas 24 h",
+        "volume": "Volume 24 h",
+        "capitalisation": "Capitalisation",
+        "rang": "Rang par capitalisation",
+        "numero": "n° {rang}"
+      },
+      "echanger": "Échanger {symbole}",
+      "cours": "Cours",
+      "fraisAchat": "Frais d'achat",
+      "fraisVente": "Frais de vente"
+    },
+    "portefeuille": {
+      "soldeEstime": "Solde total estimé",
+      "valeurTotale": "Valeur totale",
+      "masquer": "Masquer les soldes",
+      "devise": "Devise d'affichage",
+      "variation": "{montant} sur 24 h",
+      "incomplet": "Un actif sans cours connu n'est pas compté.",
+      "actifs": "Mes actifs",
+      "masquerNuls": "Masquer les soldes nuls",
+      "afficherNuls": "Afficher tous les actifs",
+      "sansCours": "Cours indisponible",
+      "dontEnAttente": "+ {montant} en attente",
+      "colonnes": {
+        "actif": "Actif",
+        "disponible": "Disponible",
+        "enAttente": "En attente",
+        "cours": "Cours",
+        "valeur": "Valeur",
+        "actions": "Actions"
+      },
+      "deposerCrypto": "Déposer {nom}",
+      "retirerCrypto": "Retirer {nom}",
+      "vide": {
+        "titre": "Aucun solde",
+        "texte": "Tous vos soldes sont à zéro."
+      },
+      "gains": {
+        "titre": "Gains de parrainage",
+        "detail": "{montant} disponibles · {filleuls, plural, =0 {aucun filleul} one {# filleul} other {# filleuls}}",
+        "retirer": "Retirer",
+        "voir": "Voir"
+      }
+    },
+    "operations": {
+      "titreDetail": "Détail de l'opération",
+      "recente": "Activité récente",
+      "titres": {
+        "achat": "Achat {symbole}",
+        "vente": "Vente {symbole}",
+        "conversion": "Conversion {symbole}",
+        "envoi": "Envoi {symbole}",
+        "depot": "Dépôt {symbole}",
+        "retrait": "Retrait {symbole}",
+        "retraitParrainage": "Retrait des gains {symbole}"
+      },
+      "titreConversion": "Conversion {symbole} vers {cible}",
+      "portefeuille": "Portefeuille",
+      "frais": "Frais {montant}",
+      "aujourdhui": "aujourd'hui {heure}",
+      "types": {
+        "toutes": "Toutes",
+        "achats": "Achats",
+        "ventes": "Ventes",
+        "depots": "Dépôts",
+        "retraits": "Retraits",
+        "conversions": "Conversions",
+        "envois": "Envois"
+      },
+      "periode": "Période",
+      "periodes": {
+        "toutes": "Toutes les dates",
+        "semaine": "7 derniers jours",
+        "mois": "30 derniers jours",
+        "trimestre": "90 derniers jours",
+        "annee": "12 derniers mois"
+      },
+      "statut": "Statut",
+      "statuts": {
+        "tous": "Tous les statuts",
+        "enCours": "En cours",
+        "terminees": "Terminées",
+        "echouees": "Échouées",
+        "annulees": "Annulées"
+      },
+      "retirerRecherche": "Retirer la recherche {recherche}",
+      "colonnes": {
+        "operation": "Opération",
+        "date": "Date",
+        "reference": "Référence",
+        "montant": "Montant",
+        "contrepartie": "Contrepartie",
+        "statut": "Statut"
+      },
+      "vide": {
+        "titre": "Aucune opération",
+        "texte": "Vos achats, ventes, dépôts et retraits apparaîtront ici."
+      },
+      "aucune": {
+        "titre": "Aucune opération trouvée",
+        "texte": "Modifiez la période ou retirez les filtres.",
+        "effacer": "Effacer les filtres"
+      },
+      "compte": "{nombre, plural, one {# opération} other {# opérations}} sur {total}",
+      "pagination": "Pages",
+      "page": "Page {page} sur {pages}",
+      "precedente": "Page précédente",
+      "suivante": "Page suivante",
+      "signaler": "Signaler un problème",
+      "detail": {
+        "reference": "Référence",
+        "copierReference": "Copier la référence",
+        "date": "Date",
+        "moyenPaiement": "Moyen de paiement",
+        "destinataire": "Destinataire",
+        "message": "Message",
+        "quantite": "Quantité",
+        "montantPaye": "Montant payé",
+        "montantAPayer": "Montant prévu",
+        "montantRecu": "Montant reçu",
+        "montantConverti": "Montant converti",
+        "frais": "Frais de service ({pourcentage})",
+        "cours": "Cours appliqué",
+        "taux": "Taux de conversion",
+        "reseau": "Réseau",
+        "adresse": "Adresse de réception",
+        "adresseDepot": "Adresse d'envoi",
+        "copierAdresse": "Copier l'adresse",
+        "transaction": "Transaction",
+        "copierTransaction": "Copier la transaction",
+        "nouvelOnglet": "(nouvel onglet)",
+        "confirmations": "Confirmations"
+      },
+      "suivi": {
+        "titre": "Suivi",
+        "creee": "Commande créée",
+        "depuis": "Depuis le {date}",
+        "fin": {
+          "achat": "{symbole} envoyés",
+          "vente": "Paiement envoyé",
+          "conversion": "{symbole} crédités",
+          "envoi": "{symbole} envoyés",
+          "depot": "{symbole} crédités",
+          "retrait": "{symbole} envoyés",
+          "retraitParrainage": "Gains envoyés"
+        }
+      },
+      "aide": {
+        "titre": "Besoin d'aide ?",
+        "texte": "Une question sur cette opération ? Notre équipe répond sur WhatsApp.",
+        "texteHoraires": "Une question sur cette opération ? Notre équipe répond sur WhatsApp de {horaires}.",
+        "whatsapp": "Écrire sur WhatsApp"
       }
     }
   },
@@ -596,7 +843,8 @@
     "ADRESSE_RESERVE_REQUISE": "Ce réseau n'a pas d'adresse de réserve en service. Activez-en une avant d'ouvrir le réseau.",
     "ADRESSE_NON_TESTEE": "Cette adresse doit d'abord être testée avec un petit envoi.",
     "ADRESSE_EN_SERVICE": "Cette adresse est utilisée par un réseau actif. Remplacez-la ou fermez le réseau.",
-    "CANAL_INDISPONIBLE": "L'essai n'est disponible que pour les emails."
+    "CANAL_INDISPONIBLE": "L'essai n'est disponible que pour les emails.",
+    "DEVISE_INDISPONIBLE": "Cette devise n'est pas disponible."
   },
   "validation": {
     "invalide": "Vérifiez cette information.",
@@ -763,7 +1011,8 @@
       "symbole": "Symbole",
       "decimales": "Décimales",
       "urlExplorateur": "Lien de l'explorateur",
-      "adresse": "Adresse"
+      "adresse": "Adresse",
+      "identifiantCours": "Identifiant du cours"
     },
     "sections": {
       "tauxFrais": "Taux et frais",
@@ -892,6 +1141,7 @@
       "nouveauTexte": "Une fois l'opérateur approuvé, revenez ici pour l'ajouter au pays."
     },
     "cryptosReseaux": {
+      "identifiantCoursTexte": "Nom de la crypto chez le fournisseur de cours, par exemple bitcoin. Sans lui, aucun cours n'est relevé.",
       "proposees": "Cryptos proposées",
       "ajouter": "Ajouter une crypto",
       "ajoutTexte": "Tous ses services sont désactivés à la création. Ajoutez ensuite un réseau et une adresse de réserve.",

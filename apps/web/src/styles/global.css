@@ -4,9 +4,10 @@
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
 @theme inline {
-  /* Vert de succès sur une surface dont la couleur ne suit pas le thème. */
+  /* Vert et rouge sur une surface dont la couleur ne suit pas le thème. */
   --color-success-clair: #087a45;
   --color-success-sombre: #2bd083;
+  --color-danger-sombre: #f26a6e;
   --font-sans: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
 }
 

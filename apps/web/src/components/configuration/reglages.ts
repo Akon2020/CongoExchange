@@ -34,6 +34,7 @@ const FORMATS_TEXTE = {
   adresse: { motif: /^[A-Za-z0-9]{20,128}$/, erreur: 'adresseCrypto', sansEspaces: true },
   symbole: { motif: /^[A-Z0-9]{2,10}$/, erreur: 'symbole', sansEspaces: true, majuscules: true },
   codeReseau: { motif: /^[A-Z0-9]{2,20}$/, erreur: 'symbole', sansEspaces: true, majuscules: true },
+  identifiantCours: { motif: /^[a-z0-9-]{1,60}$/, erreur: 'invalide' },
   explorateur: { motif: /^https:\/\/\S*\{txid\}\S*$/, erreur: 'explorateur' },
   couleur: { motif: /^#[0-9A-Fa-f]{6}$/, erreur: 'invalide' },
   choix: { motif: /^.+$/, erreur: 'requis' },
@@ -134,6 +135,7 @@ export const FORMES_CHAMPS = {
   numero: { type: 'numeroMarchand' },
   symbole: { type: 'symbole' },
   decimales: { type: 'entier', minimum: 0, maximum: 18 },
+  identifiantCours: { type: 'identifiantCours', vide: null },
   urlExplorateur: { type: 'explorateur', vide: null },
   adresse: { type: 'adresse' },
 } satisfies Record<string, Forme>;

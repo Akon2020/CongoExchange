@@ -1,5 +1,5 @@
 import type { Icon } from '@phosphor-icons/react';
-import { CheckIcon } from '@phosphor-icons/react/ssr';
+import { CheckIcon, XIcon } from '@phosphor-icons/react/ssr';
 import clsx from 'clsx';
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
@@ -85,15 +85,15 @@ export function Progression({ etape, total, libelle, nomEtape }: PropsProgressio
 export interface EtapeSuivi {
   titre: string;
   detail?: string;
-  etat: 'faite' | 'enCours' | 'aVenir';
+  etat: 'faite' | 'enCours' | 'aVenir' | 'echec';
 }
 
 export function SuiviEtapes({ etapes }: { etapes: EtapeSuivi[] }) {
   return (
     <ol>
-      {etapes.map(({ titre, detail, etat }) => (
+      {etapes.map(({ titre, detail, etat }, i) => (
         <li
-          key={titre}
+          key={i}
           aria-current={etat === 'enCours' ? 'step' : undefined}
           className="group flex gap-4 last:*:pb-0"
         >
@@ -109,11 +109,13 @@ export function SuiviEtapes({ etapes }: { etapes: EtapeSuivi[] }) {
               className={clsx(
                 'relative grid size-7 place-items-center rounded-full',
                 etat === 'faite' && 'bg-success text-surface',
+                etat === 'echec' && 'bg-danger text-surface',
                 etat === 'enCours' && 'bg-info-soft ring-4 ring-surface',
                 etat === 'aVenir' && 'border-2 border-surface-3 bg-surface-2',
               )}
             >
               {etat === 'faite' && <CheckIcon className="size-4" weight="bold" aria-hidden />}
+              {etat === 'echec' && <XIcon className="size-4" weight="bold" aria-hidden />}
               {etat === 'enCours' && <span className="size-2 rounded-full bg-info" />}
             </span>
           </div>

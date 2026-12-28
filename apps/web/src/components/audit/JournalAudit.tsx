@@ -1,15 +1,16 @@
 'use client';
 
-import { CaretDownIcon, ListMagnifyingGlassIcon, ShieldCheckIcon } from '@phosphor-icons/react/ssr';
+import { ListMagnifyingGlassIcon, ShieldCheckIcon } from '@phosphor-icons/react/ssr';
 import { useInfiniteQuery, useMutation, useQuery } from '@tanstack/react-query';
 import { useFormatter, useTranslations } from 'next-intl';
-import { useState, type ComponentProps } from 'react';
+import { useState } from 'react';
 import { ErreurChargement } from '@/components/commun/ErreurChargement';
 import { Avatar } from '@/components/ui/Avatar';
 import { Bandeau } from '@/components/ui/Bandeau';
 import { Bouton } from '@/components/ui/Bouton';
 import { Carte } from '@/components/ui/Carte';
 import { EtatVide, SqueletteLignes } from '@/components/ui/Etats';
+import { Filtre } from '@/components/ui/Filtre';
 import { usePermissions } from '@/hooks/useDonnees';
 import { useMessageErreur } from '@/hooks/useErreurs';
 import { Link } from '@/i18n/navigation';
@@ -129,22 +130,6 @@ export function JournalAudit() {
       </Carte>
       <Integrite />
     </>
-  );
-}
-
-function Filtre(props: Omit<ComponentProps<'select'>, 'className'>) {
-  return (
-    <div className="relative max-w-full">
-      <select
-        {...props}
-        className="h-12 max-w-full cursor-pointer appearance-none truncate rounded-full bg-surface pr-10 pl-4 text-label shadow-1 bureau:h-10 dark:border dark:shadow-none"
-      />
-      <CaretDownIcon
-        className="pointer-events-none absolute top-1/2 right-4 size-3.5 -translate-y-1/2 text-text-2"
-        weight="bold"
-        aria-hidden
-      />
-    </div>
   );
 }
 

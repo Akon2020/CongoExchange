@@ -1,14 +1,30 @@
-import { BellIcon, MagnifyingGlassIcon } from '@phosphor-icons/react/ssr';
-import { useTranslations } from 'next-intl';
+import { ArrowLeftIcon, BellIcon, MagnifyingGlassIcon } from '@phosphor-icons/react/ssr';
+import { useLocale, useTranslations } from 'next-intl';
 import { BarreHaute, classeBoutonRond, FormulaireRecherche } from '@/components/commun/BarreHaute';
-import { Link } from '@/i18n/navigation';
+import { getPathname, Link } from '@/i18n/navigation';
 import { AvatarCompte } from './AvatarCompte';
 
-export function EnTeteClient({ titre }: { titre: string }) {
+interface Props {
+  titre: string;
+  /** Page parente, pour un écran de détail. */
+  retour?: string;
+}
+
+export function EnTeteClient({ titre, retour }: Props) {
   const t = useTranslations('client.navigation');
+  const locale = useLocale();
   return (
-    <BarreHaute titre={titre}>
-      <FormulaireRecherche action="/activite" libelle={t('rechercher')} />
+    <BarreHaute
+      titre={titre}
+      avant={
+        retour && (
+          <Link href={retour} aria-label={t('retour')} className={`${classeBoutonRond} grid shrink-0`}>
+            <ArrowLeftIcon className="size-5" weight="bold" aria-hidden />
+          </Link>
+        )
+      }
+    >
+      <FormulaireRecherche action={getPathname({ href: '/activite', locale })} libelle={t('rechercher')} />
       <Link
         href="/activite"
         aria-label={t('rechercher')}

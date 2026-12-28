@@ -1,5 +1,8 @@
+import { CaretRightIcon } from '@phosphor-icons/react/ssr';
 import clsx from 'clsx';
+import { useTranslations } from 'next-intl';
 import type { ComponentProps, ReactNode } from 'react';
+import { Link } from '@/i18n/navigation';
 
 export function Carte({ className, ...props }: ComponentProps<'section'>) {
   return (
@@ -10,6 +13,24 @@ export function Carte({ className, ...props }: ComponentProps<'section'>) {
         className,
       )}
     />
+  );
+}
+
+/** Titre d'une carte, avec un lien vers la liste complète. */
+export function EnTeteCarte({ titre, lien, children }: { titre: string; lien?: string; children?: ReactNode }) {
+  const t = useTranslations('commun');
+  return (
+    <div className="mb-2 flex min-h-8 items-center justify-between gap-4">
+      <h2 className="text-h3">{titre}</h2>
+      {lien && (
+        <Link href={lien} className="flex min-h-8 items-center gap-1.5 text-label text-text-2">
+          {t('toutVoir')}
+          <span className="sr-only">: {titre}</span>
+          <CaretRightIcon className="size-3.5" weight="bold" aria-hidden />
+        </Link>
+      )}
+      {children}
+    </div>
   );
 }
 

@@ -107,7 +107,7 @@ export function Puce({ active = false, ...props }: ComponentProps<'button'> & { 
       {...props}
       aria-pressed={active}
       className={clsx(
-        'inline-flex min-h-9 items-center gap-2 rounded-full px-4 text-label transition',
+        'inline-flex min-h-9 items-center gap-2 rounded-full px-3.5 text-label transition tablette:px-4',
         active ? 'bg-text text-bg' : 'bg-surface-2 text-text-2',
       )}
     />

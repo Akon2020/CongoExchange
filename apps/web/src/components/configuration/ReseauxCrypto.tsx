@@ -30,7 +30,8 @@ export function ReseauxDeCrypto({ crypto, surAnnonce }: Props) {
   const t = useTranslations('configuration.cryptosReseaux');
   const { agir } = usePermissions();
   const [ajout, setAjout] = useState(false);
-  const { nom, symbole, reseaux } = crypto;
+  const nommer = useNommerChamp();
+  const { idCrypto, nom, symbole, reseaux } = crypto;
   const bouton = agir(permissionDe('cryptoReseaux')) && (
     <Bouton variante="secondaire" taille="compact" onClick={() => setAjout(true)}>
       <PlusIcon className="size-4.5" weight="bold" aria-hidden />
@@ -44,6 +45,13 @@ export function ReseauxDeCrypto({ crypto, surAnnonce }: Props) {
         <h2 className="text-h3">{t('reseauxDe', { nom, symbole })}</h2>
         {reseaux.length > 0 && bouton}
       </div>
+      <Carte>
+        <LigneReglage
+          reglage={reglageChamp('cryptomonnaies', idCrypto, 'identifiantCours', nommer('identifiantCours'), crypto.identifiantCours, {
+            description: t('identifiantCoursTexte'),
+          })}
+        />
+      </Carte>
       {reseaux.length === 0 ? (
         <Carte>
           <EtatVide icone={TreeStructureIcon} titre={t('aucunReseau')} texte={t('aucunReseauTexte')} action={bouton} />

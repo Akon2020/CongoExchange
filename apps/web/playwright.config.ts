@@ -24,7 +24,7 @@ export default defineConfig({
     (['light', 'dark'] as const).map((colorScheme) => ({
       name: `${format}-${colorScheme === 'light' ? 'clair' : 'sombre'}`,
       // Ces parcours ne dépendent pas du thème : ils sont vérifiés en clair seulement.
-      testIgnore: colorScheme === 'dark' ? /(navigation|configuration)\.spec/ : [],
+      testIgnore: colorScheme === 'dark' ? /(navigation|configuration|actifs)\.spec/ : [],
       use: { viewport, colorScheme },
     })),
   ),

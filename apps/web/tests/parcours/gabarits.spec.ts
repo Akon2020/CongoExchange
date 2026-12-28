@@ -19,7 +19,19 @@ const PUBLIQUES = [
   '/admin/mot-de-passe-oublie',
   '/admin/rejoindre#jeton=jeton-de-test-0123456789',
 ];
-const CLIENT = ['/tableau-de-bord', '/profil', '/profil/securite', '/en/profil/securite'];
+const CLIENT = [
+  '/tableau-de-bord',
+  '/en/tableau-de-bord',
+  '/marches',
+  '/marches/eth',
+  '/portefeuille',
+  '/activite',
+  '/activite/ce-48213',
+  '/activite/ce-47302',
+  '/profil',
+  '/profil/securite',
+  '/en/profil/securite',
+];
 const EQUIPE = [
   '/admin',
   '/admin/profil',

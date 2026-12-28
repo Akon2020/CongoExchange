@@ -161,9 +161,14 @@ function ListeCryptos({ cryptos, idCrypto, surChoix, surAnnonce }: PropsListe) {
       <Feuille ouverte={ajout} surFermeture={() => setAjout(false)} titre={t('ajouter')} large>
         {ajout && (
           <FormulaireReglages
-            reglages={(['symbole', 'nom', 'decimales'] as const).map((champ) =>
-              reglageChamp('cryptomonnaies', '', champ, nommer(champ), ''),
-            )}
+            reglages={[
+              ...(['symbole', 'nom', 'decimales'] as const).map((champ) =>
+                reglageChamp('cryptomonnaies', '', champ, nommer(champ), ''),
+              ),
+              reglageChamp('cryptomonnaies', '', 'identifiantCours', nommer('identifiantCours'), null, {
+                description: t('identifiantCoursTexte'),
+              }),
+            ]}
             creation={{ entite: 'cryptomonnaies', valeurs: {} }}
             action={commun('soumettre')}
             surFermeture={() => setAjout(false)}

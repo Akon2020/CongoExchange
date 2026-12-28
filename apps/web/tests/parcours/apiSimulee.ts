@@ -1,6 +1,7 @@
 import type { BrowserContext, Page, Route } from '@playwright/test';
 import { ESPACES, type Espace } from '../../src/config/espaces';
 import type { components } from '../../src/lib/api/schema';
+import { ACTIFS } from './actifsSimules';
 import { CONFIGURATION } from './configurationSimulee';
 
 type Schemas = components['schemas'];
@@ -246,6 +247,13 @@ const PAR_DEFAUT: Reponses = {
         'motDePasse.longueurMinimaleEquipe': 12,
         'motDePasse.lienValiditeMinutes': 30,
         'codes.delaiRenvoiSecondes': 60,
+        'frais.achat.pourcentage': '5',
+        'frais.vente.pourcentage': '3',
+        'limites.achat.minimum': '10',
+        'parrainage.actif': true,
+        'parrainage.gainParInscription': '0.05',
+        'assistance.whatsapp': '+243990000210',
+        'assistance.horaires': '8 h à 20 h',
       },
       versionsMobiles: { android: null, ios: null },
     } satisfies Schemas['ConfigurationPublique'],
@@ -301,6 +309,7 @@ const PAR_DEFAUT: Reponses = {
   'GET /v1/equipe/invitations': { corps: invitations },
   'GET /v1/audit': { corps: journal },
   'GET /v1/audit/104': { corps: evenement },
+  ...ACTIFS,
   ...CONFIGURATION,
 };
 

@@ -1,3 +1,4 @@
+import clsx from 'clsx';
 import type { ReactNode } from 'react';
 
 /** Dessins des cryptos connues (domaine public, CC0). La liste des cryptos vient de l'API. */
@@ -32,14 +33,17 @@ function Dessin({ symbole, className }: { symbole: string; className: string }) 
 }
 
 /** Logo d'une crypto, avec celui de son réseau s'il est donné. */
-export function LogoCrypto({ symbole, reseau }: { symbole: string; reseau?: string }) {
+export function LogoCrypto({ symbole, reseau, grand = false }: { symbole: string; reseau?: string; grand?: boolean }) {
   return (
-    <span className="relative size-9 shrink-0">
-      <Dessin symbole={symbole} className="size-9" />
+    <span className={clsx('relative shrink-0', grand ? 'size-16' : 'size-9')}>
+      <Dessin symbole={symbole} className="size-full" />
       {reseau && (
         <Dessin
           symbole={RESEAUX[reseau] ?? reseau}
-          className="absolute -right-1 -bottom-1 size-4 rounded-full border-2 border-surface"
+          className={clsx(
+            'absolute -right-1 -bottom-1 rounded-full border-2 border-surface',
+            grand ? 'size-7' : 'size-4',
+          )}
         />
       )}
     </span>

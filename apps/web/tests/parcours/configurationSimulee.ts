@@ -138,6 +138,7 @@ const crypto = (idCrypto: string, symbole: string, nom: string, decimales: numbe
   depotActif: services[2] ?? false,
   retraitActif: services[3] ?? false,
   ordreAffichage: Number(idCrypto),
+  identifiantCours: nom.toLowerCase(),
   reseaux: [],
 });
 const cryptos: Schemas['CryptosGestion'] = {

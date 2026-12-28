@@ -10,7 +10,7 @@ import { useEstHydrate } from './useEstHydrate';
  * partie : la dernière reprise peut trouver la réponse déjà reçue, alors que le serveur a affiché le
  * chargement. Elle affiche donc d'abord le chargement, comme lui.
  */
-function useLecturePartagee<Recu, Rendu = Recu>(
+export function useLecturePartagee<Recu, Rendu = Recu>(
   options: UseQueryOptions<Recu, DefaultError, Rendu>,
 ): Pick<UseQueryResult<Rendu>, 'data' | 'error' | 'isPending' | 'refetch'> {
   const { data, error, isPending, refetch } = useQuery(options);

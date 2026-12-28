@@ -28,7 +28,8 @@
       "reseau": "The service is not responding. Check your connection. No action was recorded.",
       "reference": "Reference {reference} · {heure}",
       "copierReference": "Copy the reference"
-    }
+    },
+    "toutVoir": "See all"
   },
   "metadonnees": {
     "titre": "Congo Exchange: crypto and Mobile Money in Africa",
@@ -201,7 +202,8 @@
       "profil": "Profile",
       "assistance": "Support",
       "notifications": "Notifications",
-      "rechercher": "Search a crypto or a transaction"
+      "rechercher": "Search a crypto or a transaction",
+      "retour": "Back"
     },
     "echanger": {
       "bouton": "Trade",
@@ -279,6 +281,251 @@
       },
       "totp": {
         "titre": "Set up the authenticator app"
+      }
+    },
+    "actions": {
+      "acheter": "Buy",
+      "vendre": "Sell",
+      "convertir": "Convert",
+      "envoyer": "Send",
+      "deposer": "Deposit",
+      "retirer": "Withdraw"
+    },
+    "tableau": {
+      "titre": "Dashboard",
+      "bonjour": "Hello, {prenom}",
+      "bienvenue": "Welcome, {prenom}",
+      "attente": {
+        "titre": "Purchase awaiting your payment",
+        "montant": "{montant} via {moyen}",
+        "expire": "expires {delai}",
+        "payer": "Pay"
+      },
+      "vide": {
+        "titre": "Your wallet is empty",
+        "texte": "Buy USDT with your Mobile Money or deposit crypto from another wallet.",
+        "acheter": "Buy USDT"
+      },
+      "demarrer": {
+        "titre": "Getting started",
+        "avancement": "{faites} of {total}",
+        "faite": "Done",
+        "identite": {
+          "titre": "Verify your identity",
+          "texte": "Required to withdraw your funds."
+        },
+        "achat": {
+          "titre": "Buy your first USDT",
+          "texte": "From {montant} with Mobile Money."
+        },
+        "parrainage": {
+          "titre": "Invite your friends",
+          "texte": "{montant} per friend who signs up."
+        }
+      }
+    },
+    "marches": {
+      "filtres": {
+        "toutes": "All",
+        "favoris": "Favorites",
+        "hausses": "Gainers",
+        "baisses": "Losers"
+      },
+      "favoris": "Favorites",
+      "favori": "{nom} in your favorites",
+      "miseAJour": "Updated {delai}",
+      "sansCours": "Price unavailable",
+      "indisponible": "Unavailable",
+      "colonnes": {
+        "crypto": "Crypto",
+        "prix": "Price",
+        "variation": "24h",
+        "volume": "24h volume",
+        "courbe": "7 days",
+        "actions": "Actions"
+      },
+      "acheter": "Buy",
+      "vendre": "Sell",
+      "acheterCrypto": "Buy {nom}",
+      "vendreCrypto": "Sell {nom}",
+      "suivi": "Watch only",
+      "suiviTexte": "Buying and selling {nom} is not open at the moment.",
+      "vide": {
+        "titre": "No crypto here",
+        "texte": "No crypto matches this filter at the moment.",
+        "favoris": "No favorites",
+        "favorisTexte": "Tap a crypto's star to find it here."
+      },
+      "variation24h": "{variation} (24h)",
+      "periode": "Chart period",
+      "periodes": {
+        "24h": "24H",
+        "7j": "7D",
+        "1m": "1M",
+        "3m": "3M",
+        "1a": "1Y"
+      },
+      "graphique": {
+        "titre": "{nom} price",
+        "resume": "{nom} price: {debut} at the start of the period, {fin} at the end.",
+        "vide": "No chart yet",
+        "videTexte": "Too few prices were recorded over this period."
+      },
+      "statistiques": {
+        "titre": "Statistics",
+        "plusHaut": "24h high",
+        "plusBas": "24h low",
+        "volume": "24h volume",
+        "capitalisation": "Market cap",
+        "rang": "Market cap rank",
+        "numero": "#{rang}"
+      },
+      "echanger": "Trade {symbole}",
+      "cours": "Price",
+      "fraisAchat": "Buying fee",
+      "fraisVente": "Selling fee"
+    },
+    "portefeuille": {
+      "soldeEstime": "Estimated total balance",
+      "valeurTotale": "Total value",
+      "masquer": "Hide balances",
+      "devise": "Display currency",
+      "variation": "{montant} over 24h",
+      "incomplet": "An asset without a known price is not counted.",
+      "actifs": "My assets",
+      "masquerNuls": "Hide zero balances",
+      "afficherNuls": "Show all assets",
+      "sansCours": "Price unavailable",
+      "dontEnAttente": "+ {montant} pending",
+      "colonnes": {
+        "actif": "Asset",
+        "disponible": "Available",
+        "enAttente": "Pending",
+        "cours": "Price",
+        "valeur": "Value",
+        "actions": "Actions"
+      },
+      "deposerCrypto": "Deposit {nom}",
+      "retirerCrypto": "Withdraw {nom}",
+      "vide": {
+        "titre": "No balance",
+        "texte": "All your balances are zero."
+      },
+      "gains": {
+        "titre": "Referral earnings",
+        "detail": "{montant} available · {filleuls, plural, =0 {no referrals} one {# referral} other {# referrals}}",
+        "retirer": "Withdraw",
+        "voir": "View"
+      }
+    },
+    "operations": {
+      "titreDetail": "Transaction details",
+      "recente": "Recent activity",
+      "titres": {
+        "achat": "Buy {symbole}",
+        "vente": "Sell {symbole}",
+        "conversion": "Convert {symbole}",
+        "envoi": "Send {symbole}",
+        "depot": "Deposit {symbole}",
+        "retrait": "Withdraw {symbole}",
+        "retraitParrainage": "Withdraw {symbole} earnings"
+      },
+      "titreConversion": "Convert {symbole} to {cible}",
+      "portefeuille": "Wallet",
+      "frais": "Fee {montant}",
+      "aujourdhui": "today {heure}",
+      "types": {
+        "toutes": "All",
+        "achats": "Buys",
+        "ventes": "Sells",
+        "depots": "Deposits",
+        "retraits": "Withdrawals",
+        "conversions": "Conversions",
+        "envois": "Sends"
+      },
+      "periode": "Period",
+      "periodes": {
+        "toutes": "All dates",
+        "semaine": "Last 7 days",
+        "mois": "Last 30 days",
+        "trimestre": "Last 90 days",
+        "annee": "Last 12 months"
+      },
+      "statut": "Status",
+      "statuts": {
+        "tous": "All statuses",
+        "enCours": "In progress",
+        "terminees": "Completed",
+        "echouees": "Failed",
+        "annulees": "Cancelled"
+      },
+      "retirerRecherche": "Remove the search {recherche}",
+      "colonnes": {
+        "operation": "Transaction",
+        "date": "Date",
+        "reference": "Reference",
+        "montant": "Amount",
+        "contrepartie": "Counterpart",
+        "statut": "Status"
+      },
+      "vide": {
+        "titre": "No transactions",
+        "texte": "Your purchases, sales, deposits and withdrawals will appear here."
+      },
+      "aucune": {
+        "titre": "No transactions found",
+        "texte": "Change the period or remove the filters.",
+        "effacer": "Clear filters"
+      },
+      "compte": "{nombre, plural, one {# transaction} other {# transactions}} of {total}",
+      "pagination": "Pages",
+      "page": "Page {page} of {pages}",
+      "precedente": "Previous page",
+      "suivante": "Next page",
+      "signaler": "Report a problem",
+      "detail": {
+        "reference": "Reference",
+        "copierReference": "Copy the reference",
+        "date": "Date",
+        "moyenPaiement": "Payment method",
+        "destinataire": "Recipient",
+        "message": "Message",
+        "quantite": "Quantity",
+        "montantPaye": "Amount paid",
+        "montantAPayer": "Amount due",
+        "montantRecu": "Amount received",
+        "montantConverti": "Amount converted",
+        "frais": "Service fee ({pourcentage})",
+        "cours": "Applied price",
+        "taux": "Conversion rate",
+        "reseau": "Network",
+        "adresse": "Receiving address",
+        "adresseDepot": "Sending address",
+        "copierAdresse": "Copy the address",
+        "transaction": "Transaction",
+        "copierTransaction": "Copy the transaction",
+        "nouvelOnglet": "(new tab)",
+        "confirmations": "Confirmations"
+      },
+      "suivi": {
+        "titre": "Progress",
+        "creee": "Order created",
+        "depuis": "Since {date}",
+        "fin": {
+          "achat": "{symbole} sent",
+          "vente": "Payment sent",
+          "conversion": "{symbole} credited",
+          "envoi": "{symbole} sent",
+          "depot": "{symbole} credited",
+          "retrait": "{symbole} sent",
+          "retraitParrainage": "Earnings sent"
+        }
+      },
+      "aide": {
+        "titre": "Need help?",
+        "texte": "A question about this transaction? Our team answers on WhatsApp.",
+        "texteHoraires": "A question about this transaction? Our team answers on WhatsApp, {horaires}.",
+        "whatsapp": "Write on WhatsApp"
       }
     }
   },
@@ -596,7 +843,8 @@
     "ADRESSE_RESERVE_REQUISE": "This network has no reserve address in service. Activate one before turning on the network.",
     "ADRESSE_NON_TESTEE": "This address must first be tested with a small transfer.",
     "ADRESSE_EN_SERVICE": "This address is used by an active network. Replace it or turn off the network.",
-    "CANAL_INDISPONIBLE": "Tests are only available for emails."
+    "CANAL_INDISPONIBLE": "Tests are only available for emails.",
+    "DEVISE_INDISPONIBLE": "This currency is not available."
   },
   "validation": {
     "invalide": "Check this information.",
@@ -763,7 +1011,8 @@
       "symbole": "Symbol",
       "decimales": "Decimals",
       "urlExplorateur": "Explorer link",
-      "adresse": "Address"
+      "adresse": "Address",
+      "identifiantCours": "Price identifier"
     },
     "sections": {
       "tauxFrais": "Rates and fees",
@@ -892,6 +1141,7 @@
       "nouveauTexte": "Once the operator is approved, come back here to add it to the country."
     },
     "cryptosReseaux": {
+      "identifiantCoursTexte": "The crypto's name at the price provider, for example bitcoin. Without it, no price is recorded.",
       "proposees": "Available cryptos",
       "ajouter": "Add a crypto",
       "ajoutTexte": "All its services are off when it is created. Then add a network and a reserve address.",

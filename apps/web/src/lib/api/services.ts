@@ -23,6 +23,11 @@ export type Modification = Schemas['Modification'];
 export type DemandeModification = Schemas['DemandeModification'];
 export type ModificationDemandee = DemandeModification['modifications'][number];
 export type CreationDemandee = DemandeModification['creations'][number];
+export type Marche = Schemas['Marches']['donnees'][number];
+export type DetailMarche = Schemas['Marche'];
+export type Portefeuille = Schemas['Portefeuille'];
+export type Operation = Schemas['Operations']['donnees'][number];
+export type DetailOperation = Schemas['Operation'];
 export type ModeleMessage = Schemas['ModeleMessage'];
 
 const { client, equipe } = api;

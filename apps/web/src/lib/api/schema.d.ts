@@ -1694,6 +1694,586 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/marches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Liste les cryptos et leur dernier cours
+         * @description Une crypto dont aucune opération n'est ouverte est seulement suivie.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Cryptos, dans l'ordre d'affichage. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Marches"];
+                    };
+                };
+                /** @description Trop de requêtes, trop de codes ou compte bloqué. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/marches/{symbole}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lit le cours et les statistiques d'une crypto */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    symbole: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Crypto et cours. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Marche"];
+                    };
+                };
+                /** @description Ressource introuvable. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Informations invalides. */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Trop de requêtes, trop de codes ou compte bloqué. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/marches/{symbole}/historique": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lit les cours passés d'une crypto, pour un graphique */
+        get: {
+            parameters: {
+                query?: {
+                    periode?: "1h" | "24h" | "7j" | "1m" | "3m" | "1a";
+                };
+                header?: never;
+                path: {
+                    symbole: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Une centaine de points au plus, du plus ancien au plus récent. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["HistoriqueCours"];
+                    };
+                };
+                /** @description Ressource introuvable. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Informations invalides. */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Trop de requêtes, trop de codes ou compte bloqué. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/favoris": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Liste les cryptos favorites */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Symboles. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Favoris"];
+                    };
+                };
+                /** @description Non authentifié, ou identifiants refusés. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Trop de requêtes, trop de codes ou compte bloqué. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/favoris/{symbole}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Ajoute une crypto aux favoris */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    symbole: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Crypto dans les favoris. */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Non authentifié, ou identifiants refusés. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Ressource introuvable. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Informations invalides. */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Trop de requêtes, trop de codes ou compte bloqué. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        /** Retire une crypto des favoris */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    symbole: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Crypto absente des favoris. */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Non authentifié, ou identifiants refusés. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Ressource introuvable. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Informations invalides. */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Trop de requêtes, trop de codes ou compte bloqué. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/portefeuille": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Lit les soldes du client et leur valeur estimée
+         * @description Contient les cryptos ouvertes à une opération, même sans solde, et toute crypto détenue.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description Par défaut, la devise d'affichage du client. */
+                    devise?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Portefeuille. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Portefeuille"];
+                    };
+                };
+                /** @description Non authentifié, ou identifiants refusés. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Informations invalides. */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Trop de requêtes, trop de codes ou compte bloqué. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/operations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Liste l'activité du client */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description Séparés par des virgules : achat, vente, conversion, envoi, depot, retrait, retraitParrainage. */
+                    type?: string;
+                    /** @description Séparés par des virgules : initie, enAttentePaiement, paiementDeclare, enVerification, enTraitement, termine, confirme, echoue, annule. */
+                    statut?: string;
+                    symbole?: string;
+                    dateDebut?: string;
+                    dateFin?: string;
+                    /** @description Début d'une référence, ou symbole d'une crypto. */
+                    recherche?: string;
+                    curseur?: string;
+                    limite?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Opérations, de la plus récente à la plus ancienne. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Operations"];
+                    };
+                };
+                /** @description Non authentifié, ou identifiants refusés. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Informations invalides. */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Trop de requêtes, trop de codes ou compte bloqué. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/operations/{reference}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lit le détail et la frise d'une opération */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    reference: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Opération. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Operation"];
+                    };
+                };
+                /** @description Non authentifié, ou identifiants refusés. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Ressource introuvable. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Informations invalides. */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Trop de requêtes, trop de codes ou compte bloqué. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/auth/inscription": {
         parameters: {
             query?: never;
@@ -2572,6 +3152,73 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/v1/compte/preferences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Modifie la langue, la devise d'affichage ou le thème */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["Preferences"];
+                };
+            };
+            responses: {
+                /** @description Compte à jour. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Compte"];
+                    };
+                };
+                /** @description Non authentifié, ou identifiants refusés. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Informations invalides. */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+                /** @description Trop de requêtes, trop de codes ou compte bloqué. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erreur"];
+                    };
+                };
+            };
+        };
         trace?: never;
     };
     "/v1/compte/securite": {
@@ -5983,6 +6630,7 @@ export interface components {
                 /** @example 12 */
                 idCrypto: string;
                 ordreAffichage: number;
+                identifiantCours: string | null;
                 reseaux: {
                     /** @example TRC20 */
                     code: string;
@@ -6280,6 +6928,8 @@ export interface components {
                     symbole: string;
                     nom: string;
                     decimales: number;
+                    /** @default null */
+                    identifiantCours: string | null;
                 };
             } | {
                 /** @enum {string} */
@@ -6320,6 +6970,276 @@ export interface components {
         TexteModele: {
             objet: string | null;
             contenu: string;
+        };
+        Marches: {
+            donnees: {
+                /** @example BTC */
+                symbole: string;
+                /** @example Bitcoin */
+                nom: string;
+                decimales: number;
+                achatActif: boolean;
+                venteActive: boolean;
+                depotActif: boolean;
+                retraitActif: boolean;
+                /**
+                 * @description Vide tant qu'aucun cours n'est connu.
+                 * @example 44822.5
+                 */
+                prixUsd: string | null;
+                /**
+                 * @description En pourcentage.
+                 * @example -0.73
+                 */
+                variation24h: string | null;
+                /** @example 44822.5 */
+                volume24hUsd: string | null;
+                /**
+                 * Format: date-time
+                 * @example 2026-12-27T09:47:00.000Z
+                 */
+                dateCours: string | null;
+                /** @description Prix sur 7 jours, du plus ancien au plus récent. */
+                courbe7j: string[];
+            }[];
+        };
+        Marche: {
+            /** @example BTC */
+            symbole: string;
+            /** @example Bitcoin */
+            nom: string;
+            decimales: number;
+            achatActif: boolean;
+            venteActive: boolean;
+            depotActif: boolean;
+            retraitActif: boolean;
+            /**
+             * @description Vide tant qu'aucun cours n'est connu.
+             * @example 44822.5
+             */
+            prixUsd: string | null;
+            /**
+             * @description En pourcentage.
+             * @example -0.73
+             */
+            variation24h: string | null;
+            /** @example 44822.5 */
+            volume24hUsd: string | null;
+            /**
+             * Format: date-time
+             * @example 2026-12-27T09:47:00.000Z
+             */
+            dateCours: string | null;
+            /** @example 44822.5 */
+            capitalisationUsd: string | null;
+            rangCapitalisation: number | null;
+            /** @example 44822.5 */
+            plusHaut24hUsd: string | null;
+            /** @example 44822.5 */
+            plusBas24hUsd: string | null;
+        };
+        HistoriqueCours: {
+            donnees: {
+                /**
+                 * Format: date-time
+                 * @example 2026-12-27T09:47:00.000Z
+                 */
+                date: string;
+                /** @example 44822.5 */
+                prixUsd: string;
+            }[];
+        };
+        Favoris: {
+            donnees: string[];
+        };
+        Portefeuille: {
+            /** @example USD */
+            codeDevise: string;
+            /**
+             * @description Valeur estimée de tous les soldes, au dernier cours connu.
+             * @example 100.5
+             */
+            valeurTotale: string;
+            /**
+             * @description Part de la valeur due aux cours des dernières 24 heures.
+             * @example 100.5
+             */
+            variation24h: string;
+            /** @description Faux si un solde n'a pas pu être estimé, faute de cours. */
+            estComplete: boolean;
+            /** @description Même valeur dans la devise du pays. Vide si elle est déjà affichée ou n'a pas de taux. */
+            equivalentLocal: {
+                /** @example USD */
+                codeDevise: string;
+                /** @example 100.5 */
+                valeurTotale: string;
+            } | null;
+            gainsParrainage: {
+                /** @example USD */
+                codeDevise: string;
+                /** @example 100.5 */
+                montant: string;
+                nombreFilleuls: number;
+            };
+            actifs: {
+                /** @example USDT */
+                symbole: string;
+                nom: string;
+                decimales: number;
+                /** @example 100.5 */
+                disponible: string;
+                /**
+                 * @description Bloqué par une opération en cours.
+                 * @example 100.5
+                 */
+                enAttente: string;
+                /** @example 100.5 */
+                prixUsd: string | null;
+                /**
+                 * Format: date-time
+                 * @example 2026-12-27T09:47:00.000Z
+                 */
+                dateCours: string | null;
+                /**
+                 * @description Dans la devise de la réponse.
+                 * @example 100.5
+                 */
+                valeur: string | null;
+            }[];
+        };
+        Operations: {
+            donnees: {
+                /** @example CE-48213 */
+                reference: string;
+                /** @enum {string} */
+                type: "achat" | "vente" | "conversion" | "envoi" | "depot" | "retrait" | "retraitParrainage";
+                /** @enum {string} */
+                statut: "initie" | "enAttentePaiement" | "paiementDeclare" | "enVerification" | "enTraitement" | "termine" | "confirme" | "echoue" | "annule";
+                /** @example USDT */
+                symbole: string;
+                decimales: number;
+                reseau: {
+                    code: string;
+                    nom: string;
+                } | null;
+                /** @example 50.5 */
+                montantCrypto: string;
+                /** @example 50.5 */
+                montantFiat: string | null;
+                codeDevise: string | null;
+                /** @description Crypto obtenue par une conversion. */
+                cible: {
+                    symbole: string;
+                    decimales: number;
+                    /** @example 50.5 */
+                    montant: string;
+                } | null;
+                /** @example 50.5 */
+                montantFrais: string;
+                uniteFrais: string;
+                /** @example 50.5 */
+                montantTotal: string;
+                /**
+                 * @description Opérateur Mobile Money, ou destinataire d'un envoi.
+                 * @example Airtel Money
+                 */
+                tiers: string | null;
+                motifEchec: string | null;
+                /**
+                 * Format: date-time
+                 * @example 2026-12-27T09:47:00.000Z
+                 */
+                dateCreation: string;
+                /**
+                 * Format: date-time
+                 * @example 2026-12-27T09:47:00.000Z
+                 */
+                dateExpiration: string | null;
+            }[];
+            /** @description Nombre d'opérations qui correspondent aux filtres. */
+            total: number;
+            /** @example 12 */
+            curseurSuivant: string | null;
+        };
+        Operation: {
+            /** @example CE-48213 */
+            reference: string;
+            /** @enum {string} */
+            type: "achat" | "vente" | "conversion" | "envoi" | "depot" | "retrait" | "retraitParrainage";
+            /** @enum {string} */
+            statut: "initie" | "enAttentePaiement" | "paiementDeclare" | "enVerification" | "enTraitement" | "termine" | "confirme" | "echoue" | "annule";
+            /** @example USDT */
+            symbole: string;
+            decimales: number;
+            reseau: {
+                code: string;
+                nom: string;
+            } | null;
+            /** @example 50.5 */
+            montantCrypto: string;
+            /** @example 50.5 */
+            montantFiat: string | null;
+            codeDevise: string | null;
+            /** @description Crypto obtenue par une conversion. */
+            cible: {
+                symbole: string;
+                decimales: number;
+                /** @example 50.5 */
+                montant: string;
+            } | null;
+            /** @example 50.5 */
+            montantFrais: string;
+            uniteFrais: string;
+            /** @example 50.5 */
+            montantTotal: string;
+            /**
+             * @description Opérateur Mobile Money, ou destinataire d'un envoi.
+             * @example Airtel Money
+             */
+            tiers: string | null;
+            motifEchec: string | null;
+            /**
+             * Format: date-time
+             * @example 2026-12-27T09:47:00.000Z
+             */
+            dateCreation: string;
+            /**
+             * Format: date-time
+             * @example 2026-12-27T09:47:00.000Z
+             */
+            dateExpiration: string | null;
+            /** @example 50.5 */
+            pourcentageFrais: string;
+            /** @example 50.5 */
+            coursApplique: string | null;
+            /** @example 50.5 */
+            tauxConversion: string | null;
+            /** @example +243 •••• 412 */
+            numeroMasque: string | null;
+            /** @description Adresse de réception d'un achat, d'envoi d'une vente, de dépôt ou de retrait. */
+            adresse: string | null;
+            txid: string | null;
+            lienExplorateur: string | null;
+            confirmations: number | null;
+            confirmationsRequises: number | null;
+            message: string | null;
+            /**
+             * Format: date-time
+             * @example 2026-12-27T09:47:00.000Z
+             */
+            dateFin: string | null;
+            etapes: {
+                /** @enum {string} */
+                statut: "initie" | "enAttentePaiement" | "paiementDeclare" | "enVerification" | "enTraitement" | "termine" | "confirme" | "echoue" | "annule";
+                /** @enum {string} */
+                auteur: "client" | "membre" | "systeme";
+                commentaire: string | null;
+                /**
+                 * Format: date-time
+                 * @example 2026-12-27T09:47:00.000Z
+                 */
+                date: string;
+            }[];
         };
         EtapeAttendue: {
             /**
@@ -6450,6 +7370,14 @@ export interface components {
              * @example 2026-12-27T09:47:00.000Z
              */
             dateInscription: string;
+        };
+        Preferences: {
+            /** @enum {string} */
+            langue?: "fr" | "en";
+            /** @example USD */
+            codeDeviseAffichage?: string;
+            /** @enum {string} */
+            theme?: "systeme" | "clair" | "sombre";
         };
         SecuriteClient: components["schemas"]["EtatSecurite"] & {
             exigeCodeNouvelAppareil: boolean;
