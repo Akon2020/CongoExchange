@@ -12,6 +12,7 @@ import { documenterEquipe } from '../modules/equipe/equipe.docs';
 import { documenterIdentite } from '../modules/identite/identite.docs';
 import { documenterSuiviOperations } from '../modules/operations/suivi.docs';
 import { documenterOperations } from '../modules/operations/operations.docs';
+import { documenterNotifications } from '../modules/notifications/notifications.docs';
 import { documenterPortefeuille } from '../modules/portefeuille/portefeuille.docs';
 import { documenterSante } from '../modules/sante/sante.docs';
 
@@ -27,6 +28,7 @@ const documentations = [
   documenterComptesMobileMoney,
   documenterAuth,
   documenterCompte,
+  documenterNotifications,
   documenterIdentite,
   documenterEquipe,
   documenterClients,

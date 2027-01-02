@@ -33,7 +33,9 @@ import { ServicePermissions } from './modules/equipe/permissions.service';
 import { ServiceFichiers } from './modules/fichiers/fichiers.service';
 import { ServiceExamenIdentite } from './modules/identite/examen.service';
 import { ServiceIdentite } from './modules/identite/identite.service';
+import { creerPushExpo } from './modules/notifications/expoPush';
 import { creerTransporteur, Messagerie, type Transporteur } from './modules/notifications/messagerie';
+import { ServiceNotifications } from './modules/notifications/notifications.service';
 import { ServiceAchatsVentes } from './modules/operations/achatsVentes.service';
 import { ServiceControleEnvois } from './modules/operations/controleEnvois.service';
 import { ServiceCotations } from './modules/operations/cotations.service';
@@ -52,6 +54,7 @@ import { ServiceTaches } from './modules/taches/taches.service';
 export interface Remplacements {
   verifierBase?: () => Promise<void>;
   transporteur?: Transporteur;
+  transporteurPush?: Transporteur;
   fournisseurCours?: FournisseurCours;
   stockage?: Stockage;
 }
@@ -68,7 +71,15 @@ export function creerContexte(env: Env, journal: Journal, remplacements: Remplac
   const taches = new TachesDeFond(journal);
   const audit = new ServiceAudit();
   const configuration = new ServiceConfiguration();
-  const messagerie = new Messagerie(remplacements.transporteur ?? creerTransporteur(env), journal);
+  const messagerie = new Messagerie(
+    {
+      email: remplacements.transporteur ?? creerTransporteur(env),
+      push: remplacements.transporteurPush ?? creerPushExpo(env),
+    },
+    coffre,
+    journal,
+  );
+  const notifications = new ServiceNotifications(messagerie, taches);
   const codes = new ServiceCodes(coffre, configuration);
   const tentatives = new ServiceTentatives(configuration);
   const sessions = new ServiceSessions(env, sequelize, configuration);
@@ -83,7 +94,15 @@ export function creerContexte(env: Env, journal: Journal, remplacements: Remplac
   const stockage = remplacements.stockage ?? new StockageDossier(env.STOCKAGE_DOSSIER ?? DOSSIER_DEVELOPPEMENT);
   const fichiers = new ServiceFichiers(stockage, coffre);
   const cotations = new ServiceCotations(configuration, cours);
-  const operations = new ServiceOperations(sequelize, configuration, registre, messagerie, taches, journal);
+  const operations = new ServiceOperations(
+    sequelize,
+    configuration,
+    registre,
+    messagerie,
+    notifications,
+    taches,
+    journal,
+  );
   const echanges = new ServiceEchanges(sequelize, operations, cotations, configuration, registre);
   const comptesMobileMoney = new ServiceComptesMobileMoney(sequelize, codes, messagerie, taches, audit);
 
@@ -94,6 +113,8 @@ export function creerContexte(env: Env, journal: Journal, remplacements: Remplac
     taches,
     audit,
     configuration,
+    messagerie,
+    notifications,
     sessions,
     permissions,
     invitations,
@@ -125,13 +146,14 @@ export function creerContexte(env: Env, journal: Journal, remplacements: Remplac
     retraits: new ServiceRetraits(sequelize, operations, cotations, configuration, registre, codes),
     fichiers,
     identite: new ServiceIdentite(sequelize, fichiers, audit),
-    examenIdentite: new ServiceExamenIdentite(sequelize, fichiers, configuration, messagerie, taches, audit),
+    examenIdentite: new ServiceExamenIdentite(sequelize, fichiers, configuration, notifications, audit),
     clients: new ServiceClients(sequelize, registre, sessions, audit),
     /** Une tâche absente d'ici n'est pas encore écrite, même si elle est prévue en base. */
     tachesPlanifiees: new ServiceTaches(sequelize, journal, {
       'cours.actualiser': () => cours.actualiser(),
       'cours.alleger': () => cours.alleger(),
       'donnees.effacer': () => fichiers.effacerEchus(),
+      'messages.relancer': () => messagerie.relancer(),
       'ordres.expirer': () => operations.expirer(),
       'registre.verifierSoldes': () => controlerRegistre(registre),
     }),
@@ -148,6 +170,7 @@ export function creerContexte(env: Env, journal: Journal, remplacements: Remplac
       motsDePasse,
       doubleAuthentification,
       messagerie,
+      notifications,
       taches,
       audit,
       env.URL_WEB,

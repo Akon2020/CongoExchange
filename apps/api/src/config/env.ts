@@ -53,6 +53,9 @@ const schemaEnv = z
     /** Source des cours des cryptos. Absent : aucun cours n'est relevé. */
     COURS_FOURNISSEUR: z.enum(['coingecko']).optional(),
     COURS_CLE_API: texteObligatoire.optional(),
+    /** Notifications des téléphones par Expo Push. Éteintes par défaut. */
+    EXPO_PUSH_ACTIF: z.stringbool().default(false),
+    EXPO_PUSH_JETON: texteObligatoire.optional(),
     /** Dossier privé des fichiers chiffrés. Absent hors production : tmp/fichiers. */
     STOCKAGE_DOSSIER: texteObligatoire
       .refine((chemin) => !/(^|[\\/])(public_html|www)([\\/]|$)/.test(chemin), 'ne doit pas être servi par le web')

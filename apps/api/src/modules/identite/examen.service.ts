@@ -11,11 +11,10 @@ import {
 } from '../../db/models';
 import { ErreurMetier } from '../../lib/erreurs';
 import type { InfosRequete } from '../../lib/requete';
-import type { TachesDeFond } from '../../lib/tachesDeFond';
 import type { ServiceAudit } from '../audit/audit.service';
 import type { ServiceConfiguration } from '../configuration/configuration.service';
 import type { ServiceFichiers } from '../fichiers/fichiers.service';
-import type { Messagerie } from '../notifications/messagerie';
+import type { ServiceNotifications } from '../notifications/notifications.service';
 import { EXIGENCES, type DecisionIdentite, type FiltresVerifications } from './identite.schema';
 import { presenterDemande } from './identite.service';
 
@@ -42,8 +41,7 @@ export class ServiceExamenIdentite {
     private readonly sequelize: Sequelize,
     private readonly fichiers: ServiceFichiers,
     private readonly configuration: ServiceConfiguration,
-    private readonly messagerie: Messagerie,
-    private readonly taches: TachesDeFond,
+    private readonly notifications: ServiceNotifications,
     private readonly audit: ServiceAudit,
   ) {}
 
@@ -172,16 +170,7 @@ export class ServiceExamenIdentite {
       );
       return utilisateur;
     });
-    const { email, langue, idUtilisateur, prenom } = client;
-    this.taches.lancer(modele, () =>
-      this.messagerie.envoyer({
-        modele,
-        destinataire: email,
-        langue,
-        idUtilisateur,
-        variables: { prenom, motif: motif ?? '' },
-      }),
-    );
+    this.notifications.annoncer(modele, client.idUtilisateur, { variables: () => ({ motif: motif ?? '' }) });
     return this.lire(idVerificationIdentite);
   }
 }

@@ -20,6 +20,7 @@ import { z } from '../../lib/zod';
 import type { ServiceAudit } from '../audit/audit.service';
 import type { ServiceConfiguration } from '../configuration/configuration.service';
 import type { Messagerie } from '../notifications/messagerie';
+import type { ServiceNotifications } from '../notifications/notifications.service';
 import type { ServiceAppareils } from './appareils.service';
 import { refuserCode, type CodeEmis, type ServiceCodes } from './codes.service';
 import type { ServiceDoubleAuthentification } from './doubleAuthentification.service';
@@ -84,6 +85,7 @@ export class ServiceAuth {
     private readonly motsDePasse: ServiceMotsDePasse,
     private readonly doubleAuthentification: ServiceDoubleAuthentification,
     private readonly messagerie: Messagerie,
+    private readonly notifications: ServiceNotifications,
     private readonly taches: TachesDeFond,
     private readonly audit: ServiceAudit,
     private readonly urlWeb: string,
@@ -371,16 +373,8 @@ export class ServiceAuth {
     this.annoncerMotDePasseModifie(utilisateur);
   }
 
-  annoncerMotDePasseModifie({ email, langue, idUtilisateur, prenom }: Utilisateur): void {
-    this.taches.lancer('motDePasseModifie', () =>
-      this.messagerie.envoyer({
-        modele: 'motDePasseModifie',
-        destinataire: email,
-        langue,
-        idUtilisateur,
-        variables: { prenom },
-      }),
-    );
+  annoncerMotDePasseModifie({ idUtilisateur }: Utilisateur): void {
+    this.notifications.annoncer('motDePasseModifie', idUtilisateur);
   }
 
   private cible(utilisateur: Utilisateur | null, email: string) {
@@ -420,6 +414,12 @@ export class ServiceAuth {
     const jetons = await this.sessions.ouvrir(titulaire, infos, transaction, appareil.idAppareil);
     await utilisateur.update({ dateDerniereConnexion: new Date() }, { transaction });
     await this.tentatives.noter(this.cible(utilisateur, utilisateur.email), infos, null, transaction);
+    if (appareil.estNouveau) {
+      transaction.afterCommit(() => {
+        const variables = () => ({ appareil: infos.nomAppareil });
+        this.notifications.annoncer('nouvelleConnexion', titulaire.id, { variables });
+      });
+    }
     return { etape: 'terminee', jetons, identifiantAppareil: appareil.identifiantAppareil };
   }
 

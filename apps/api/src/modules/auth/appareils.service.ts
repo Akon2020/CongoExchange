@@ -7,6 +7,8 @@ export interface AppareilReconnu {
   idAppareil: string;
   /** Valeur à garder par l'appareil. Seule son empreinte est en base. */
   identifiantAppareil: string;
+  /** Jamais vu, alors que le compte en connaissait déjà un autre. */
+  estNouveau: boolean;
 }
 
 /** Appareils connus d'un client : un code par email est demandé sur les autres. */
@@ -28,7 +30,7 @@ export class ServiceAppareils {
     const connu = await Appareil.findOne({ where: { idUtilisateur, empreinte }, transaction });
     if (connu) {
       await connu.update(valeurs, { transaction });
-      return { idAppareil: connu.idAppareil, identifiantAppareil };
+      return { idAppareil: connu.idAppareil, identifiantAppareil, estNouveau: false };
     }
     const estPremier = (await Appareil.count({ where: { idUtilisateur }, transaction })) === 0;
     const { idAppareil } = await Appareil.create(
@@ -52,6 +54,6 @@ export class ServiceAppareils {
         { transaction },
       );
     }
-    return { idAppareil, identifiantAppareil };
+    return { idAppareil, identifiantAppareil, estNouveau: !estPremier };
   }
 }

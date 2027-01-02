@@ -62,7 +62,7 @@ export class ServiceRetraits {
         },
       };
     });
-    if (estNouvelle && code) this.envoyerCode(operation, adresse, code);
+    if (estNouvelle && code) this.operations.envoyerCodeRetrait(operation, adresse, code);
     return operation.reference;
   }
 
@@ -73,7 +73,7 @@ export class ServiceRetraits {
       const emission = await this.emettreCode(client, retrait, transaction);
       return { retrait, adresse: detail.adresseDestination, emission };
     });
-    if (emission.code) this.envoyerCode(retrait, adresse, emission.code);
+    if (emission.code) this.operations.envoyerCodeRetrait(retrait, adresse, emission.code);
     const { secondesAvantRenvoi, dateExpiration } = emission;
     return { secondesAvantRenvoi, dateExpiration };
   }
@@ -118,16 +118,6 @@ export class ServiceRetraits {
     );
     await retrait.update({ dateExpiration: emission.dateExpiration }, { transaction });
     return emission;
-  }
-
-  private envoyerCode(retrait: Operation, adresse: string, code: string): void {
-    const { idUtilisateur, montantCrypto, uniteFrais } = retrait;
-    this.operations.annoncer('codeRetrait', retrait, idUtilisateur, {
-      montant: montantCrypto,
-      unite: uniteFrais,
-      adresse,
-      code,
-    });
   }
 
   /** Le client est verrouillé : deux retraits simultanés ne dépassent pas le plafond. */

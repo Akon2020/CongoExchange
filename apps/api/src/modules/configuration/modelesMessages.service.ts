@@ -13,6 +13,7 @@ export interface TexteModele {
 
 /** Valeurs fictives de l'aperçu et du message d'essai. */
 const EXEMPLES: Record<string, string> = {
+  appareil: 'Chrome · Windows',
   adresse: 'TJRabPrwbZy45sbavfcjinPJC18kjpRTv8',
   code: '482916',
   crypto: 'USDT',

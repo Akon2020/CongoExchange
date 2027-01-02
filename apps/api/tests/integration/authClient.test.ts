@@ -240,6 +240,9 @@ describe('connexion', () => {
     expect(
       await EvenementSecurite.count({ where: { ...(await identifiant(email)), type: 'nouvelAppareil' } }),
     ).toBe(1);
+    const alerte = await api.dernierEmail(email);
+    expect(alerte.objet).toBe('Nouvelle connexion à votre compte');
+    expect(alerte.texte).toContain('Chrome · Windows');
     const rejeu = await autre('post', '/v1/auth/connexion/validation', { jetonEtape, code });
     expect(codeErreur(rejeu)).toBe('CODE_EXPIRE');
   });

@@ -41,6 +41,10 @@ export class ServiceControleEnvois {
       await this.operations.changerStatut(operation, 'termine', { auteur }, transaction);
     });
     await this.echanges.annoncerReception(envoi, idDestinataire);
+    this.operations.annoncer('envoiTermine', envoi, envoi.idUtilisateur, {
+      montant: envoi.montantCrypto,
+      unite: envoi.uniteFrais,
+    });
   }
 
   async refuser(reference: string, rejet: Rejet, auteur: Auteur): Promise<void> {

@@ -43,12 +43,15 @@ export async function preparerApi(suffixe: string, remplacements: Remplacements 
   }
 
   const emails: Email[] = [];
+  /** Erreur rendue par le serveur de courrier, tant qu'elle est posée. */
+  const courrier: { panne?: Error } = {};
   const contexte = creerContexte(
     { ...env, BD_NOM: base, LIMITE_AUTHENTIFICATION_PAR_MINUTE: 10_000, LIMITE_REQUETES_PAR_MINUTE: 10_000 },
     creerJournal({ NIVEAU_JOURNAL: 'silent' }),
     {
       ...remplacements,
       transporteur: (email) => {
+        if (courrier.panne) return Promise.reject(courrier.panne);
         emails.push(email);
         return Promise.resolve({ idExterne: 'essai' });
       },
@@ -58,6 +61,7 @@ export async function preparerApi(suffixe: string, remplacements: Remplacements 
     app: creerApp(contexte),
     contexte,
     emails,
+    courrier,
     /** Dernier email reçu, une fois les envois en arrière-plan terminés. */
     dernierEmail: async (destinataire: string) => {
       await contexte.taches.attendre();

@@ -140,7 +140,7 @@ export class ServiceAchatsVentes {
 
   /** « J'ai payé » ou « J'ai envoyé ». Le client peut compléter sa déclaration tant que l'équipe n'a pas décidé. */
   async declarer(idUtilisateur: string, reference: string, { idTransaction, txid }: PaiementDeclare): Promise<void> {
-    await this.sequelize.transaction(async (transaction) => {
+    const declaree = await this.sequelize.transaction(async (transaction) => {
       const operation = await this.operations.verrouiller(reference, { idUtilisateur, type: ['achat', 'vente'] }, transaction);
       const { idOperation, type, statut, dateExpiration } = operation;
       const estPremiere = statut === 'enAttentePaiement';
@@ -162,7 +162,15 @@ export class ServiceAchatsVentes {
         if (txid) await vente.update({ txidReception: txid }, { transaction });
       }
       if (estPremiere) await this.operations.changerStatut(operation, 'paiementDeclare', { auteur: 'client' }, transaction);
+      return { operation, estPremiere };
     });
+    const { operation, estPremiere } = declaree;
+    if (estPremiere && operation.type === 'achat') {
+      this.operations.annoncer('paiementEnVerification', operation, idUtilisateur, {
+        montant: operation.montantCrypto,
+        unite: operation.uniteFrais,
+      });
+    }
   }
 
   /** Capture du paiement. Elle remplace la précédente. */

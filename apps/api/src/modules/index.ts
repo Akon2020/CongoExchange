@@ -15,6 +15,7 @@ import { creerRouteurEquipe } from './equipe/equipe.routes';
 import { creerRouteurAuthEquipe } from './equipe/equipeAuth.routes';
 import { creerRouteurProfil } from './equipe/profil.routes';
 import { creerRouteurIdentite, creerRouteurVerifications } from './identite/identite.routes';
+import { creerRouteurFiles, creerRouteurNotifications } from './notifications/notifications.routes';
 import { creerRouteurCotations, creerRouteurOperations } from './operations/operations.routes';
 import { creerRouteurEnvois, creerRouteurOrdres, creerRouteurRetraits } from './operations/suivi.routes';
 import { creerRouteurPortefeuille } from './portefeuille/portefeuille.routes';
@@ -46,6 +47,8 @@ export function creerModules(contexte: Contexte): ModuleApi[] {
     { prefixe: '/v1/comptes-mobile-money', routeur: creerRouteurComptesMobileMoney(contexte, gardes, limite) },
     { prefixe: '/v1/auth', routeur: creerRouteurAuth(contexte, cookies, limite) },
     { prefixe: '/v1/compte', routeur: creerRouteurCompte(contexte, gardes, limite) },
+    { prefixe: '/v1/notifications', routeur: creerRouteurNotifications(contexte, gardes) },
+    { prefixe: '/v1/files-messages', routeur: creerRouteurFiles(contexte, gardes) },
     { prefixe: '/v1/identite', routeur: creerRouteurIdentite(contexte, gardes) },
     { prefixe: '/v1/verifications-identite', routeur: creerRouteurVerifications(contexte, gardes) },
     { prefixe: '/v1/clients', routeur: creerRouteurClients(contexte, gardes) },

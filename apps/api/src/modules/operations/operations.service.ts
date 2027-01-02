@@ -14,7 +14,9 @@ import type { Journal } from '../../lib/journal';
 import type { InfosRequete } from '../../lib/requete';
 import type { TachesDeFond } from '../../lib/tachesDeFond';
 import type { ServiceConfiguration } from '../configuration/configuration.service';
-import type { Envoi, Messagerie } from '../notifications/messagerie';
+import type { CodeEvenement } from '../notifications/evenements';
+import type { Messagerie } from '../notifications/messagerie';
+import type { ServiceNotifications } from '../notifications/notifications.service';
 import type { ServiceRegistre } from '../registre/registre.service';
 import { ecrireNombre } from './affichage';
 import type { Devis } from './cotations.service';
@@ -75,6 +77,7 @@ export class ServiceOperations {
     private readonly configuration: ServiceConfiguration,
     private readonly registre: ServiceRegistre,
     private readonly messagerie: Messagerie,
+    private readonly notifications: ServiceNotifications,
     private readonly taches: TachesDeFond,
     private readonly journal: Journal,
   ) {}
@@ -236,17 +239,23 @@ export class ServiceOperations {
       });
       for (const { idOperation } of lot) {
         try {
-          await this.sequelize.transaction(async (transaction) => {
+          const expiree = await this.sequelize.transaction(async (transaction) => {
             // La condition est revérifiée sous verrou : le client a pu payer entre-temps.
             const operation = await Operation.findOne({
               where: { ...condition(), idOperation },
               transaction,
               lock: transaction.LOCK.UPDATE,
             });
-            if (!operation) return;
+            if (!operation) return null;
             const motif = MOTIFS_EXPIRATION[operation.type] ?? 'Délai dépassé';
             await this.annuler(operation, { auteur: 'systeme', motif }, transaction);
+            return operation;
           });
+          if (expiree) {
+            const { idUtilisateur, idCrypto, montantCrypto } = expiree;
+            const { symbole } = await Cryptomonnaie.findByPk(idCrypto, { rejectOnEmpty: true });
+            this.annoncer('operationExpiree', expiree, idUtilisateur, { montant: montantCrypto, unite: symbole });
+          }
         } catch (erreur) {
           // Une opération en défaut ne bloque pas l'expiration des autres.
           echecs += 1;
@@ -259,21 +268,30 @@ export class ServiceOperations {
     if (echecs > 0) throw new Error(`${echecs} opérations n'ont pas pu être annulées`);
   }
 
-  /** Prévient un client par email, sans retarder la réponse. */
+  /** Prévient un client selon ses préférences, sans retarder la réponse. */
   annoncer(
-    modele: Envoi['modele'],
-    { reference }: Pick<Operation, 'reference'>,
+    code: CodeEvenement,
+    operation: Operation,
     idUtilisateur: string,
     { montant, unite, ...variables }: { montant: string; unite: string } & Record<string, string>,
   ): void {
-    this.taches.lancer(modele, async () => {
+    this.notifications.annoncer(code, idUtilisateur, {
+      operation,
+      variables: ({ langue }) => ({ ...variables, crypto: unite, montant: ecrireNombre(montant, unite, langue) }),
+    });
+  }
+
+  /** Le code d'un retrait part toujours par email, quelles que soient les préférences. */
+  envoyerCodeRetrait({ reference, idUtilisateur, montantCrypto, uniteFrais }: Operation, adresse: string, code: string): void {
+    this.taches.lancer('codeRetrait', async () => {
       const { prenom, email, langue } = await Utilisateur.findByPk(idUtilisateur, { rejectOnEmpty: true });
+      const montant = ecrireNombre(montantCrypto, uniteFrais, langue);
       await this.messagerie.envoyer({
-        modele,
+        modele: 'codeRetrait',
         destinataire: email,
         langue,
         idUtilisateur,
-        variables: { ...variables, prenom, reference, crypto: unite, montant: ecrireNombre(montant, unite, langue) },
+        variables: { prenom, reference, crypto: uniteFrais, montant, adresse, code },
       });
     });
   }
