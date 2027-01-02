@@ -25,7 +25,7 @@ export function filtrerMarches(marches: Marche[], filtre: FiltreMarches, favoris
   }
 }
 
-const simplifier = (texte: string) =>
+export const simplifier = (texte: string) =>
   texte
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')

@@ -8,7 +8,7 @@ const SEPARATEURS: Record<Langue, { milliers: string; decimale: string }> = {
 };
 
 /** Écrit un nombre décimal sans zéros inutiles : deux écritures du même nombre deviennent égales. */
-function normaliserDecimal(valeur: string): string {
+export function normaliserDecimal(valeur: string): string {
   const [entiers = '', decimales = ''] = valeur.split('.');
   const utiles = decimales.replace(/0+$/, '');
   return (entiers.replace(/^0+(?=\d)/, '') || '0') + (utiles && `.${utiles}`);
@@ -59,3 +59,32 @@ export const formaterVariation = (pourcentage: string, langue: Langue) =>
 
 export const abregerAdresse = (adresse: string) =>
   adresse.length > 15 ? `${adresse.slice(0, 6)}…${adresse.slice(-6)}` : adresse;
+
+/** Lit un nombre saisi (« 1 000,50 » ou « 1000.50 ») et le rend au format de l'API, ou `null`. */
+export function analyserDecimal(saisie: string, langue: Langue): string | null {
+  let texte = saisie.replace(/\s/g, '');
+  if (langue === 'en' && /^\d{1,3}(,\d{3})+(\.\d*)?$/.test(texte)) texte = texte.replace(/,/g, '');
+  if (langue !== 'en') texte = texte.replace(',', '.');
+  return /^\d+(\.\d*)?$/.test(texte) ? normaliserDecimal(texte) : null;
+}
+
+/** Écrit un montant de l'API comme la personne l'aurait saisi. */
+export const versSaisie = (valeur: string, langue: Langue) =>
+  normaliserDecimal(valeur).replace('.', SEPARATEURS[langue].decimale);
+
+export function estSuperieur(a: string, b: string): boolean {
+  const [entiersA = '', resteA = ''] = normaliserDecimal(a).split('.');
+  const [entiersB = '', resteB = ''] = normaliserDecimal(b).split('.');
+  if (entiersA !== entiersB) {
+    return entiersA.length === entiersB.length ? entiersA > entiersB : entiersA.length > entiersB.length;
+  }
+  return resteA > resteB;
+}
+
+/** Part d'un solde à proposer dans un champ, coupée à `decimales` décimales : jamais plus que le solde. */
+export function calculerPart(solde: string, pourcentage: number, decimales: number): string {
+  const [entiers = '0', reste = ''] = solde.split('.');
+  const unites = (BigInt(entiers + reste) * BigInt(pourcentage)).toString().padStart(reste.length + 3, '0');
+  const rang = unites.length - reste.length - 2;
+  return ajusterDecimal(`${unites.slice(0, rang)}.${unites.slice(rang)}`, decimales, 'coupe');
+}

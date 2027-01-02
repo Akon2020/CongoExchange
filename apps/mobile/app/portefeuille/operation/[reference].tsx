@@ -1,4 +1,5 @@
 import { useLocalSearchParams } from 'expo-router';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Linking, Share, View } from 'react-native';
 import { SqueletteLignes } from '@/components/metier/Chargement';
@@ -14,7 +15,13 @@ import { LogoCrypto } from '@/components/ui/LogoCrypto';
 import { Texte } from '@/components/ui/Texte';
 import { ShareNetworkIcon } from '@/components/ui/icones';
 import { BoutonAssistance } from '@/features/configuration/BoutonAssistance';
+import { CodeRetrait } from '@/features/operations/CodeRetrait';
+import { Complement } from '@/features/operations/Complement';
+import { Declaree } from '@/features/operations/Declaree';
+import { EnvoiVente } from '@/features/operations/EnvoiVente';
+import { estFinie } from '@/features/operations/etapes';
 import { BoutonCopie, Lignes } from '@/features/operations/Lignes';
+import { PaiementAchat } from '@/features/operations/PaiementAchat';
 import { useOperation, type DetailOperation } from '@/features/operations/requetes';
 import { useEtapes } from '@/features/operations/suivi';
 import { estSansSuite, useDecrireOperation } from '@/features/operations/textes';
@@ -24,10 +31,24 @@ import { formaterDate, formaterHeure } from '@/utils/format';
 
 export default function EcranDetailOperation() {
   const { t } = useTranslation();
-  const adresse = useLocalSearchParams<{ reference: string }>();
+  const adresse = useLocalSearchParams<{ reference: string; nouvelle?: string }>();
   const reference = adresse.reference.toUpperCase();
   const requete = useOperation(reference);
   const { data: operation } = requete;
+  // Vrai à la fin d'un parcours, jusqu'à ce que le client demande le suivi.
+  const [confirmee, setConfirmee] = useState(adresse.nouvelle === '1');
+  const confirmer = () => setConfirmee(true);
+
+  if (operation?.statut === 'enAttentePaiement') {
+    if (operation.type === 'achat') return <PaiementAchat operation={operation} surDeclaration={confirmer} />;
+    if (operation.type === 'vente') return <EnvoiVente operation={operation} surDeclaration={confirmer} />;
+  }
+  if (operation?.statut === 'initie' && operation.type === 'retrait') {
+    return <CodeRetrait operation={operation} surConfirmation={confirmer} />;
+  }
+  if (operation && confirmee && !estFinie(operation.statut)) {
+    return <Declaree operation={operation} surSuivi={() => setConfirmee(false)} />;
+  }
   return (
     <EcranEmpile
       titre={t('operations.titreDetail')}
@@ -79,6 +100,7 @@ function Contenu({ operation }: { operation: DetailOperation }) {
           </Texte>
         </View>
       </View>
+      <Complement operation={operation} />
       <Carte>
         <SuiviEtapes etapes={etapes} />
       </Carte>

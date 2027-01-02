@@ -19,13 +19,14 @@ export function useCameraPermissions() {
 interface PropsCamera {
   ref: Ref<{ takePictureAsync: typeof prendre }>;
   facing: string;
-  enableTorch: boolean;
-  onCameraReady: () => void;
+  enableTorch?: boolean;
+  onCameraReady?: () => void;
+  onBarcodeScanned?: (code: { data: string }) => void;
 }
 
-export function CameraView({ ref, facing, enableTorch, onCameraReady }: PropsCamera) {
+export function CameraView({ ref, facing, enableTorch, onCameraReady, onBarcodeScanned }: PropsCamera) {
   useImperativeHandle(ref, () => ({ takePictureAsync: prendre }));
-  const signaler = useEffectEvent(onCameraReady);
+  const signaler = useEffectEvent(() => onCameraReady?.());
   useEffect(() => signaler(), []);
-  return <View testID={`camera-${facing}${enableTorch ? '-lampe' : ''}`} />;
+  return <View testID={`camera-${facing}${enableTorch ? '-lampe' : ''}`} {...{ onBarcodeScanned }} />;
 }

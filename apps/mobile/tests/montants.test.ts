@@ -5,11 +5,15 @@ import { debutPeriode, grouperParDate, preciserRecherche, SANS_FILTRE, versApi }
 import {
   abregerAdresse,
   ajusterDecimal,
+  analyserDecimal,
+  calculerPart,
+  estSuperieur,
   formaterDecimal,
   formaterMontant,
   formaterPrix,
   formaterQuantite,
   formaterVariation,
+  versSaisie,
 } from '@/utils/montants';
 import { marches } from './actifsSimules';
 
@@ -80,7 +84,7 @@ describe('filtres des marchés', () => {
 describe("filtres de l'activité", () => {
   const maintenant = new Date(2026, 11, 28, 15, 30);
 
-  it('compte aujourd’hui dans la période', () => {
+  it("compte aujourd'hui dans la période", () => {
     expect(debutPeriode(7, maintenant)).toBe(new Date(2026, 11, 22).toISOString());
     expect(debutPeriode(undefined, maintenant)).toBeUndefined();
   });
@@ -108,5 +112,28 @@ describe("filtres de l'activité", () => {
       ['2026-11', 2],
       ['2025-11', 1],
     ]);
+  });
+});
+
+describe('saisie et solde', () => {
+  it('lit un montant comme il a été saisi', () => {
+    expect(analyserDecimal('1 000,50', 'fr')).toBe('1000.5');
+    expect(analyserDecimal('1000.50', 'fr')).toBe('1000.5');
+    expect(analyserDecimal('1,000.5', 'en')).toBe('1000.5');
+    for (const saisie of ['', ',5', '1,2,3', '-4', '12a']) expect(analyserDecimal(saisie, 'fr')).toBeNull();
+    expect(versSaisie('1000.50', 'fr')).toBe('1000,5');
+  });
+
+  it('compare sans passer par un nombre flottant', () => {
+    expect(estSuperieur('10', '9.999999999999999999')).toBe(true);
+    expect(estSuperieur('0.100000000000000001', '0.1')).toBe(true);
+    expect(estSuperieur('10.50', '10.5')).toBe(false);
+  });
+
+  it('calcule une part sans jamais dépasser le solde', () => {
+    expect(calculerPart('100', 25, 6)).toBe('25');
+    expect(calculerPart('0.123456789', 50, 6)).toBe('0.061728');
+    expect(calculerPart('0.123456789', 100, 6)).toBe('0.123456');
+    expect(calculerPart('0', 75, 6)).toBe('0');
   });
 });

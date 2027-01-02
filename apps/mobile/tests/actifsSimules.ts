@@ -5,7 +5,7 @@ type Schemas = components['schemas'];
 type Marche = Schemas['Marches']['donnees'][number];
 type Operation = Schemas['Operations']['donnees'][number];
 
-const ilYA = (minutes: number) => new Date(Date.now() - minutes * 60_000).toISOString();
+export const ilYA = (minutes: number) => new Date(Date.now() - minutes * 60_000).toISOString();
 const JOUR = 24 * 60;
 
 const marche = (
@@ -56,7 +56,7 @@ export const portefeuille: Schemas['Portefeuille'] = {
   ],
 };
 
-const TRC20 = { code: 'TRC20', nom: 'Tron (TRC20)' };
+export const TRC20 = { code: 'TRC20', nom: 'Tron (TRC20)' };
 
 const operation = (
   reference: string,
@@ -68,6 +68,7 @@ const operation = (
   ...{ reference, type, statut, symbole: 'USDT', decimales: 6, reseau: null, cible: null, tiers: null },
   ...{ montantCrypto: '50', montantFiat: null, codeDevise: null, montantFrais: '1', uniteFrais: 'USDT' },
   ...{ montantTotal: '51', motifEchec: null, dateCreation: ilYA(minutes), dateExpiration: null },
+  ...{ montantRecu: complement.montantCrypto ?? '50', uniteRecue: complement.symbole ?? 'USDT', estRecu: false },
   ...complement,
 });
 
@@ -97,19 +98,19 @@ export const OPERATIONS: Operation[] = [
   ),
 ];
 
-const detail = (reference: string, complement: Partial<Schemas['Operation']>): Schemas['Operation'] => {
+export const detail = (reference: string, complement: Partial<Schemas['Operation']>): Schemas['Operation'] => {
   const resume = OPERATIONS.find((o) => o.reference === reference);
   if (!resume) throw new Error(`Opération simulée inconnue : ${reference}`);
   return {
     ...resume,
     ...{ pourcentageFrais: '5', coursApplique: '1', tauxConversion: null, numeroMasque: null, adresse: null },
     ...{ txid: null, lienExplorateur: null, confirmations: null, confirmationsRequises: null, message: null },
-    ...{ dateFin: null, etapes: [] },
+    ...{ dateFin: null, etapes: [], viaPortefeuille: null, paiement: null },
     ...complement,
   };
 };
 
-const etape = (statut: Operation['statut'], minutes: number) => ({
+export const etape = (statut: Operation['statut'], minutes: number) => ({
   ...{ statut, auteur: 'client' as const, commentaire: null, date: ilYA(minutes) },
 });
 

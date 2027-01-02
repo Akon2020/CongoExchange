@@ -80,7 +80,12 @@ function renouvelerSession(): Promise<boolean> {
 }
 
 /** Le jeton d'accès dure quelques minutes : au premier refus, il est renouvelé et la requête repart. */
-async function transmettre(url: string, method: string, corps: string | Uint8Array<ArrayBuffer>): Promise<Response> {
+async function transmettre(
+  url: string,
+  method: string,
+  corps: string | Uint8Array<ArrayBuffer>,
+  cleIdempotence?: string | null,
+): Promise<Response> {
   const estImage = typeof corps !== 'string';
   const estAuthentification = url.startsWith(`${lireEnv().urlApi}${RACINE_AUTH}`);
 
@@ -89,6 +94,7 @@ async function transmettre(url: string, method: string, corps: string | Uint8Arr
     const headers = {
       ...enTetes(),
       ...(corps ? { 'Content-Type': estImage ? 'image/jpeg' : 'application/json' } : {}),
+      ...(cleIdempotence ? { 'Idempotency-Key': cleIdempotence } : {}),
       ...(acces && !estAuthentification ? { Authorization: `Bearer ${acces}` } : {}),
     };
     const options = { method, headers, ...(corps ? { body: corps } : {}) };
@@ -105,7 +111,8 @@ async function transmettre(url: string, method: string, corps: string | Uint8Arr
 /** Client typé par le contrat de l'API. Les types se régénèrent avec `npm run api:types`. */
 export const api = creerClient<paths>({
   baseUrl: lireEnv().urlApi,
-  fetch: async (requete) => transmettre(requete.url, requete.method, await requete.text()),
+  fetch: async (requete) =>
+    transmettre(requete.url, requete.method, await requete.text(), requete.headers.get('Idempotency-Key')),
 });
 
 /** Renvoie les données ou lève une `ErreurApi`. */

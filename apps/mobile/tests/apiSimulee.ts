@@ -2,6 +2,7 @@ import type { components } from '@/services/api/schema';
 import { coffre } from '@/services/coffre';
 import { ouvrirSession } from '@/services/session';
 import { ACTIFS } from './actifsSimules';
+import { ECHANGES, OPERATEURS } from './echangesSimules';
 
 type Schemas = components['schemas'];
 type Reponse = [statut: number, corps?: unknown];
@@ -20,6 +21,11 @@ const PARAMETRES = {
   'sessions.inactiviteClientMinutes': 15,
   'retraits.codeConfirmation': true,
   'kyc.delaiCibleHeures': 24,
+  'codes.delaiRenvoiSecondes': 60,
+  'limites.achat.minimum': '10',
+  'ordres.delaiPaiementMinutes': 15,
+  'frais.retrait.minimum': '1',
+  'retraits.delaiAnnonce': '24 à 48 h',
   'assistance.email': 'aide@exemple.test',
   'assistance.whatsapp': '',
 };
@@ -32,7 +38,7 @@ export const configuration = (
 
 export const PAYS: Schemas['ListePays'] = {
   donnees: [
-    { codeIso2: 'cd', nom: 'Congo (RDC)', indicatifTelephonique: '+243', region: 'afriqueCentrale', codeDevise: 'CDF', inscriptionsOuvertes: true, operateurs: [] },
+    { codeIso2: 'cd', nom: 'Congo (RDC)', indicatifTelephonique: '+243', region: 'afriqueCentrale', codeDevise: 'CDF', inscriptionsOuvertes: true, operateurs: OPERATEURS },
     { codeIso2: 'cm', nom: 'Cameroun', indicatifTelephonique: '+237', region: 'afriqueCentrale', codeDevise: 'XAF', inscriptionsOuvertes: true, operateurs: [] },
   ],
 };
@@ -90,6 +96,7 @@ export function simulerApi(routes: Routes = {}): Appel[] {
     'GET /v1/compte/sessions': [200, { donnees: [] }],
     'POST /v1/auth/deconnexion': [204],
     ...ACTIFS,
+    ...ECHANGES,
     ...routes,
   };
   globalThis.fetch = jest.fn(async (url, options) => {

@@ -22,7 +22,7 @@ interface Ligne {
 export function Lignes({ operation }: { operation: DetailOperation }) {
   const { t } = useTranslation();
   const langue = usePreferences((etat) => etat.langue);
-  const { type, symbole, tiers, numeroMasque, codeDevise, montantFiat, cible, uniteFrais } = operation;
+  const { type, symbole, tiers, numeroMasque, codeDevise, montantFiat, cible, uniteFrais, estRecu } = operation;
   const { reseau, adresse, txid, confirmations, confirmationsRequises } = operation;
   const quantite = (montant: string, unite: string) => `${formaterQuantite(montant, langue)}\u00a0${unite}`;
   const fiat = (montant: string | null) => codeDevise && montant && formaterMontant(montant, codeDevise, langue);
@@ -59,13 +59,19 @@ export function Lignes({ operation }: { operation: DetailOperation }) {
       ];
     }
     return [
-      { libelle: t('operations.detail.destinataire'), valeur: [tiers, numeroMasque].filter(Boolean).join(' · ') },
+      { libelle: t(`operations.detail.${estRecu ? 'expediteur' : 'destinataire'}`), valeur: [tiers, numeroMasque].filter(Boolean).join(' · ') },
       { libelle: t('operations.detail.message'), valeur: operation.message },
       {
         libelle: t(`operations.detail.${cible ? 'converti' : 'montant'}`),
         valeur: quantite(operation.montantCrypto, symbole),
       },
-      frais,
+      // Les frais d'un envoi sont payés par l'expéditeur : ils ne regardent pas celui qui reçoit.
+      ...(estRecu ? [] : [frais]),
+      {
+        libelle: t(`operations.detail.${estReussie(operation) ? 'recu' : 'aRecevoir'}`),
+        valeur: type === 'retrait' && quantite(operation.montantRecu, operation.uniteRecue),
+        fort: true,
+      },
     ];
   }
 
@@ -103,8 +109,17 @@ export function Lignes({ operation }: { operation: DetailOperation }) {
   ));
 }
 
+interface PropsCopie {
+  valeur: string;
+  /** Nom lu par les lecteurs d'écran. */
+  libelle: string;
+  avecTexte?: boolean;
+  /** « Copier » par défaut. */
+  texte?: string;
+}
+
 /** Copie une valeur et le confirme par une coche. */
-export function BoutonCopie({ valeur, libelle, avecTexte = false }: { valeur: string; libelle: string; avecTexte?: boolean }) {
+export function BoutonCopie({ valeur, libelle, avecTexte = false, texte }: PropsCopie) {
   const { t } = useTranslation();
   const { couleurs } = useTheme();
   const { copie, copier } = useCopie();
@@ -120,7 +135,7 @@ export function BoutonCopie({ valeur, libelle, avecTexte = false }: { valeur: st
       <Signe size={18} color={couleurs.primaryText} weight="bold" />
       {avecTexte && (
         <Texte variante="label" couleur="primaryText">
-          {t(copie ? 'commun.copie' : 'commun.copier')}
+          {copie ? t('commun.copie') : (texte ?? t('commun.copier'))}
         </Texte>
       )}
     </Pression>

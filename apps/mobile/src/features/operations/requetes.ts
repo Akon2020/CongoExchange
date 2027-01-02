@@ -1,5 +1,6 @@
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { api, lire } from '@/services/api/client';
+import { estFinie } from './etapes';
 import type { components, paths } from '@/services/api/schema';
 
 export type Operation = components['schemas']['Operations']['donnees'][number];
@@ -8,6 +9,7 @@ export type DetailOperation = components['schemas']['Operation'];
 type Filtres = Omit<NonNullable<paths['/v1/operations']['get']['parameters']['query']>, 'curseur' | 'limite'>;
 
 const PAR_PAGE = 20;
+const RELECTURE_MS = 30_000;
 
 const lister = (query: Filtres & { curseur?: string; limite: number }) =>
   lire(api.GET('/v1/operations', { params: { query } }));
@@ -51,5 +53,7 @@ export function useOperation(reference: string) {
   return useQuery({
     queryKey: ['operations', 'detail', reference],
     queryFn: () => lire(api.GET('/v1/operations/{reference}', { params: { path: { reference } } })),
+    // L'équipe et le réseau font avancer l'opération sans le client.
+    refetchInterval: ({ state }) => state.data && !estFinie(state.data.statut) && RELECTURE_MS,
   });
 }

@@ -1,5 +1,6 @@
 import i18n from '@/i18n';
-import { formaterAnciennete, formaterDuree, initiales } from '@/utils/format';
+import { lireQrAdresse, ressembleAdresse } from '@/utils/adresses';
+import { formaterAnciennete, formaterDuree, formaterNumero, initiales } from '@/utils/format';
 import { evaluerMotDePasse } from '@/utils/motDePasse';
 
 describe('mot de passe', () => {
@@ -40,5 +41,28 @@ describe('durées et noms', () => {
   it('garde les initiales accentuées', () => {
     expect(initiales('élodie', 'Mbuyi')).toBe('ÉM');
     expect(initiales('', '')).toBe('');
+  });
+});
+
+describe('adresses et numéros', () => {
+  const TRON = 'TQn9Y2khEsLJW1ChVWFMSMeRDow5Kx7LpD';
+  const EVM = '0x52908400098527886E0F7030069857D2E4169EE7';
+
+  it("reconnaît la forme d'une adresse selon son réseau", () => {
+    expect(ressembleAdresse('TRC20', TRON)).toBe(true);
+    expect(ressembleAdresse('TRC20', EVM)).toBe(false);
+    expect(ressembleAdresse('BEP20', EVM)).toBe(true);
+    expect(ressembleAdresse('BEP20', TRON)).toBe(false);
+  });
+
+  it("retire d'un QR code ce qui entoure l'adresse", () => {
+    expect(lireQrAdresse(TRON)).toBe(TRON);
+    expect(lireQrAdresse(` tron:${TRON}?amount=5 `)).toBe(TRON);
+    expect(lireQrAdresse(`ethereum:${EVM}@56?value=1`)).toBe(EVM);
+  });
+
+  it('écrit un numéro par groupes', () => {
+    expect(formaterNumero('+243990000210', '+243')).toBe('+243 99 000 0210');
+    expect(formaterNumero('0990000210', '+243')).toBe('0990000210');
   });
 });

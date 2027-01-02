@@ -49,7 +49,7 @@
     },
     "envoyer": {
       "titre": "Envoyer",
-      "texte": "Transfert entre pays"
+      "texte": "À un autre client"
     },
     "deposer": {
       "titre": "Déposer",
@@ -57,7 +57,7 @@
     },
     "retirer": {
       "titre": "Retirer",
-      "texte": "Vers Mobile Money ou crypto"
+      "texte": "Vers une adresse crypto"
     }
   },
   "profil": {
@@ -245,7 +245,26 @@
     "FORMAT_IMAGE_REFUSE": "Cette photo n'est pas lisible. Reprenez-la.",
     "REQUETE_TROP_VOLUMINEUSE": "Cette photo est trop lourde. Reprenez-la.",
     "VERIFICATION_EN_COURS": "Vos documents sont déjà en cours de vérification.",
-    "IDENTITE_DEJA_VERIFIEE": "Votre identité est déjà vérifiée."
+    "IDENTITE_DEJA_VERIFIEE": "Votre identité est déjà vérifiée.",
+    "IDENTITE_NON_VERIFIEE": "Vérifiez d'abord votre identité.",
+    "OPERATION_INDISPONIBLE": "Cette opération n'est pas disponible pour le moment.",
+    "MONTANT_TROP_FAIBLE": "Le minimum est de {{montant}}.",
+    "MONTANT_TROP_ELEVE": "Le maximum est de {{montant}}.",
+    "PLAFOND_DEPASSE": "Votre plafond sur 24 heures est de {{plafond}}. Il vous reste {{montant}}.",
+    "COURS_INDISPONIBLE": "Le cours n'est pas disponible. Réessayez dans quelques minutes.",
+    "COTATION_MODIFIEE": "Le cours ou les frais ont changé. Vérifiez les nouveaux montants, puis confirmez.",
+    "IDEMPOTENCE_CONFLIT": "Cette demande a déjà été envoyée. Vérifiez votre activité.",
+    "MAINTENANCE": "Le service est en maintenance. Les nouvelles opérations reprendront ensuite.",
+    "IDENTITE_REQUISE": "Vérifiez votre identité pour faire cette opération.",
+    "SOLDE_INSUFFISANT": "Votre solde disponible est insuffisant.",
+    "OPERATION_EXPIREE": "Le délai est dépassé. Créez une nouvelle opération.",
+    "ADRESSE_INDISPONIBLE": "Aucune adresse de réception n'est disponible sur ce réseau.",
+    "OPERATEUR_INDISPONIBLE": "Cet opérateur est indisponible pour le moment. Choisissez-en un autre.",
+    "DESTINATAIRE_INTROUVABLE": "Aucun compte Congo Exchange n'utilise cet email.",
+    "DESTINATAIRE_INACTIF": "Ce compte ne peut pas recevoir d'envoi.",
+    "NUMERO_DEJA_ENREGISTRE": "Ce numéro est déjà enregistré.",
+    "PAIEMENT_DEJA_UTILISE": "Cet identifiant a déjà servi à une autre opération.",
+    "STATUT_INCOMPATIBLE": "Le statut de cette opération a changé. Vérifiez votre activité."
   },
   "essais": {
     "IDENTIFIANTS_INVALIDES_one": "Email ou mot de passe incorrect. Il vous reste {{count}} essai avant un blocage de {{minutes}} minutes.",
@@ -674,7 +693,8 @@
       "envoi": "Envoi {{symbole}}",
       "depot": "Dépôt {{symbole}}",
       "retrait": "Retrait {{symbole}}",
-      "retraitParrainage": "Retrait des gains {{symbole}}"
+      "retraitParrainage": "Retrait des gains {{symbole}}",
+      "recu": "Réception {{symbole}}"
     },
     "titreConversion": "Conversion {{symbole}} vers {{cible}}",
     "portefeuille": "Portefeuille",
@@ -754,7 +774,8 @@
       "adresse": "Adresse de réception",
       "adresseDepot": "Adresse d'envoi",
       "hash": "Hash (TXID)",
-      "confirmations": "Confirmations"
+      "confirmations": "Confirmations",
+      "expediteur": "Expéditeur"
     },
     "suivi": {
       "creee": "Ordre créé",
@@ -767,7 +788,313 @@
         "depot": "{{symbole}} crédités",
         "retrait": "Envoi des {{symbole}}",
         "retraitParrainage": "Envoi des gains"
+      },
+      "etapes": {
+        "vente": {
+          "initie": "Vente créée",
+          "enAttentePaiement": "Envoi de vos {{symbole}}",
+          "paiementDeclare": "{{symbole}} envoyés"
+        },
+        "conversion": {
+          "initie": "Conversion demandée"
+        },
+        "envoi": {
+          "initie": "Envoi demandé",
+          "enVerification": "Contrôle par l'équipe"
+        },
+        "retrait": {
+          "initie": "Demande reçue",
+          "enVerification": "Vérification par l'équipe",
+          "enTraitement": "Envoi sur le réseau"
+        },
+        "depot": {
+          "initie": "Dépôt détecté"
+        },
+        "retraitParrainage": {
+          "initie": "Demande reçue"
+        }
       }
+    },
+    "enCours": {
+      "achat": {
+        "texte": "Nous confirmons la réception des {{paye}}. Vos {{symbole}} seront envoyés juste après."
+      },
+      "vente": {
+        "texte": "Dès que vos {{symbole}} sont confirmés sur le réseau, nous envoyons {{recu}} sur votre {{tiers}}."
+      },
+      "ventePortefeuille": {
+        "texte": "Vos {{symbole}} sont réservés. Nous envoyons {{recu}} sur votre {{tiers}}."
+      },
+      "conversion": {
+        "texte": "Vous recevrez {{recu}}."
+      },
+      "envoi": {
+        "texte": "Pour votre sécurité, notre équipe vérifie cet envoi. {{tiers}} recevra {{recu}} dès qu'il sera accepté."
+      },
+      "depot": {
+        "texte": "Vos {{recu}} seront crédités dès que le réseau aura confirmé la transaction."
+      },
+      "retrait": {
+        "texte": "Pour votre sécurité, chaque retrait est vérifié par notre équipe avant l'envoi."
+      },
+      "retraitDelai": {
+        "texte": "Pour votre sécurité, chaque retrait est vérifié par notre équipe avant l'envoi. Délai habituel : {{delai}}."
+      },
+      "retraitParrainage": {
+        "texte": "Notre équipe vérifie votre demande avant l'envoi."
+      },
+      "precision": "Message de notre équipe",
+      "completerAchat": "Compléter mon paiement",
+      "completerVente": "Ajouter l'identifiant de transaction"
     }
+  },
+  "echange": {
+    "etape": "Étape {{etape}} sur {{total}}",
+    "sens": "Acheter ou vendre",
+    "max": "Max",
+    "montantIllisible": "Saisissez un montant valide.",
+    "tropDeDecimales": "Montant invalide : trop de chiffres après la virgule.",
+    "cours": "Cours",
+    "coursApplique": "Cours appliqué",
+    "montant": "Montant",
+    "frais": "Frais ({{pourcentage}})",
+    "fraisService": "Frais de service ({{pourcentage}})",
+    "totalAPayer": "Total à payer",
+    "totalDebite": "Total débité",
+    "vousPayez": "Vous payez",
+    "vousVendez": "Vous vendez",
+    "vousRecevez": "Vous recevez",
+    "crypto": "Crypto",
+    "reseau": "Réseau",
+    "delai": "Délai",
+    "reference": "Référence",
+    "minimum": "Minimum {{montant}}",
+    "disponible": "Disponible : {{montant}}",
+    "moyenPaiement": "Moyen de paiement",
+    "recevoirSur": "Recevoir l'argent sur",
+    "adresseReception": "Adresse de réception",
+    "monPortefeuille": "Mon portefeuille Congo Exchange",
+    "autreAdresse": "Une autre adresse",
+    "adresseDe": "Adresse {{symbole}} · {{reseau}}",
+    "adressePlausible": "Format {{reseau}} reconnu",
+    "adresseInvalide": "Cette adresse n'est pas une adresse {{reseau}} valide.",
+    "reseauUnique": "Vérifiez que cette adresse accepte le réseau {{reseau}}. Une erreur d'adresse ou de réseau est définitive.",
+    "changer": "Changer",
+    "voirPortefeuille": "Voir mon portefeuille",
+    "ferme": {
+      "titre": "Aucune crypto disponible",
+      "texte": "Cette opération est fermée pour le moment. Revenez un peu plus tard."
+    },
+    "acheter": {
+      "coursBloque": "Le cours est bloqué dès la confirmation. Vous avez ensuite {{minutes}} minutes pour payer.",
+      "adresseVerifiee": "J'ai vérifié l'adresse de réception et son réseau.",
+      "confirmer": "Confirmer et payer"
+    },
+    "vendre": {
+      "confirmer": "Confirmer la vente",
+      "nomDuCompte": "Le compte Mobile Money doit être à votre nom.",
+      "source": {
+        "libelle": "D'où viennent vos {{symbole}} ?",
+        "portefeuille": {
+          "titre": "Mon portefeuille",
+          "texte": "Solde Congo Exchange"
+        },
+        "externe": {
+          "titre": "Un autre portefeuille",
+          "texte": "Vous les envoyez à notre adresse"
+        }
+      }
+    },
+    "convertir": {
+      "titre": "Convertir",
+      "de": "De",
+      "vers": "Vers",
+      "cryptoDe": "Crypto à convertir",
+      "cryptoVers": "Crypto à recevoir",
+      "inverser": "Inverser les deux cryptos",
+      "terminee": "Conversion terminée",
+      "termineeTexte": "{{montant}} ont été ajoutés à votre portefeuille.",
+      "converti": "Converti",
+      "nouvelle": "Nouvelle conversion",
+      "apercu": "Aperçu de la conversion",
+      "feuille": "Confirmer la conversion",
+      "maintenant": "Convertir maintenant",
+      "convertissez": "Vous convertissez"
+    },
+    "envoyer": {
+      "destinataire": "Destinataire",
+      "emailExemple": "Son adresse email",
+      "compteVerifie": "{{nom}} · compte vérifié",
+      "compteTrouve": "{{nom}} · client Congo Exchange",
+      "aSoi": "Vous ne pouvez pas vous envoyer des cryptos.",
+      "message": "Message (facultatif)",
+      "messageExemple": "Pour le marché",
+      "recents": "Destinataires récents",
+      "definitif": "L'envoi est immédiat et ne peut pas être annulé.",
+      "confirmer": "Envoyer",
+      "termine": "Envoi terminé",
+      "termineTexte": "{{nom}} a reçu {{montant}} sur son portefeuille Congo Exchange.",
+      "controle": "Envoi en cours de contrôle",
+      "controleTexte": "Pour votre sécurité, notre équipe vérifie cet envoi. {{nom}} recevra {{montant}} dès qu'il sera accepté.",
+      "montantEnvoye": "Montant envoyé",
+      "vousEnvoyez": "Vous envoyez",
+      "recevra": "{{nom}} recevra",
+      "envoyerMontant": "Envoyer {{montant}}"
+    },
+    "retirer": {
+      "titreSeul": "Retirer",
+      "adresse": "Adresse de destination",
+      "frais": "Frais ({{pourcentage}}, minimum {{minimum}})",
+      "attention": "Vérifiez l'adresse et le réseau. Un retrait envoyé ne peut pas être annulé.",
+      "codeAVenir": "Un code de confirmation vous sera envoyé par email.",
+      "confirmer": "Confirmer le retrait",
+      "annuler": "Annuler le retrait",
+      "code": "Code à 6 chiffres",
+      "renvoyer": "Renvoyer le code",
+      "renvoyerDans": "Renvoyer le code dans {{temps}}",
+      "identite": {
+        "titre": "Vérifiez votre identité pour retirer",
+        "texte": "La vérification protège votre compte et vos fonds. Il vous faut une pièce d'identité et un selfie.",
+        "verifier": "Vérifier mon identité",
+        "plusTard": "Plus tard"
+      },
+      "aRetirer": "Montant à retirer",
+      "recevrez": "Vous recevrez à l'adresse {{adresse}}",
+      "debit": "Débit de {{total}}, frais de {{frais}} inclus",
+      "codeTitre": "Code de confirmation",
+      "codeTexte": "Saisissez le code à 6 chiffres envoyé à {{email}}.",
+      "piece": "Une pièce d'identité valide",
+      "selfie": "Un selfie pris dans l'application",
+      "reponse": "Réponse en {{heures}} h ouvrées en général"
+    },
+    "paiement": {
+      "titre": "Paiement",
+      "delaiPasse": "Délai dépassé",
+      "numeroMarchand": "Numéro {{operateur}}",
+      "copierNumero": "Copier le numéro",
+      "reference": "Référence à indiquer",
+      "copierReference": "Copier la référence",
+      "beneficiaire": "Bénéficiaire : {{titulaire}}",
+      "etapes": {
+        "ouvrir": "Ouvrez {{operateur}} sur votre téléphone",
+        "choisir": "Choisissez Envoyer de l'argent",
+        "saisir": "Saisissez le numéro et le montant exact",
+        "valider": "Validez avec votre code secret, puis revenez ici"
+      },
+      "memeNumero": "Payez depuis le numéro {{numero}}, enregistré à votre nom.",
+      "jaiPaye": "J'ai payé",
+      "declarer": "Déclarer mon paiement",
+      "completerEnvoi": "Compléter mon envoi",
+      "idTransaction": "Identifiant de la transaction (facultatif)",
+      "idTransactionAide": "Il figure dans le SMS de votre opérateur.",
+      "idTransactionInvalide": "Identifiant invalide. Recopiez celui du SMS.",
+      "envoyer": "Envoyer",
+      "restantes": "{{temps}} restantes",
+      "envoyezExactement": "Envoyez exactement",
+      "envoyerReference": "Envoyer la référence",
+      "capture": "Joindre une capture (facultatif)",
+      "captureJointe": "Capture jointe",
+      "captureRemplacer": "Remplacer la capture",
+      "captureEchec": "La capture n'a pas pu être lue. Choisissez une autre image."
+    },
+    "envoiVente": {
+      "envoyezExactement": "Envoyez exactement",
+      "qr": "QR code de l'adresse",
+      "adresse": "Adresse {{reseau}}",
+      "copierAdresse": "Copier l'adresse",
+      "copierMontant": "Copier le montant",
+      "reseauUnique": "Envoyez uniquement sur le réseau {{reseau}}. Un envoi sur un autre réseau est perdu.",
+      "txid": "Identifiant de transaction, TXID (facultatif)",
+      "txidExemple": "Collez le TXID",
+      "txidInvalide": "Ce TXID est invalide.",
+      "jaiEnvoye": "J'ai envoyé les {{symbole}}"
+    },
+    "annulation": {
+      "achat": {
+        "bouton": "Annuler la commande",
+        "titre": "Annuler la commande ?",
+        "texte": "Si vous avez déjà payé, n'annulez pas : déclarez votre paiement.",
+        "continuer": "Continuer le paiement",
+        "confirmer": "Annuler la commande"
+      },
+      "vente": {
+        "bouton": "Annuler la vente",
+        "titre": "Annuler la vente ?",
+        "texte": "Si vous avez déjà envoyé vos cryptos, n'annulez pas : déclarez votre envoi.",
+        "continuer": "Continuer la vente",
+        "confirmer": "Annuler la vente"
+      },
+      "expiration": "Sans action de votre part, elle expire à {{heure}}."
+    },
+    "etapes": {
+      "montant": "Montant",
+      "adresse": "Adresse",
+      "reception": "Réception",
+      "confirmation": "Confirmation",
+      "envoi": "Envoi",
+      "destinataire": "Destinataire"
+    },
+    "coursReleve": "Cours actualisé {{anciennete}}",
+    "payerAvec": "Payer avec",
+    "moyens": "Moyens disponibles : {{pays}}",
+    "rechercher": "Rechercher une crypto",
+    "aucuneCrypto": "Aucune crypto trouvée.",
+    "inverser": "Passer de l'achat à la vente",
+    "part": "{{part}} %",
+    "utiliserPart": "Utiliser {{part}} % du solde",
+    "coller": "Coller",
+    "scanner": "Scanner",
+    "verifier": "Vérifier",
+    "collageVide": "Le presse-papiers ne contient pas d'adresse.",
+    "choisirMoyen": "Choisir un compte",
+    "retourAccueil": "Retour à l'accueil",
+    "qr": {
+      "titre": "Scanner une adresse",
+      "consigne": "Placez le QR code dans le cadre.",
+      "refusee": {
+        "titre": "L'appareil photo n'est pas autorisé",
+        "texte": "Il sert ici à lire le QR code de l'adresse."
+      },
+      "absente": {
+        "titre": "Appareil photo indisponible",
+        "texte": "Collez l'adresse, ou fermez les autres applications qui l'utilisent."
+      }
+    },
+    "acheterTexte": "Vous paierez depuis votre compte {{operateur}} après la confirmation.",
+    "porteMonnaie": "Vos {{symbole}} sont ajoutés à votre solde Congo Exchange.",
+    "declaree": {
+      "achat": "Paiement déclaré",
+      "vente": "Vente déclarée",
+      "ventePortefeuille": "Vente enregistrée",
+      "retrait": "Retrait en traitement",
+      "suivre": "Suivre mon opération",
+      "suivreRetrait": "Suivre mon retrait"
+    }
+  },
+  "mobileMoney": {
+    "titre": "Comptes Mobile Money",
+    "aucun": "Ajoutez un numéro pour acheter et vendre.",
+    "ajouter": "Ajouter un numéro",
+    "ajouterNumero": "Ajouter un numéro",
+    "changer": "Changer le numéro",
+    "parDefaut": "Par défaut",
+    "indisponible": "Indisponible pour le moment",
+    "utiliserParDefaut": "Utiliser par défaut",
+    "supprimer": "Supprimer le numéro",
+    "supprimerTexte": "Ce numéro ne sera plus proposé. Vos opérations en cours ne changent pas.",
+    "garder": "Garder le numéro",
+    "numeroActuel": "Numéro actuel",
+    "nouveauNumero": "Nouveau numéro",
+    "operateur": "Opérateur",
+    "numeroInvalide": "Ce numéro n'est pas valide pour votre pays.",
+    "aVotreNom": "Ce compte doit être à votre nom. Un code de confirmation part vers votre email.",
+    "recevoirCode": "Recevoir le code",
+    "codeEnvoye": "Un code a été envoyé à votre email pour confirmer le <fort>{{numero}}</fort>.",
+    "code": "Code à 6 chiffres",
+    "renvoyer": "Renvoyer le code",
+    "renvoyerDans": "Renvoyer le code dans {{temps}}",
+    "modifierNumero": "Modifier le numéro",
+    "confirmer": "Confirmer le numéro",
+    "aucunOperateur": "Aucun opérateur Mobile Money n'est ouvert dans votre pays."
   }
 }

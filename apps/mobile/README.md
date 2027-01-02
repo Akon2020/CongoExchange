@@ -2,7 +2,7 @@
 
 Application mobile client de Congo Exchange, pour Android et iOS.
 
-État : socle technique (phase 1.3) et comptes clients (phase 2) : présentation, inscription, connexion, mot de passe oublié, profil et sécurité ; maintenance et mise à jour (phase 3). Les autres écrans métier ne sont pas développés. Les conventions et la feuille de route sont dans `CLAUDE.md`, à la racine du dépôt.
+État : socle technique (phase 1.3) et comptes clients (phase 2) : présentation, inscription, connexion, mot de passe oublié, profil et sécurité ; maintenance et mise à jour (phase 3) ; marchés et portefeuille (phase 4) ; vérification d'identité (phase 5) ; achat, vente, conversion, envoi, retrait et leur suivi (phase 6, les dépôts attendent la décision D6). Les autres écrans métier ne sont pas développés. Les conventions et la feuille de route sont dans `CLAUDE.md`, à la racine du dépôt.
 
 Cette application est indépendante : elle ne communique avec les données qu'à travers l'API documentée, et n'importe aucun fichier de `apps/api` ou `apps/web`.
 

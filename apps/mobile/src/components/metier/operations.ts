@@ -22,8 +22,8 @@ export const OPERATIONS = [
 
 export type CleOperation = (typeof OPERATIONS)[number]['cle'];
 
-export const ouvrirOperation = (operation: CleOperation) =>
-  router.push({ pathname: '/echanger/[operation]', params: { operation } });
+export const ouvrirOperation = (operation: CleOperation, crypto?: string) =>
+  router.push({ pathname: '/echanger/[operation]', params: { operation, ...(crypto && { crypto }) } });
 
 /** Hors connexion ou pendant une maintenance, aucune opération ne peut commencer. */
 export function useOperationsOuvertes(): boolean {

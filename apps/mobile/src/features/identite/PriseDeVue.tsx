@@ -7,9 +7,10 @@ import { ActivityIndicator, AppState, Image, ScrollView, StyleSheet, View } from
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Bandeau } from '@/components/ui/Bandeau';
 import { Bouton } from '@/components/ui/Bouton';
+import { BoutonSombre } from '@/components/ui/BoutonSombre';
 import { Pression } from '@/components/ui/Pression';
 import { Texte } from '@/components/ui/Texte';
-import { ImageIcon, LightningIcon, XIcon, type Icone } from '@/components/ui/icones';
+import { ImageIcon, LightningIcon, XIcon } from '@/components/ui/icones';
 import { effacerFichier } from '@/services/fichiers';
 import { brand, creerStyles, radius, size, space } from '@/theme';
 import { CadrePhoto } from './CadrePhoto';
@@ -209,32 +210,6 @@ export function PriseDeVue({ piece, face, envoi, surPhoto, surReprise, surFermet
   );
 }
 
-interface PropsBoutonSombre {
-  libelle: string;
-  icone: Icone;
-  onPress: () => void;
-  actif?: boolean;
-  carre?: boolean;
-  disabled?: boolean;
-}
-
-function BoutonSombre({ libelle, icone: IconeBouton, onPress, actif, carre, disabled }: PropsBoutonSombre) {
-  const styles = useStyles();
-  return (
-    <Pression
-      accessibilityLabel={libelle}
-      accessibilityRole={actif === undefined ? 'button' : 'switch'}
-      accessibilityState={{ checked: actif, disabled: Boolean(disabled) }}
-      disabled={disabled}
-      hitSlop={(size.touchMin - 44) / 2}
-      onPress={onPress}
-      style={[styles.bouton, carre && styles.carre, actif && styles.boutonActif]}
-    >
-      <IconeBouton size={20} color={actif ? brand.nightCongo : '#FFFFFF'} weight={actif ? 'fill' : 'bold'} />
-    </Pression>
-  );
-}
-
 const useStyles = creerStyles(() => ({
   ecran: { flex: 1, backgroundColor: brand.nightDeep },
   entete: { minHeight: size.topBar, paddingHorizontal: space[3], flexDirection: 'row', alignItems: 'center' },
@@ -248,16 +223,6 @@ const useStyles = creerStyles(() => ({
   reprendre: { minHeight: size.button, alignItems: 'center', justifyContent: 'center' },
   commandes: { minHeight: 74, paddingHorizontal: space[7], flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   cote: { width: 44 },
-  bouton: {
-    width: 44,
-    height: 44,
-    borderRadius: radius.full,
-    backgroundColor: 'rgba(255,255,255,0.12)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  carre: { borderRadius: radius.md },
-  boutonActif: { backgroundColor: brand.yellowKivu },
   declencheur: {
     width: 74,
     height: 74,

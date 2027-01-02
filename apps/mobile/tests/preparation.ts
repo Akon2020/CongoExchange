@@ -39,7 +39,10 @@ jest.mock('expo-local-authentication', () => ({
 
 jest.mock('expo-device', () => ({ brand: null, modelName: null }));
 
-jest.mock('expo-clipboard', () => ({ setStringAsync: jest.fn(() => Promise.resolve(true)) }));
+jest.mock('expo-clipboard', () => ({
+  setStringAsync: jest.fn(() => Promise.resolve(true)),
+  getStringAsync: jest.fn(() => Promise.resolve('')),
+}));
 
 // Jest n'évalue pas app.config.ts : la version et la fiche du store sont fournies ici.
 jest.mock('expo-constants', () => ({

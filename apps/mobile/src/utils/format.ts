@@ -50,3 +50,10 @@ export function formaterDateCourte(date: Date, langue: Langue, maintenant = new 
 /** « mai 2026 ». */
 export const formaterMois = (date: Date, langue: Langue) =>
   new Intl.DateTimeFormat(langue, { month: 'long', year: 'numeric' }).format(date);
+
+/** « +243 81 234 5678 » : l'indicatif, puis le numéro par groupes. */
+export function formaterNumero(numero: string, indicatif: string): string {
+  if (!numero.startsWith(indicatif)) return numero;
+  const local = numero.slice(indicatif.length);
+  return [indicatif, local.slice(0, -7), local.slice(-7, -4), local.slice(-4)].filter(Boolean).join(' ');
+}

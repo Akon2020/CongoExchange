@@ -16,8 +16,9 @@ const IDENTIFIANT = 'com.congoexchange.app';
 const identifiant = `${IDENTIFIANT}${suffixe}`;
 
 const NUIT_CONGO = '#0E1B3D';
-const TEXTE_CAMERA = "L'appareil photo sert à photographier votre pièce d'identité et votre visage pour vérifier votre compte.";
-const TEXTE_PHOTOS = "Vos photos servent à choisir une image de votre pièce d'identité.";
+const TEXTE_CAMERA =
+  "L'appareil photo sert à photographier votre pièce d'identité et votre visage pour vérifier votre compte, et à lire le QR code d'une adresse.";
+const TEXTE_PHOTOS = "Vos photos servent à choisir une image de votre pièce d'identité ou de votre paiement.";
 const TEXTE_FACE_ID = "Face ID sert à déverrouiller l'application sans saisir votre mot de passe.";
 
 const config: ExpoConfig = {
@@ -67,7 +68,7 @@ const config: ExpoConfig = {
         cameraPermission: TEXTE_CAMERA,
         microphonePermission: false,
         recordAudioAndroid: false,
-        barcodeScannerEnabled: false,
+        barcodeScannerEnabled: true,
       },
     ],
     [

@@ -213,7 +213,7 @@ function Actions({ marche }: { marche: DetailMarche }) {
             libelle={t('echanger.vendre.titre')}
             variante="secondaire"
             disabled={!ouvertes}
-            onPress={() => ouvrirOperation('vendre')}
+            onPress={() => ouvrirOperation('vendre', marche.symbole)}
           />
         </View>
       )}
@@ -222,7 +222,7 @@ function Actions({ marche }: { marche: DetailMarche }) {
           <Bouton
             libelle={t('echanger.acheter.titre')}
             disabled={!ouvertes}
-            onPress={() => ouvrirOperation('acheter')}
+            onPress={() => ouvrirOperation('acheter', marche.symbole)}
           />
         </View>
       )}

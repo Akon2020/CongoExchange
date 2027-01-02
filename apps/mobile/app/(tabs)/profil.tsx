@@ -13,6 +13,7 @@ import { Etiquette } from '@/components/ui/Etiquette';
 import { Pression } from '@/components/ui/Pression';
 import { Texte } from '@/components/ui/Texte';
 import {
+  DeviceMobileIcon,
   IdentificationCardIcon,
   LockSimpleIcon,
   ShieldCheckIcon,
@@ -51,6 +52,11 @@ export default function EcranProfil() {
           visuel={<PastilleIcone icone={LockSimpleIcon} />}
           titre={t('securite.titre')}
           onPress={() => router.push('/profil/securite')}
+        />
+        <LigneListe
+          visuel={<PastilleIcone icone={DeviceMobileIcon} />}
+          titre={t('mobileMoney.titre')}
+          onPress={() => router.push('/profil/mobile-money')}
         />
         <LigneListe
           derniere
