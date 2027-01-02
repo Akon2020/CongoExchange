@@ -486,6 +486,8 @@ Choix à confirmer :
 - La ville d'une nouvelle connexion n'est pas connue, faute de géolocalisation.
 - Expo confirme la prise en charge d'une notification, pas sa réception : ses reçus ne sont pas encore lus.
 
+La CI de cette livraison réussit sur Node.js 22 et 24.
+
 ### Assistance, côté API (phase 7)
 
 | Élément | Vérification exécutée le 2 janvier 2027 |
@@ -509,6 +511,35 @@ Reste à faire :
 - Les réponses types se lisent, mais aucun écran ne permet de les écrire : les maquettes n'en prévoient pas (D22).
 - Les demandes reçues par WhatsApp ou par email ne créent pas de ticket.
 - Aucune règle ne ferme une demande résolue depuis longtemps : elle reste ouverte aux réponses.
+
+La CI de cette livraison réussit sur Node.js 22 et 24.
+
+### Litiges, remboursements et ajustements, côté API (phase 7)
+
+| Élément | Vérification exécutée le 2 janvier 2027 |
+| --- | --- |
+| `npm run lint`, `npm run typecheck`, `npm run docs:check`, `npm run build` | Réussis |
+| Tests | 384 réussis (146 unitaires, 238 d'intégration) sur MySQL 8.0 |
+| Remboursement | Refusé à l'exécution sans validation de Finance ; deux exécutions simultanées n'en paient qu'une ; un même paiement ne sert pas deux fois |
+| Quatre yeux | Celui qui propose un remboursement ou demande un ajustement ne peut ni l'approuver, ni le refuser, ni le payer |
+| Registre | Équilibré après chaque remboursement et chaque ajustement ; un débit supérieur au solde est refusé |
+| Migration | Structure et données identiques au SQL de référence ; montée, descente et remontée réussies |
+
+Routes de l'équipe : `/v1/litiges` (file, compteurs, ouverture, rattachement, prise en charge, vérifications, preuves, question au client, refus, clôture, remboursement) et `/v1/ajustements` (demande, approbation, refus). Le client est prévenu dans l'application et par email d'une question, d'une décision, d'un remboursement envoyé et d'un changement de son solde.
+
+Choix à confirmer :
+
+- Un litige est ouvert par l'équipe, même quand le client le signale : les maquettes ne prévoient pas d'écran de litige pour le client.
+- Un remboursement exige un client rattaché et les trois vérifications de la maquette (D23). Il ne dépasse pas le montant en jeu, quand celui-ci est dans la même unité.
+- Un remboursement Mobile Money se fait en USD, comme les ordres, sur un compte enregistré par le client ; un remboursement en crypto va à une adresse saisie par l'équipe.
+- Finance peut refuser un remboursement déjà validé, tant qu'il n'est pas payé ; le litige revient alors à l'analyse.
+- Le numéro complet du client n'est montré qu'au membre qui peut payer, une fois le remboursement validé. Chaque lecture d'une preuve est inscrite dans le journal d'audit.
+
+Reste à faire :
+
+- L'objectif de 48 h affiché par la maquette n'a pas de paramètre (D23).
+- Les frais de l'opérateur sur un remboursement sont attribués à Congo Exchange ou au client, mais leur montant n'est pas enregistré.
+- Le justificatif d'un ajustement est prévu dans la base, absent de la maquette : il ne peut pas encore être joint.
 
 ### Éléments techniques configurés
 
@@ -539,7 +570,7 @@ Les chemins cités dans `docs/design/INDEX.md`, `docs/design/04-ecrans-web/INDEX
 
 ### Problèmes encore présents
 
-- La documentation Word de la base ne décrit pas encore les ajouts des phases 2 à 7 (table `verrous`, colonnes de sécurité, 8 paramètres, colonnes de `modificationsParametres`, de `coursCrypto`, de `cryptomonnaies`, de `verificationsIdentite`, de `envoisMessages` et de `notifications`) ; le schéma SQL est à jour.
+- La documentation Word de la base ne décrit pas encore les ajouts des phases 2 à 7 (table `verrous`, colonnes de sécurité, 8 paramètres, colonnes de `modificationsParametres`, de `coursCrypto`, de `cryptomonnaies`, de `verificationsIdentite`, de `envoisMessages`, de `notifications`, de `litiges` et de `remboursements`) ; le schéma SQL est à jour.
 - Aucun serveur d'envoi d'emails n'est choisi (D16) : en développement, les emails sont écrits dans `apps/api/tmp/courriels`.
 - Maquettes au format Android uniquement ; adaptations iOS à définir (D9).
 - `npm audit` signale 7 vulnérabilités modérées dans les dépendances de Sequelize 6 et sequelize-cli (`uuid`, `minimatch`) ; la seule correction proposée est un retour à d'anciennes versions.
@@ -553,7 +584,7 @@ Les chemins cités dans `docs/design/INDEX.md`, `docs/design/04-ecrans-web/INDEX
 
 ## B. Travail en cours
 
-Phase 7 (notifications, support, litiges et rapprochement) : l'API des notifications, des envois et de l'assistance est écrite et testée ; restent, côté API, les litiges, remboursements et ajustements, puis le rapprochement ; ensuite les écrans web et mobile.
+Phase 7 (notifications, support, litiges et rapprochement) : l'API des notifications, des envois, de l'assistance, des litiges, des remboursements et des ajustements est écrite et testée ; restent, côté API, le rapprochement et les rapports ; ensuite les écrans web et mobile.
 
 Phase 6 (opérations) : l'API, le web et le mobile sont écrits et testés, sauf les dépôts (D6) ; restent l'essai du mobile sur un téléphone et la validation des écarts avec les maquettes.
 
@@ -630,8 +661,7 @@ API et web en place. Pour terminer le mobile (1.3) :
 
 | Tâche | Prérequis | Résultat attendu |
 | --- | --- | --- |
-| API des litiges, remboursements et ajustements | Assistance (fait) | Un remboursement n'est exécuté qu'après validation par Finance |
-| API du rapprochement | Litiges | Une journée ne se clôture qu'avec tous les écarts expliqués |
+| API du rapprochement et des rapports | Litiges (fait) | Une journée ne se clôture qu'avec tous les écarts expliqués |
 | Écrans web et mobile | API de la phase 7 | Écrans conformes aux maquettes |
 | Essayer les notifications des téléphones | Décision D6, nouveau build Android | Notification reçue sur un téléphone |
 
@@ -684,3 +714,4 @@ API et web en place. Pour terminer le mobile (1.3) :
 | 02/01/2027 | Mobile de la phase 6 : achat, vente, conversion, envoi, retrait, suivi, lecture d'adresse par QR code et comptes Mobile Money. |
 | 02/01/2027 | API de la phase 7, première partie : centre de notifications, préférences, notifications des téléphones, file d'envoi chiffrée avec relances. |
 | 02/01/2027 | API de la phase 7, deuxième partie : demandes d'assistance, réponses de l'équipe, notes internes, images jointes. |
+| 02/01/2027 | API de la phase 7, troisième partie : litiges, preuves, remboursements validés par Finance, ajustements de solde à deux personnes. |
