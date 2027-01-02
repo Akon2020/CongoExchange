@@ -2,7 +2,7 @@
 
 Journal de progression et guide de suivi. Il décrit l'état réel du dépôt : une fonctionnalité n'y figure comme terminée que si elle est implémentée et vérifiée. Il est mis à jour à chaque intervention significative.
 
-Dernière mise à jour : 28 décembre 2026
+Dernière mise à jour : 2 janvier 2027
 
 ---
 
@@ -335,7 +335,7 @@ La CI (`.github/workflows/web.yml`) réussit sur GitHub avec Node.js 22 et 24 (c
 - Dans la file, l'attente passe à l'orange à partir du tiers du délai annoncé, et au rouge au-delà : lecture de la maquette à confirmer.
 - La file ne montre que les demandes à traiter ; les demandes traitées se lisent dans la fiche du client.
 - Liste des clients : la ligne entière ouvre la fiche, à la place du bouton « ... ».
-- Fiche d'un client : les notes internes sont dans leur carte, sans onglet en double ; pas de risque (D19), ni « Envoyer un message » (phase 7) ; les opérations n'ont pas encore de lien (phase 6).
+- Fiche d'un client : les notes internes sont dans leur carte, sans onglet en double ; pas de risque (D19), ni « Envoyer un message » (phase 7) ; les achats et les ventes mènent à leur ordre.
 - Pas d'export des clients (phase 7) ; les avatars des clients sont d'une seule couleur.
 
 ### Vérification d'identité, côté mobile (phase 5)
@@ -376,6 +376,8 @@ La CI (`.github/workflows/mobile.yml`) réussit sur GitHub (commit `238b2c7`).
 | Registre | Équilibré et sans solde client négatif à la fin de chaque série de tests ; montant bloqué rendu après une annulation, un rejet ou une expiration |
 | Migration | Structure et données identiques au SQL de référence ; montée, descente et remontée réussies |
 
+La CI (`.github/workflows/api.yml`) réussit sur GitHub avec Node.js 22 et 24 (commit `b84e168`).
+
 Routes du client : `/v1/cotations`, `/v1/comptes-mobile-money` et `/v1/operations` (achats, ventes, conversions, envois, retraits, puis paiement, preuve, annulation, code et confirmation). Routes de l'équipe : `/v1/ordres`, `/v1/retraits`, `/v1/envois`. La tâche `ordres.expirer` annule les opérations restées sans réponse du client.
 
 Choix à confirmer :
@@ -396,6 +398,36 @@ Choix à confirmer :
 - Faute d'accès au réseau Tron (D6), un membre de l'équipe contrôle les confirmations d'une vente et envoie lui-même les cryptos d'un achat externe ou d'un retrait, puis saisit le TXID.
 - Les dépôts attendent la création des adresses et la garde des clés privées (D6).
 - Un paiement reçu puis rejeté se traite par un litige (phase 7) : l'API ne le rembourse pas encore.
+
+### Opérations, côté web (phase 6)
+
+| Élément | Vérification exécutée le 2 janvier 2027 |
+| --- | --- |
+| Lint, types, tokens, build | Réussis |
+| Tests unitaires | 80 réussis |
+| Parcours dans un navigateur, API simulée | 539 réussis aux formats 390, 768 et 1440, dans les deux thèmes, et 1 sans objet sur mobile ; accessibilité et débordements contrôlés |
+| Parcours contre la véritable API et une base MySQL vide (28 décembre 2026) | 22 réussis : achat, vente, conversion, envoi bloqué puis refusé, retrait avec code et deux validations |
+| Double soumission | Un double clic sur « Confirmer » n'envoie qu'une demande et ne crée qu'un ordre ; le bouton reste bloqué jusqu'à l'ouverture du suivi |
+| Interface | Comparée aux maquettes en clair, à 1440, 768 et 390 |
+
+Écrans du client : acheter, vendre, convertir, envoyer, retirer, suivi de chaque opération (paiement à déclarer, preuve, compte à rebours, code d'un retrait, annulation), comptes Mobile Money dans le profil. Dans le back-office : file de validation avec filtres, détail et traitement d'un ordre, retraits et transferts. Le menu compte ce qui attend une action.
+
+Le montant affiché est recalculé par l'API à chaque saisie puis chaque minute ; si le cours change avant la confirmation, l'opération est refusée et le nouveau montant est montré. Après une coupure, le nouvel essai garde la même clé d'idempotence.
+
+Écarts avec les maquettes, à valider :
+
+- Les délais d'envoi écrits dans les maquettes (« 5 à 10 minutes ») ne sont pas affichés : ils ne correspondent à aucun paramètre.
+- Pas de lecture de QR code dans le navigateur, pas de « Télécharger le reçu » (à faire), pas de logo au centre du QR code.
+- Vente : le client choisit entre son solde et un envoi depuis un autre portefeuille ; les maquettes ne montrent que l'envoi.
+- Achat : les cryptos vont par défaut sur le portefeuille Congo Exchange, sinon vers une adresse externe à vérifier. L'étape de confirmation reprend la maquette mobile.
+- Un numéro Mobile Money se confirme par email, faute de SMS (D6).
+- « J'ai payé » ouvre une feuille pour saisir l'identifiant du paiement et joindre une preuve.
+- L'assistance d'une opération mène à WhatsApp, en attendant les tickets (phase 7).
+- Back-office : pas de risque (D19) ni de « Montant reçu » et de « Correspondance », qui supposent un accès à l'opérateur ; les paiements déjà utilisés sont signalés à la place.
+- Un agent prend d'abord un ordre en charge ; lui seul voit alors le numéro complet du client.
+- Le TXID d'un achat externe ou d'un retrait est saisi par l'équipe (D6).
+- Le détail d'un retrait ou d'un transfert s'ouvre dans une feuille : il n'a pas de maquette.
+- « Signaler un problème » est remplacé par une demande de précision ou un rejet, en attendant les litiges (phase 7) ; pas d'export (phase 7).
 
 ### Éléments techniques configurés
 
@@ -440,7 +472,7 @@ Les chemins cités dans `docs/design/INDEX.md`, `docs/design/04-ecrans-web/INDEX
 
 ## B. Travail en cours
 
-Phase 6 (opérations) : l'API est écrite et testée, sauf les dépôts (D6) ; le web et le mobile restent à faire.
+Phase 6 (opérations) : l'API et le web sont écrits et testés, sauf les dépôts (D6) ; le mobile reste à faire.
 
 Phase 5 (vérification d'identité et fichiers) : l'API, le web et le mobile sont écrits et testés ; restent l'essai de la caméra sur un téléphone, la validation des écarts avec les maquettes et les décisions D5, D18 et D19.
 
@@ -515,7 +547,7 @@ API et web en place. Pour terminer le mobile (1.3) :
 
 | Tâche | Prérequis | Résultat attendu |
 | --- | --- | --- |
-| Écrans du web : parcours du client, file de validation, retraits, transferts | API en place | Parcours complets joués contre la véritable API |
+| Valider les écarts du web avec les maquettes | Retour du propriétaire | Écarts acceptés ou corrigés |
 | Écrans du mobile : Échanger et Portefeuille | API en place | Parcours complets joués contre la véritable API |
 | Ouvrir les opérations | Taux, comptes marchands et adresse de réserve réels, fournisseur de cours (D6) | Premier achat et première vente d'essai |
 | Écrire les dépôts | Décision D6 (adresses et clés privées) | Dépôt détecté et crédité |
@@ -555,3 +587,4 @@ API et web en place. Pour terminer le mobile (1.3) :
 | 28/12/2026 | Web de la phase 5 : vérification d'identité du client, file et examen des identités, liste et fiche des clients, suspension, notes internes. |
 | 28/12/2026 | Mobile de la phase 5 : vérification d'identité avec la caméra (document et selfie), relecture, envoi et suivi de la demande. |
 | 28/12/2026 | API de la phase 6 : cotations, comptes Mobile Money, achat, vente, conversion, envoi, retrait, file de validation, double validation des retraits, contrôle des envois. |
+| 02/01/2027 | Web de la phase 6 : achat, vente, conversion, envoi, retrait, suivi et comptes Mobile Money ; file de validation, retraits et transferts du back-office. |

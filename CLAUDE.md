@@ -2,7 +2,7 @@
 
 Document de référence technique et plan directeur du projet Congo Exchange. Il s'applique aux trois applications du dépôt (`apps/api`, `apps/web`, `apps/mobile`) et doit être lu avant toute intervention. Il évolue avec le projet : chaque décision est reportée dans l'annexe B, « Journal des décisions », et chaque intervention significative dans `walkthrough.md`.
 
-Dernière mise à jour : 28 décembre 2026 · Design v1.0 · Base de données v1.0
+Dernière mise à jour : 2 janvier 2027 · Design v1.0 · Base de données v1.0
 
 ---
 
@@ -632,7 +632,7 @@ docs: met à jour la feuille de route
 
 ## 17. État actuel du développement
 
-Au 28 décembre 2026, la conception est terminée, les socles de l'API, du web et du mobile sont en place, et la phase 2 (comptes, équipe, permissions, audit) est écrite pour l'API, le web et le mobile. La phase 3 (configuration et référentiels) est écrite pour les trois applications, de même que la phase 4 (cours, marchés, registre et portefeuille), sauf les adresses de dépôt. La phase 5 (vérification d'identité et fichiers) est écrite pour les trois applications. La phase 6 (opérations) est écrite pour l'API, sauf les dépôts. Le mobile a été essayé sur un téléphone Android, pas encore sur iOS.
+Au 2 janvier 2027, la conception est terminée, les socles de l'API, du web et du mobile sont en place, et la phase 2 (comptes, équipe, permissions, audit) est écrite pour l'API, le web et le mobile. La phase 3 (configuration et référentiels) est écrite pour les trois applications, de même que la phase 4 (cours, marchés, registre et portefeuille), sauf les adresses de dépôt. La phase 5 (vérification d'identité et fichiers) est écrite pour les trois applications. La phase 6 (opérations) est écrite pour l'API et le web, sauf les dépôts. Le mobile a été essayé sur un téléphone Android, pas encore sur iOS.
 
 | Élément | État | Emplacement |
 | --- | --- | --- |
@@ -643,7 +643,7 @@ Au 28 décembre 2026, la conception est terminée, les socles de l'API, du web e
 | Maquettes web | 116 écrans, 3 formats, 2 thèmes | `docs/design/04-ecrans-web` |
 | Base de données v1.0 | Schéma chargé et testé sur MySQL 8.0 dans un environnement de test, pas encore en production | `docs/base-de-donnees` |
 | `apps/api` | Socle de la phase 1.1, phase 2 (CI réussie sur Node.js 22 et 24), phase 3, phase 4 (sans les adresses de dépôt, D6), phase 5 et phase 6 (sans les dépôts, D6) | `apps/api` |
-| `apps/web` | Socle de la phase 1.2, écrans de la phase 2 (CI réussie sur Node.js 22 et 24), de la phase 3, de la phase 4 et de la phase 5 | `apps/web` |
+| `apps/web` | Socle de la phase 1.2, écrans de la phase 2 (CI réussie sur Node.js 22 et 24), de la phase 3, de la phase 4, de la phase 5 et de la phase 6 (sans les dépôts, D6) | `apps/web` |
 | `apps/mobile` | Socle de la phase 1.3, écrans de la phase 2 (CI réussie sur Node.js 24, essayés sur un téléphone Android), de la phase 3, de la phase 4 et de la phase 5 ; restent le build et l'essai iOS | `apps/mobile` |
 | Déploiement, configuration cPanel | Non commencés | |
 
@@ -667,7 +667,7 @@ La phase 4 de l'API est implémentée et testée, sauf les adresses de dépôt :
 
 La phase 5 de l'API est implémentée et testée : fichiers chiffrés dans un dossier privé, envoi des photos, demande de vérification, file et examen par l'équipe, décision qui change le niveau et prévient le client par email ; liste et fiche des clients, suspension, notes internes. La relance des vérifications incomplètes, l'export des clients et le message envoyé depuis la fiche viennent avec la phase 7.
 
-La phase 6 de l'API est implémentée et testée, sauf les dépôts : cotations, comptes Mobile Money, achat, vente, conversion, envoi entre clients et retrait avec code ; clé d'idempotence, plafonds, expiration, écritures du registre ; pour l'équipe, file de validation avec contrôles et preuves, double validation des retraits, contrôle des envois bloqués. Sans fournisseur du réseau Tron (D6), l'équipe vérifie les confirmations et saisit le TXID. Les écrans du web et du mobile restent à faire.
+La phase 6 de l'API est implémentée et testée, sauf les dépôts : cotations, comptes Mobile Money, achat, vente, conversion, envoi entre clients et retrait avec code ; clé d'idempotence, plafonds, expiration, écritures du registre ; pour l'équipe, file de validation avec contrôles et preuves, double validation des retraits, contrôle des envois bloqués. Sans fournisseur du réseau Tron (D6), l'équipe vérifie les confirmations et saisit le TXID. Les écrans du mobile restent à faire.
 
 Côté web, les écrans de la phase 2 utilisent cette API : inscription, connexion, mot de passe oublié, profil et sécurité du client (mot de passe, appareils, application d'authentification, codes de secours) ; connexion et invitation de l'équipe, menu selon les permissions, équipe et rôles, « Mon profil », journal d'audit et son détail.
 
@@ -676,6 +676,8 @@ Les écrans de la phase 3 aussi : taux et frais, règles et limites, pays et op�
 Ceux de la phase 4 aussi : tableau de bord, marchés et favoris, détail d'une crypto avec graphique, portefeuille, activité avec filtres, détail d'une opération. Les soldes peuvent être cachés ; ce choix reste sur l'appareil.
 
 Ceux de la phase 5 aussi : vérification d'identité du client ; file et examen des identités, liste et fiche des clients, suspension et notes internes.
+
+Ceux de la phase 6 aussi, sauf les dépôts : achat, vente, conversion, envoi, retrait, suivi d'une opération et comptes Mobile Money ; file de validation, détail d'un ordre, retraits et transferts du back-office.
 
 Côté mobile, les écrans de la phase 2 utilisent cette API : présentation, inscription, connexion, mot de passe oublié, profil, informations, sécurité (mot de passe, appareils, application d'authentification, codes de secours), déverrouillage biométrique et verrouillage après inactivité.
 
@@ -712,9 +714,9 @@ Le détail, l'ordre et les dépendances sont dans la section 20.
 | Cours et marchés | Fait (fournisseur à valider, D6) | Fait | | Fait, à essayer sur un téléphone |
 | Registre et portefeuille | Fait (adresses de dépôt à faire) | Fait (reçu et export à faire) | À faire | Fait, à essayer sur un téléphone |
 | KYC, fichiers et fiche client | Fait | Fait | Fait | Fait, à essayer sur un téléphone |
-| Achat et vente | Fait | À faire | À faire | À faire |
-| Conversion et envoi | Fait | À faire | À faire | À faire |
-| Dépôt et retrait | Retrait fait, dépôt à faire (D6) | À faire | À faire | À faire |
+| Achat et vente | Fait | Fait | Fait | À faire |
+| Conversion et envoi | Fait | Fait | Fait | À faire |
+| Dépôt et retrait | Retrait fait, dépôt à faire (D6) | Retrait fait, dépôt à faire (D6) | Retrait fait, dépôt à faire (D6) | À faire |
 | Notifications | À faire | À faire | À faire | À faire |
 | Parrainage | À faire | À faire | À faire | À faire |
 | Support, litiges, remboursements | À faire | À faire | À faire | À faire |
@@ -914,3 +916,6 @@ Chaque phase indique l'application concernée, ses dépendances et ses critères
 | 28/12/2026 | API : un numéro Mobile Money est confirmé par email en attendant un fournisseur de SMS ; il reste signalé comme non vérifié. |
 | 28/12/2026 | API : un paiement Mobile Money ou un TXID ne termine qu'une seule opération ; un ordre n'a qu'un responsable dans l'équipe, sauf reprise explicite. |
 | 28/12/2026 | API : le montant d'un retrait est bloqué dès la demande et rendu si elle expire, est annulée ou rejetée ; la seconde validation revient au Super administrateur au-dessus du seuil. |
+| 02/01/2027 | Web : les montants d'une opération sont relus chaque minute tant que la personne est présente ; un relevé automatique ne prolonge pas la session d'un poste abandonné. |
+| 02/01/2027 | Web : après une coupure, un nouvel essai garde la même clé d'idempotence, même si le cours a changé entre-temps. |
+| 02/01/2027 | Web : un ordre se traite après une prise en charge ; le numéro complet du client n'est montré qu'au membre qui en est responsable. |
