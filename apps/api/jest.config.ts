@@ -1,7 +1,7 @@
 import type { Config } from 'jest';
 
-// Même fuseau que la CI et le serveur : une erreur de fuseau ne doit pas rester cachée sur un poste.
-process.env.TZ = 'UTC';
+// Un autre fuseau que celui de la base (UTC), sur tous les postes : une date mal convertie fait échouer un test.
+process.env.TZ = 'Africa/Lubumbashi';
 
 const commun = {
   testEnvironment: 'node',

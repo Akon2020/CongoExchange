@@ -289,14 +289,12 @@ export class ServiceConsultation {
   }
 
   private lireTauxEnVigueur(): Promise<LigneTaux[]> {
-    // Dans une requête écrite à la main, Sequelize perd les millisecondes et le fuseau UTC d'une date.
-    const maintenant = new Date().toISOString().slice(0, -1);
     return this.sequelize.query<LigneTaux>(
       `SELECT idDevise, unitesParUsd, dateEffet, idMembreAuteur FROM (
          SELECT t.*, ROW_NUMBER() OVER (PARTITION BY idDevise ORDER BY dateEffet DESC, idTauxChange DESC) AS rang
          FROM tauxChange t WHERE dateEffet <= :maintenant
        ) AS historique WHERE rang = 1`,
-      { type: QueryTypes.SELECT, replacements: { maintenant } },
+      { type: QueryTypes.SELECT, replacements: { maintenant: new Date() } },
     );
   }
 

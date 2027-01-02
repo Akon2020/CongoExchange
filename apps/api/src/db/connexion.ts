@@ -1,4 +1,4 @@
-import { Sequelize, Transaction } from 'sequelize';
+import { Sequelize, Transaction, type QueryOptions } from 'sequelize';
 import type { Env } from '../config/env';
 
 interface ConnexionMysql {
@@ -15,8 +15,29 @@ function imposerModeStrict(connexion: unknown): Promise<void> {
   });
 }
 
+/**
+ * Dans une requête écrite à la main, Sequelize écrit une date dans le fuseau du serveur, sans ses millisecondes.
+ * La base est en UTC : hors UTC, un filtre par date serait décalé de plusieurs heures.
+ */
+function ecrireDatesEnUtc(sequelize: Sequelize): void {
+  const executer = sequelize.query.bind(sequelize) as (sql: unknown, options?: QueryOptions) => Promise<unknown>;
+  const enUtc = (valeur: unknown) => (valeur instanceof Date ? valeur.toISOString().slice(0, -1) : valeur);
+  const convertir = (options: QueryOptions): QueryOptions => {
+    const { replacements } = options;
+    if (!replacements) return options;
+    return {
+      ...options,
+      replacements: Array.isArray(replacements)
+        ? replacements.map(enUtc)
+        : Object.fromEntries(Object.entries(replacements).map(([cle, valeur]) => [cle, enUtc(valeur)])),
+    };
+  };
+  sequelize.query = ((sql: unknown, options?: QueryOptions) =>
+    executer(sql, options && convertir(options))) as Sequelize['query'];
+}
+
 export function creerConnexion(env: Env): Sequelize {
-  return new Sequelize(env.BD_NOM, env.BD_UTILISATEUR, env.BD_MOT_DE_PASSE, {
+  const sequelize = new Sequelize(env.BD_NOM, env.BD_UTILISATEUR, env.BD_MOT_DE_PASSE, {
     dialect: 'mysql',
     host: env.BD_HOTE,
     port: env.BD_PORT,
@@ -33,6 +54,8 @@ export function creerConnexion(env: Env): Sequelize {
     },
     hooks: { afterConnect: imposerModeStrict },
   });
+  ecrireDatesEnUtc(sequelize);
+  return sequelize;
 }
 
 export async function verifierConnexion(sequelize: Sequelize): Promise<void> {

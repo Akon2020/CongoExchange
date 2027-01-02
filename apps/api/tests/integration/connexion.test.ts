@@ -33,6 +33,19 @@ describe('connexion à MySQL', () => {
     });
   });
 
+  it('écrit une date en UTC, à la milliseconde, quel que soit le fuseau du serveur', async () => {
+    expect(new Date().getTimezoneOffset()).not.toBe(0);
+    const date = new Date('2026-06-02T23:00:00.123Z');
+    const essais: [string, unknown[] | Record<string, unknown>][] = [
+      ['SELECT CAST(:date AS CHAR) AS lue', { date }],
+      ['SELECT CAST(? AS CHAR) AS lue', [date]],
+    ];
+    for (const [requete, replacements] of essais) {
+      const lignes = await sequelize.query(requete, { type: QueryTypes.SELECT, replacements });
+      expect(lignes).toEqual([{ lue: '2026-06-02T23:00:00.123' }]);
+    }
+  });
+
   it('refuse les instructions SQL multiples', async () => {
     await expect(sequelize.query('SELECT 1; SELECT 2')).rejects.toThrow();
   });
