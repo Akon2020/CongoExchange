@@ -28,6 +28,8 @@ const EXEMPLES: Record<string, string> = {
   prenom: 'Roland',
   reference: 'CE-48213',
   role: 'Agent de validation',
+  sujet: 'Achat en vérification',
+  ticket: 'T-1042',
   txid: '3b1f8a6e92c4',
 };
 

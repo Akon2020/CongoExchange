@@ -19,6 +19,7 @@ import { creerRouteurFiles, creerRouteurNotifications } from './notifications/no
 import { creerRouteurCotations, creerRouteurOperations } from './operations/operations.routes';
 import { creerRouteurEnvois, creerRouteurOrdres, creerRouteurRetraits } from './operations/suivi.routes';
 import { creerRouteurPortefeuille } from './portefeuille/portefeuille.routes';
+import { creerRouteurSupport, creerRouteurTickets } from './support/support.routes';
 import { creerRouteurSante } from './sante/sante.routes';
 
 export interface ModuleApi {
@@ -48,6 +49,8 @@ export function creerModules(contexte: Contexte): ModuleApi[] {
     { prefixe: '/v1/auth', routeur: creerRouteurAuth(contexte, cookies, limite) },
     { prefixe: '/v1/compte', routeur: creerRouteurCompte(contexte, gardes, limite) },
     { prefixe: '/v1/notifications', routeur: creerRouteurNotifications(contexte, gardes) },
+    { prefixe: '/v1/tickets', routeur: creerRouteurTickets(contexte, gardes) },
+    { prefixe: '/v1/support', routeur: creerRouteurSupport(contexte, gardes) },
     { prefixe: '/v1/files-messages', routeur: creerRouteurFiles(contexte, gardes) },
     { prefixe: '/v1/identite', routeur: creerRouteurIdentite(contexte, gardes) },
     { prefixe: '/v1/verifications-identite', routeur: creerRouteurVerifications(contexte, gardes) },

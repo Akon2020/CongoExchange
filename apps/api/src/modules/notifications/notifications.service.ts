@@ -43,6 +43,8 @@ const CONTENU_MAXIMUM = 500;
 interface Annonce {
   variables?: Record<string, string>;
   operation?: Pick<Operation, 'idOperation' | 'reference'>;
+  /** Demande d'assistance à ouvrir, à la place d'une opération. */
+  ticket?: string;
 }
 
 /** Prévient les clients selon leurs préférences, et tient leur centre de notifications. */
@@ -59,18 +61,24 @@ export class ServiceNotifications {
     {
       variables,
       operation,
+      ticket,
     }: Omit<Annonce, 'variables'> & { variables?: (client: Utilisateur) => Record<string, string> } = {},
   ): void {
     this.taches.lancer(code, async () => {
       const client = await Utilisateur.findByPk(idUtilisateur, { rejectOnEmpty: true });
-      await this.prevenir(code, client, { variables: variables?.(client), operation });
+      await this.prevenir(code, client, { variables: variables?.(client), operation, ticket });
     });
   }
 
-  async prevenir(code: CodeEvenement, client: Utilisateur, { variables = {}, operation }: Annonce): Promise<void> {
+  async prevenir(
+    code: CodeEvenement,
+    client: Utilisateur,
+    { variables = {}, operation, ticket }: Annonce,
+  ): Promise<void> {
     const { idUtilisateur, prenom, langue, email } = client;
     const { categorie, email: aUnEmail } = EVENEMENTS[code];
-    const valeurs = { ...variables, prenom, ...(operation ? { reference: operation.reference } : {}) };
+    const cible: Record<string, string> = operation ? { reference: operation.reference } : ticket ? { ticket } : {};
+    const valeurs = { ...variables, prenom, ...cible };
     const choix = await this.lireChoix(idUtilisateur, categorie);
     if (choix.parApplication) {
       const { idModeleMessage, objet, contenu } = await this.messagerie.choisir(code, 'application', langue);
@@ -83,6 +91,7 @@ export class ServiceNotifications {
         titre,
         contenu: texte,
         idOperation: operation?.idOperation,
+        lien: ticket,
       });
       for (const { nom, jetonPush } of await this.trouverTelephones(idUtilisateur)) {
         await this.messagerie.poster({
@@ -92,7 +101,7 @@ export class ServiceNotifications {
             destinataire: jetonPush ?? '',
             objet: titre,
             texte,
-            donnees: { code, ...(operation ? { reference: operation.reference } : {}) },
+            donnees: { code, ...cible },
           },
           destinationMasquee: nom,
           idUtilisateur,
@@ -132,7 +141,7 @@ export class ServiceNotifications {
         titre: notification.titre,
         contenu: notification.contenu,
         reference: (notification.idOperation && references.get(notification.idOperation)) ?? null,
-        lien: notification.lien,
+        ticket: notification.lien,
         estLue: notification.dateLecture !== null,
         dateCreation: notification.dateCreation,
       })),

@@ -15,6 +15,7 @@ import { documenterOperations } from '../modules/operations/operations.docs';
 import { documenterNotifications } from '../modules/notifications/notifications.docs';
 import { documenterPortefeuille } from '../modules/portefeuille/portefeuille.docs';
 import { documenterSante } from '../modules/sante/sante.docs';
+import { documenterSupport } from '../modules/support/support.docs';
 
 /** Chaque module ajoute ici la fonction qui décrit ses routes. */
 const documentations = [
@@ -29,6 +30,7 @@ const documentations = [
   documenterAuth,
   documenterCompte,
   documenterNotifications,
+  documenterSupport,
   documenterIdentite,
   documenterEquipe,
   documenterClients,

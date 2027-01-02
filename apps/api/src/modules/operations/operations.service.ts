@@ -1,4 +1,3 @@
-import { randomInt } from 'node:crypto';
 import { Op, type InferCreationAttributes, type Sequelize, type Transaction } from 'sequelize';
 import {
   Cryptomonnaie,
@@ -11,6 +10,7 @@ import {
 import { sontEgaux } from '../../lib/argent';
 import { ErreurMetier } from '../../lib/erreurs';
 import type { Journal } from '../../lib/journal';
+import { tirerReference } from '../../lib/reference';
 import type { InfosRequete } from '../../lib/requete';
 import type { TachesDeFond } from '../../lib/tachesDeFond';
 import type { ServiceConfiguration } from '../configuration/configuration.service';
@@ -63,7 +63,6 @@ const MOTIFS_EXPIRATION: Partial<Record<TypeOperation, string>> = {
   retrait: 'Code non confirmé',
 };
 const TAILLE_LOT = 200;
-const ESSAIS_REFERENCE = 20;
 
 export const operationIntrouvable = () =>
   new ErreurMetier(404, 'RESSOURCE_INTROUVABLE', 'Cette opération est introuvable.');
@@ -120,7 +119,11 @@ export class ServiceOperations {
       }
       const operation = await Operation.create(
         {
-          reference: await this.nouvelleReference(transaction),
+          reference: await tirerReference(
+            'CE',
+            5,
+            async (reference) => (await Operation.count({ where: { reference }, transaction })) > 0,
+          ),
           idUtilisateur,
           type,
           ...valeursDe(devis),
@@ -318,14 +321,6 @@ export class ServiceOperations {
   }
 
   /** Référence courte et sans ordre : elle ne révèle pas le nombre d'opérations. Elle s'allonge quand il le faut. */
-  private async nouvelleReference(transaction: Transaction): Promise<string> {
-    for (let essai = 0; essai < ESSAIS_REFERENCE; essai += 1) {
-      const longueur = 5 + Math.floor(essai / 4);
-      const reference = `CE-${randomInt(10 ** (longueur - 1), 10 ** longueur)}`;
-      if ((await Operation.count({ where: { reference }, transaction })) === 0) return reference;
-    }
-    throw new Error('Aucune référence libre pour une opération');
-  }
 }
 
 function valeursDe(devis: Devis) {

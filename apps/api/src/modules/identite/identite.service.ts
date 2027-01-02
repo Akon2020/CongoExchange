@@ -56,7 +56,7 @@ export class ServiceIdentite {
       idUtilisateur,
       dateSuppressionPrevue,
     });
-    await this.fichiers.limiterProvisoires(idUtilisateur, IMAGES_PROVISOIRES);
+    await this.fichiers.limiterProvisoires(idUtilisateur, IMAGES_PROVISOIRES, Object.values(CATEGORIES));
     return { idFichier, face, typeMime, tailleOctets, dateSuppressionPrevue };
   }
 

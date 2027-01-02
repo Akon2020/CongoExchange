@@ -49,6 +49,8 @@ import { ServiceValidationRetraits } from './modules/operations/validationRetrai
 import { ServicePortefeuille } from './modules/portefeuille/portefeuille.service';
 import { controlerRegistre } from './modules/registre/controlerRegistre';
 import { ServiceRegistre } from './modules/registre/registre.service';
+import { ServiceSupport } from './modules/support/support.service';
+import { ServiceTickets } from './modules/support/tickets.service';
 import { ServiceTaches } from './modules/taches/taches.service';
 
 export interface Remplacements {
@@ -106,6 +108,9 @@ export function creerContexte(env: Env, journal: Journal, remplacements: Remplac
   const echanges = new ServiceEchanges(sequelize, operations, cotations, configuration, registre);
   const comptesMobileMoney = new ServiceComptesMobileMoney(sequelize, codes, messagerie, taches, audit);
 
+  const lectureOperations = new ServiceLectureOperations(sequelize);
+  const tickets = new ServiceTickets(sequelize, fichiers, lectureOperations);
+
   return {
     env,
     journal,
@@ -125,7 +130,9 @@ export function creerContexte(env: Env, journal: Journal, remplacements: Remplac
     cours,
     marches,
     portefeuille: new ServicePortefeuille(consultation, marches, registre),
-    lectureOperations: new ServiceLectureOperations(sequelize),
+    lectureOperations,
+    tickets,
+    support: new ServiceSupport(sequelize, tickets, fichiers, notifications, audit),
     comptesMobileMoney,
     cotations,
     operations,

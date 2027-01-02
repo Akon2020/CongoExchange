@@ -59,9 +59,13 @@ export class ServiceFichiers {
   }
 
   /** Efface les envois d'un client restés sans suite, sauf les plus récents. */
-  async limiterProvisoires(idUtilisateur: string, nombreGardes: number): Promise<void> {
+  async limiterProvisoires(
+    idUtilisateur: string,
+    nombreGardes: number,
+    categorie: CategorieFichier | CategorieFichier[],
+  ): Promise<void> {
     const provisoires = await Fichier.findAll({
-      where: { idUtilisateur, dateSuppressionPrevue: { [Op.ne]: null } },
+      where: { idUtilisateur, categorie, dateSuppressionPrevue: { [Op.ne]: null } },
       order: [['idFichier', 'DESC']],
     });
     await this.effacer(provisoires.slice(nombreGardes));

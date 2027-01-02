@@ -24,7 +24,7 @@ export const schemaNotifications = z
         titre: z.string(),
         contenu: z.string(),
         reference: z.string().nullable().openapi({ description: 'Opération à ouvrir.', example: 'CE-48213' }),
-        lien: z.string().nullable(),
+        ticket: z.string().nullable().openapi({ description: "Demande d'assistance à ouvrir.", example: 'T-1042' }),
         estLue: z.boolean(),
         dateCreation: champDate,
       }),
