@@ -8,6 +8,8 @@ import {
   mouvementAchat,
   mouvementConversion,
   mouvementEnvoi,
+  mouvementAjustement,
+  mouvementRemboursement,
   mouvementRetrait,
   mouvementVente,
 } from './mouvements';
@@ -99,6 +101,10 @@ describe('mouvements du registre', () => {
     ['envoi', mouvementEnvoi({ ...envoi, estBloque: false })],
     ['envoi contrôlé', mouvementEnvoi({ ...envoi, estBloque: true })],
     ['retrait', mouvementRetrait({ ...client, montantTotal: '30', montantFrais: '1' })],
+    ['remboursement', mouvementRemboursement('52.5', { codeDevise: 'USD', idCompteMarchand: '3' })],
+    ['remboursement en crypto', mouvementRemboursement('40', { idCrypto: '1' })],
+    ['solde crédité', mouvementAjustement({ ...client, sens: 'credit', montant: '2.5' })],
+    ['solde débité', mouvementAjustement({ ...client, sens: 'debit', montant: '2.5' })],
   ])('équilibre chaque unité : %s', (_nom, lignes) => {
     const unites = new Set(lignes.map(({ compte }) => ('codeDevise' in compte ? compte.codeDevise : compte.idCrypto)));
     for (const unite of unites) {
@@ -122,6 +128,11 @@ describe('mouvements du registre', () => {
     expect(effet(transfert, sur('clientDisponible', '7'))).toBe('-20.4');
     expect(effet(transfert, sur('clientDisponible', '8'))).toBe('20');
     expect(effet(mouvementRetrait({ ...client, montantTotal: '30', montantFrais: '1' }), sur('reserveCrypto'))).toBe('29');
+    expect(effet(mouvementRemboursement('40', { idCrypto: '1' }), sur('attente'))).toBe('0');
+    for (const [sens, solde] of [['credit', '2.5'], ['debit', '-2.5']] as const) {
+      const ajustement = mouvementAjustement({ ...client, sens, montant: '2.5' });
+      expect(effet(ajustement, sur('clientDisponible'))).toBe(solde);
+    }
   });
 });
 

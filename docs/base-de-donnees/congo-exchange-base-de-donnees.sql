@@ -718,7 +718,9 @@ CREATE TABLE `litiges` (
   `uniteMontant` VARCHAR(10) NULL COMMENT 'Unité du montant (USD, USDT).',
   `statut` ENUM('aAnalyser','enAttenteClient','remboursementPropose','rembourse','refuse','clos') NOT NULL DEFAULT 'aAnalyser' COMMENT 'État.',
   `origine` ENUM('client','equipe','rapprochement') NOT NULL COMMENT 'Qui a ouvert le litige.',
+  `controles` JSON NULL COMMENT 'Vérifications cochées pendant l''analyse.',
   `idMembreAssigne` BIGINT UNSIGNED NULL COMMENT 'Membre en charge.',
+  `dateAssignation` DATETIME(3) NULL COMMENT 'Première prise en charge.',
   `decision` TEXT NULL COMMENT 'Décision et message envoyé au client.',
   `dateCloture` DATETIME(3) NULL COMMENT 'Clôture.',
   `dateCreation` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT 'Date de création de la ligne (UTC).',
@@ -745,19 +747,24 @@ CREATE TABLE `remboursements` (
   `montant` DECIMAL(36,18) NOT NULL COMMENT 'Montant remboursé.',
   `unite` VARCHAR(10) NOT NULL COMMENT 'Unité (USD, USDT).',
   `idCompteMobileMoney` BIGINT UNSIGNED NULL COMMENT 'Compte Mobile Money du client.',
+  `idCompteMarchand` BIGINT UNSIGNED NULL COMMENT 'Compte marchand qui a payé le client.',
   `adresseCrypto` VARCHAR(128) NULL COMMENT 'Adresse, pour un remboursement en crypto.',
+  `idCryptoReseau` BIGINT UNSIGNED NULL COMMENT 'Réseau, pour un remboursement en crypto.',
   `fraisOperateurACharge` ENUM('congoExchange','client') NOT NULL DEFAULT 'congoExchange' COMMENT 'Qui paie les frais de l''opérateur.',
   `statut` ENUM('propose','valide','execute','refuse') NOT NULL DEFAULT 'propose' COMMENT 'État.',
   `idMembreProposant` BIGINT UNSIGNED NOT NULL COMMENT 'Membre qui propose.',
   `idMembreValidateur` BIGINT UNSIGNED NULL COMMENT 'Membre qui valide (rôle Finance).',
   `idTransactionExterne` VARCHAR(128) NULL COMMENT 'Identifiant du paiement ou de la transaction.',
+  `motifRefus` VARCHAR(255) NULL COMMENT 'Motif du refus par Finance.',
   `dateValidation` DATETIME(3) NULL COMMENT 'Validation.',
   `dateExecution` DATETIME(3) NULL COMMENT 'Exécution.',
   `dateCreation` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT 'Date de création de la ligne (UTC).',
   `dateModification` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3) COMMENT 'Date de la dernière modification (UTC).',
   PRIMARY KEY (`idRemboursement`),
+  KEY `idxRemboursementsIdTransactionExterne` (`idTransactionExterne`),
   CONSTRAINT `chkRemboursements1` CHECK (idMembreValidateur IS NULL OR idMembreValidateur <> idMembreProposant),
-  CONSTRAINT `chkRemboursements2` CHECK ((idCompteMobileMoney IS NULL) <> (adresseCrypto IS NULL))
+  CONSTRAINT `chkRemboursements2` CHECK ((idCompteMobileMoney IS NULL) <> (adresseCrypto IS NULL)),
+  CONSTRAINT `chkRemboursements3` CHECK ((adresseCrypto IS NULL) = (idCryptoReseau IS NULL))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
   COMMENT='Remboursement proposé par une personne et exécuté après validation d''une autre.';
 
@@ -1499,6 +1506,8 @@ ALTER TABLE `piecesLitiges` ADD CONSTRAINT `fkPiecesLitigesIdLitige` FOREIGN KEY
 ALTER TABLE `piecesLitiges` ADD CONSTRAINT `fkPiecesLitigesIdFichier` FOREIGN KEY (`idFichier`) REFERENCES `fichiers` (`idFichier`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `remboursements` ADD CONSTRAINT `fkRemboursementsIdLitige` FOREIGN KEY (`idLitige`) REFERENCES `litiges` (`idLitige`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `remboursements` ADD CONSTRAINT `fkRemboursementsIdCompteMobileMoney` FOREIGN KEY (`idCompteMobileMoney`) REFERENCES `comptesMobileMoney` (`idCompteMobileMoney`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `remboursements` ADD CONSTRAINT `fkRemboursementsIdCompteMarchand` FOREIGN KEY (`idCompteMarchand`) REFERENCES `comptesMarchands` (`idCompteMarchand`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `remboursements` ADD CONSTRAINT `fkRemboursementsIdCryptoReseau` FOREIGN KEY (`idCryptoReseau`) REFERENCES `cryptoReseaux` (`idCryptoReseau`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `remboursements` ADD CONSTRAINT `fkRemboursementsIdMembreProposant` FOREIGN KEY (`idMembreProposant`) REFERENCES `membresEquipe` (`idMembre`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `remboursements` ADD CONSTRAINT `fkRemboursementsIdMembreValidateur` FOREIGN KEY (`idMembreValidateur`) REFERENCES `membresEquipe` (`idMembre`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `ajustementsSolde` ADD CONSTRAINT `fkAjustementsSoldeIdUtilisateur` FOREIGN KEY (`idUtilisateur`) REFERENCES `utilisateurs` (`idUtilisateur`) ON DELETE RESTRICT ON UPDATE RESTRICT;
@@ -2078,6 +2087,33 @@ INSERT INTO `modelesMessages` (`code`, `canal`, `langue`, `objet`, `contenu`, `v
 ('reponseAssistance', 'email', 'en', 'Reply to your request {{ticket}}', 'Hello {{prenom}}, support has replied to your request {{ticket}} ({{sujet}}). Sign in to Congo Exchange, then open Support to read the reply.', '["prenom", "ticket", "sujet"]'),
 ('demandeResolue', 'application', 'fr', 'Demande résolue', 'Votre demande {{ticket}} est résolue : {{sujet}}. Vous pouvez y répondre pour la rouvrir.', '["ticket", "sujet"]'),
 ('demandeResolue', 'application', 'en', 'Request resolved', 'Your request {{ticket}} is resolved: {{sujet}}. You can reply to reopen it.', '["ticket", "sujet"]');
+
+-- Litiges, remboursements et ajustements : annonces faites au client.
+INSERT INTO `modelesMessages` (`code`, `canal`, `langue`, `objet`, `contenu`, `variables`) VALUES
+('precisionLitige', 'application', 'fr', 'Une précision est nécessaire', 'Dossier {{litige}} : {{message}}', '["litige", "message"]'),
+('precisionLitige', 'application', 'en', 'We need more details', 'Case {{litige}}: {{message}}', '["litige", "message"]'),
+('precisionLitige', 'email', 'fr', 'Une précision est nécessaire pour le dossier {{litige}}', 'Bonjour {{prenom}}, nous avons besoin d''une précision pour traiter votre dossier {{litige}} : {{message}}\n\nRépondez depuis Assistance.', '["prenom", "litige", "message"]'),
+('precisionLitige', 'email', 'en', 'We need more details about case {{litige}}', 'Hello {{prenom}}, we need more details about your case {{litige}}: {{message}}\n\nReply from Support.', '["prenom", "litige", "message"]'),
+('litigeRefuse', 'application', 'fr', 'Dossier refusé', 'Dossier {{litige}} : {{message}}', '["litige", "message"]'),
+('litigeRefuse', 'application', 'en', 'Case declined', 'Case {{litige}}: {{message}}', '["litige", "message"]'),
+('litigeRefuse', 'email', 'fr', 'Votre dossier {{litige}} a été refusé', 'Bonjour {{prenom}}, votre dossier {{litige}} a été refusé : {{message}}', '["prenom", "litige", "message"]'),
+('litigeRefuse', 'email', 'en', 'Your case {{litige}} was declined', 'Hello {{prenom}}, your case {{litige}} was declined: {{message}}', '["prenom", "litige", "message"]'),
+('litigeClos', 'application', 'fr', 'Dossier clos', 'Dossier {{litige}} : {{message}}', '["litige", "message"]'),
+('litigeClos', 'application', 'en', 'Case closed', 'Case {{litige}}: {{message}}', '["litige", "message"]'),
+('litigeClos', 'email', 'fr', 'Votre dossier {{litige}} est clos', 'Bonjour {{prenom}}, votre dossier {{litige}} est clos : {{message}}', '["prenom", "litige", "message"]'),
+('litigeClos', 'email', 'en', 'Your case {{litige}} is closed', 'Hello {{prenom}}, your case {{litige}} is closed: {{message}}', '["prenom", "litige", "message"]'),
+('remboursementEffectue', 'application', 'fr', 'Remboursement de {{montant}} {{unite}} envoyé', 'Dossier {{litige}} : {{message}}', '["litige", "montant", "unite", "message"]'),
+('remboursementEffectue', 'application', 'en', 'Refund of {{montant}} {{unite}} sent', 'Case {{litige}}: {{message}}', '["litige", "montant", "unite", "message"]'),
+('remboursementEffectue', 'email', 'fr', 'Votre remboursement de {{montant}} {{unite}} est envoyé', 'Bonjour {{prenom}}, votre remboursement de {{montant}} {{unite}} a été envoyé (dossier {{litige}}). {{message}}', '["prenom", "litige", "montant", "unite", "message"]'),
+('remboursementEffectue', 'email', 'en', 'Your refund of {{montant}} {{unite}} has been sent', 'Hello {{prenom}}, your refund of {{montant}} {{unite}} has been sent (case {{litige}}). {{message}}', '["prenom", "litige", "montant", "unite", "message"]'),
+('soldeCredite', 'application', 'fr', 'Solde crédité', '{{montant}} {{crypto}} ont été ajoutés à votre solde par notre équipe.', '["montant", "crypto"]'),
+('soldeCredite', 'application', 'en', 'Balance credited', 'Our team added {{montant}} {{crypto}} to your balance.', '["montant", "crypto"]'),
+('soldeCredite', 'email', 'fr', 'Votre solde a été crédité', 'Bonjour {{prenom}}, notre équipe a ajouté {{montant}} {{crypto}} à votre solde.', '["prenom", "montant", "crypto"]'),
+('soldeCredite', 'email', 'en', 'Your balance was credited', 'Hello {{prenom}}, our team added {{montant}} {{crypto}} to your balance.', '["prenom", "montant", "crypto"]'),
+('soldeDebite', 'application', 'fr', 'Solde corrigé', '{{montant}} {{crypto}} ont été retirés de votre solde par notre équipe.', '["montant", "crypto"]'),
+('soldeDebite', 'application', 'en', 'Balance corrected', 'Our team removed {{montant}} {{crypto}} from your balance.', '["montant", "crypto"]'),
+('soldeDebite', 'email', 'fr', 'Votre solde a été corrigé', 'Bonjour {{prenom}}, notre équipe a retiré {{montant}} {{crypto}} de votre solde. Une question ? Écrivez à l''assistance.', '["prenom", "montant", "crypto"]'),
+('soldeDebite', 'email', 'en', 'Your balance was corrected', 'Hello {{prenom}}, our team removed {{montant}} {{crypto}} from your balance. Any questions? Contact support.', '["prenom", "montant", "crypto"]');
 
 SET FOREIGN_KEY_CHECKS = 1;
 

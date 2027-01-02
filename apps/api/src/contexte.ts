@@ -33,6 +33,10 @@ import { ServicePermissions } from './modules/equipe/permissions.service';
 import { ServiceFichiers } from './modules/fichiers/fichiers.service';
 import { ServiceExamenIdentite } from './modules/identite/examen.service';
 import { ServiceIdentite } from './modules/identite/identite.service';
+import { ServiceAjustements } from './modules/litiges/ajustements.service';
+import { ServiceLectureLitiges } from './modules/litiges/lectureLitiges.service';
+import { ServiceLitiges } from './modules/litiges/litiges.service';
+import { ServiceRemboursements } from './modules/litiges/remboursements.service';
 import { creerPushExpo } from './modules/notifications/expoPush';
 import { creerTransporteur, Messagerie, type Transporteur } from './modules/notifications/messagerie';
 import { ServiceNotifications } from './modules/notifications/notifications.service';
@@ -110,6 +114,7 @@ export function creerContexte(env: Env, journal: Journal, remplacements: Remplac
 
   const lectureOperations = new ServiceLectureOperations(sequelize);
   const tickets = new ServiceTickets(sequelize, fichiers, lectureOperations);
+  const litiges = new ServiceLitiges(sequelize, fichiers, notifications, audit);
 
   return {
     env,
@@ -133,6 +138,10 @@ export function creerContexte(env: Env, journal: Journal, remplacements: Remplac
     lectureOperations,
     tickets,
     support: new ServiceSupport(sequelize, tickets, fichiers, notifications, audit),
+    litiges,
+    lectureLitiges: new ServiceLectureLitiges(sequelize),
+    remboursements: new ServiceRemboursements(sequelize, litiges, registre, notifications),
+    ajustements: new ServiceAjustements(sequelize, registre, notifications, audit),
     comptesMobileMoney,
     cotations,
     operations,

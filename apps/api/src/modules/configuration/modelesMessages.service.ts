@@ -21,6 +21,8 @@ const EXEMPLES: Record<string, string> = {
   heures: '48',
   invitant: 'Jonas Kabila',
   lien: 'https://congo-exchange.com/exemple',
+  litige: 'L-0231',
+  message: 'Votre second paiement vous est rendu.',
   minutes: '10',
   montant: '50,00',
   motif: 'photo illisible',
@@ -31,6 +33,7 @@ const EXEMPLES: Record<string, string> = {
   sujet: 'Achat en vérification',
   ticket: 'T-1042',
   txid: '3b1f8a6e92c4',
+  unite: 'USD',
 };
 
 /** Sans elles, le message ne sert plus à rien et bloque la connexion. */

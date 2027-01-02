@@ -1,8 +1,11 @@
-import { literal, Op, type Sequelize, type Transaction, type WhereOptions } from 'sequelize';
-import { MembreEquipe, MessageTicket, ReponseType, Ticket, Utilisateur } from '../../db/models';
+import { Op, type Sequelize, type Transaction, type WhereOptions } from 'sequelize';
+import { MessageTicket, ReponseType, Ticket, Utilisateur } from '../../db/models';
 import { ErreurMetier } from '../../lib/erreurs';
 import type { InfosRequete } from '../../lib/requete';
+import { echapperJokers } from '../../lib/sql';
 import type { ServiceAudit } from '../audit/audit.service';
+import { chercherDossiers } from '../clients/rechercheDossiers';
+import { lireMembres } from '../equipe/nomsMembres';
 import type { ServiceFichiers } from '../fichiers/fichiers.service';
 import type { ServiceNotifications } from '../notifications/notifications.service';
 import type { FiltresSupport, Reponse } from './support.schema';
@@ -151,27 +154,8 @@ export class ServiceSupport {
   }
 
   private rechercher(recherche: string): WhereOptions {
-    const debut = this.sequelize.escape(`${echapper(recherche)}%`);
-    const partout = `%${echapper(recherche)}%`;
-    return {
-      [Op.or]: [
-        { reference: recherche.toUpperCase() },
-        { sujet: { [Op.like]: partout } },
-        {
-          idUtilisateur: {
-            [Op.in]: literal(
-              `(SELECT u.idUtilisateur FROM utilisateurs u
-                WHERE u.prenom LIKE ${debut} OR u.nom LIKE ${debut} OR CONCAT(u.prenom, ' ', u.nom) LIKE ${debut})`,
-            ),
-          },
-        },
-        {
-          idOperation: {
-            [Op.in]: literal(`(SELECT o.idOperation FROM operations o WHERE o.reference LIKE ${debut})`),
-          },
-        },
-      ],
-    };
+    const sujet = { sujet: { [Op.like]: `%${echapperJokers(recherche)}%` } };
+    return { [Op.or]: [sujet, ...chercherDossiers(this.sequelize, recherche)] };
   }
 
   private async assigner(ticket: Ticket, auteur: Auteur, transaction: Transaction): Promise<void> {
@@ -221,12 +205,4 @@ export class ServiceSupport {
       };
     });
   }
-}
-
-/** Les jokers saisis dans une recherche sont des caractères comme les autres. */
-const echapper = (texte: string) => texte.replace(/[\\%_]/g, '\\$&');
-
-async function lireMembres(ids: (string | null)[]) {
-  const membres = await MembreEquipe.findAll({ where: { idMembre: ids.filter((id) => id !== null) } });
-  return new Map(membres.map(({ idMembre, nomComplet }) => [idMembre, { idMembre, nom: nomComplet }]));
 }

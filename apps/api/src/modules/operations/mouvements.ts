@@ -102,3 +102,28 @@ export function mouvementRetrait(r: Client & { montantTotal: string; montantFrai
     credit({ type: 'revenusFrais', idCrypto }, montantFrais),
   ]);
 }
+
+/**
+ * L'argent reçu en trop n'était rattaché à aucune opération : il entre dans le registre, puis en ressort vers le
+ * client. Les soldes ne changent pas, mais les deux mouvements restent visibles.
+ */
+export function mouvementRemboursement(
+  montant: string,
+  origine: { codeDevise: string; idCompteMarchand: string } | { idCrypto: string },
+): LigneRegistre[] {
+  const fonds: RefCompte =
+    'idCrypto' in origine ? reserve(origine.idCrypto) : { type: 'reserveMobileMoney', ...origine };
+  const attente: RefCompte =
+    'idCrypto' in origine
+      ? { type: 'attente', idCrypto: origine.idCrypto }
+      : { type: 'attente', codeDevise: origine.codeDevise };
+  return [debit(fonds, montant), credit(attente, montant), debit(attente, montant), credit(fonds, montant)];
+}
+
+/** Correction décidée par l'équipe : la plateforme cède ou reprend les cryptos. */
+export function mouvementAjustement(a: Client & { sens: 'credit' | 'debit'; montant: string }): LigneRegistre[] {
+  const { idCrypto, montant } = a;
+  return a.sens === 'credit'
+    ? [debit(position(idCrypto), montant), credit(disponible(a), montant)]
+    : [debit(disponible(a), montant), credit(position(idCrypto), montant)];
+}
