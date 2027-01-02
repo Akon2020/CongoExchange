@@ -341,7 +341,7 @@ Français par défaut, anglais disponible. Aucun texte en dur dans les composant
 
 - Schéma : `docs/base-de-donnees/congo-exchange-base-de-donnees.sql` (MySQL 8, InnoDB, `utf8mb4_unicode_ci`, base `congoExchange`).
 - Description table par table : `docs/base-de-donnees/congo-exchange-base-de-donnees.docx`.
-- Contenu : 83 tables, 17 domaines, 792 colonnes, 151 clés étrangères, 6 déclencheurs d'ajout seul, 2 vues, données de référence.
+- Contenu : 83 tables, 17 domaines, 796 colonnes, 151 clés étrangères, 6 déclencheurs d'ajout seul, 2 vues, données de référence.
 - La première migration Sequelize doit reproduire exactement ce schéma ; les évolutions suivantes passent par des migrations réversibles, et ce document SQL est mis à jour en même temps.
 
 ### 8.2 Domaines
@@ -554,7 +554,7 @@ Seuils : 100 % des fonctions d'argent, de registre et de transition de statut ; 
 | Production | Clients | Base de production | `api.congo-exchange.com`, `congo-exchange.com` |
 
 - Chaque application a son `.env.example` versionné et ses fichiers `.env` non versionnés.
-- API : en place : `NODE_ENV`, `PORT`, `BD_HOTE`, `BD_PORT`, `BD_NOM`, `BD_UTILISATEUR`, `BD_MOT_DE_PASSE`, `BD_MIGRATION_*` (compte des migrations, facultatif), `CORS_ORIGINES`, `PROXYS_DE_CONFIANCE`, `LIMITE_REQUETES_PAR_MINUTE`, `LIMITE_AUTHENTIFICATION_PAR_MINUTE`, `JWT_SECRET_ACCES`, `JWT_SECRET_RAFRAICHISSEMENT`, `CLE_CHIFFREMENT`, `URL_WEB`, `COOKIES_DOMAINE`, `SMTP_*` (obligatoires en production), `COURS_FOURNISSEUR` et `COURS_CLE_API` (facultatives : sans elles, aucun cours n'est relevé), `STOCKAGE_DOSSIER` (obligatoire en production, hors de `public_html`), `NIVEAU_JOURNAL` ; ajoutées avec leur module : `SMS_*`, `TRON_*`, `EXPO_PUSH_*`. Variables validées au démarrage ; l'API refuse de démarrer si l'une manque.
+- API : en place : `NODE_ENV`, `PORT`, `BD_HOTE`, `BD_PORT`, `BD_NOM`, `BD_UTILISATEUR`, `BD_MOT_DE_PASSE`, `BD_MIGRATION_*` (compte des migrations, facultatif), `CORS_ORIGINES`, `PROXYS_DE_CONFIANCE`, `LIMITE_REQUETES_PAR_MINUTE`, `LIMITE_AUTHENTIFICATION_PAR_MINUTE`, `JWT_SECRET_ACCES`, `JWT_SECRET_RAFRAICHISSEMENT`, `CLE_CHIFFREMENT`, `URL_WEB`, `COOKIES_DOMAINE`, `SMTP_*` (obligatoires en production), `COURS_FOURNISSEUR` et `COURS_CLE_API` (facultatives : sans elles, aucun cours n'est relevé), `EXPO_PUSH_ACTIF` et `EXPO_PUSH_JETON` (facultatives : sans elles, aucune notification n'est envoyée aux téléphones), `STOCKAGE_DOSSIER` (obligatoire en production, hors de `public_html`), `NIVEAU_JOURNAL` ; ajoutées avec leur module : `SMS_*`, `TRON_*`. Variables validées au démarrage ; l'API refuse de démarrer si l'une manque.
 - Web : en place : `API_URL` (serveur), `NEXT_PUBLIC_URL_SITE`, `NEXT_PUBLIC_ENVIRONNEMENT`, `NEXT_PUBLIC_API_URL` (navigateur, figée au build), `GALERIE_COMPOSANTS` (hors production). En production, l'API doit définir `COOKIES_DOMAINE` au domaine parent du site et de l'API.
 - Mobile : `EXPO_PUBLIC_API_URL`, `EXPO_PUBLIC_ENVIRONNEMENT` (`local`, `preproduction`, `production`) ; profils EAS `development`, `preview`, `production`. Aucun secret dans l'application.
 - Sur cPanel, les variables de production se saisissent dans « Setup Node.js App », jamais dans un fichier du dossier public.
@@ -632,7 +632,7 @@ docs: met à jour la feuille de route
 
 ## 17. État actuel du développement
 
-Au 2 janvier 2027, la conception est terminée, les socles de l'API, du web et du mobile sont en place, et la phase 2 (comptes, équipe, permissions, audit) est écrite pour l'API, le web et le mobile. La phase 3 (configuration et référentiels) est écrite pour les trois applications, de même que la phase 4 (cours, marchés, registre et portefeuille), sauf les adresses de dépôt. La phase 5 (vérification d'identité et fichiers) est écrite pour les trois applications. La phase 6 (opérations) est écrite pour les trois applications, sauf les dépôts. Le mobile a été essayé sur un téléphone Android, pas encore sur iOS.
+Au 2 janvier 2027, la conception est terminée, les socles de l'API, du web et du mobile sont en place, et la phase 2 (comptes, équipe, permissions, audit) est écrite pour l'API, le web et le mobile. La phase 3 (configuration et référentiels) est écrite pour les trois applications, de même que la phase 4 (cours, marchés, registre et portefeuille), sauf les adresses de dépôt. La phase 5 (vérification d'identité et fichiers) est écrite pour les trois applications. La phase 6 (opérations) est écrite pour les trois applications, sauf les dépôts. La phase 7 est commencée : l'API des notifications et des envois est écrite. Le mobile a été essayé sur un téléphone Android, pas encore sur iOS.
 
 | Élément | État | Emplacement |
 | --- | --- | --- |
@@ -642,7 +642,7 @@ Au 2 janvier 2027, la conception est terminée, les socles de l'API, du web et d
 | Maquettes mobiles | 107 écrans, clair et sombre | `docs/design/03-ecrans-mobile` |
 | Maquettes web | 116 écrans, 3 formats, 2 thèmes | `docs/design/04-ecrans-web` |
 | Base de données v1.0 | Schéma chargé et testé sur MySQL 8.0 dans un environnement de test, pas encore en production | `docs/base-de-donnees` |
-| `apps/api` | Socle de la phase 1.1, phase 2 (CI réussie sur Node.js 22 et 24), phase 3, phase 4 (sans les adresses de dépôt, D6), phase 5 et phase 6 (sans les dépôts, D6) | `apps/api` |
+| `apps/api` | Socle de la phase 1.1, phase 2 (CI réussie sur Node.js 22 et 24), phase 3, phase 4 (sans les adresses de dépôt, D6), phase 5, phase 6 (sans les dépôts, D6) et notifications de la phase 7 | `apps/api` |
 | `apps/web` | Socle de la phase 1.2, écrans de la phase 2 (CI réussie sur Node.js 22 et 24), de la phase 3, de la phase 4, de la phase 5 et de la phase 6 (sans les dépôts, D6) | `apps/web` |
 | `apps/mobile` | Socle de la phase 1.3, écrans de la phase 2 (CI réussie sur Node.js 24, essayés sur un téléphone Android), de la phase 3, de la phase 4, de la phase 5 et de la phase 6 (sans les dépôts, D6) ; restent le build et l'essai iOS | `apps/mobile` |
 | Déploiement, configuration cPanel | Non commencés | |
@@ -668,6 +668,8 @@ La phase 4 de l'API est implémentée et testée, sauf les adresses de dépôt :
 La phase 5 de l'API est implémentée et testée : fichiers chiffrés dans un dossier privé, envoi des photos, demande de vérification, file et examen par l'équipe, décision qui change le niveau et prévient le client par email ; liste et fiche des clients, suspension, notes internes. La relance des vérifications incomplètes, l'export des clients et le message envoyé depuis la fiche viennent avec la phase 7.
 
 La phase 6 de l'API est implémentée et testée, sauf les dépôts : cotations, comptes Mobile Money, achat, vente, conversion, envoi entre clients et retrait avec code ; clé d'idempotence, plafonds, expiration, écritures du registre ; pour l'équipe, file de validation avec contrôles et preuves, double validation des retraits, contrôle des envois bloqués. Sans fournisseur du réseau Tron (D6), l'équipe vérifie les confirmations et saisit le TXID.
+
+La phase 7 de l'API est commencée : centre de notifications et préférences du client, annonces de chaque étape dans sa langue, notifications des téléphones par Expo Push (éteintes tant que `EXPO_PUSH_ACTIF` n'est pas réglé), file d'envoi chiffrée, relancée par cron et visible par l'équipe. Une nouvelle annonce s'ajoute dans `apps/api/src/modules/notifications/evenements.ts`, avec ses modèles de messages.
 
 Côté web, les écrans de la phase 2 utilisent cette API : inscription, connexion, mot de passe oublié, profil et sécurité du client (mot de passe, appareils, application d'authentification, codes de secours) ; connexion et invitation de l'équipe, menu selon les permissions, équipe et rôles, « Mon profil », journal d'audit et son détail.
 
@@ -719,7 +721,7 @@ Le détail, l'ordre et les dépendances sont dans la section 20.
 | Achat et vente | Fait | Fait | Fait | Fait, à essayer sur un téléphone |
 | Conversion et envoi | Fait | Fait | Fait | Fait, à essayer sur un téléphone |
 | Dépôt et retrait | Retrait fait, dépôt à faire (D6) | Retrait fait, dépôt à faire (D6) | Retrait fait, dépôt à faire (D6) | Retrait fait, à essayer sur un téléphone ; dépôt à faire (D6) |
-| Notifications | À faire | À faire | À faire | À faire |
+| Notifications | Fait (SMS à faire, D6) | À faire | À faire | À faire |
 | Parrainage | À faire | À faire | À faire | À faire |
 | Support, litiges, remboursements | À faire | À faire | À faire | À faire |
 | Rapprochement et rapports | À faire | | À faire | |
@@ -856,6 +858,8 @@ Chaque phase indique l'application concernée, ses dépendances et ses critères
 | D17 | Frais de dépôt | La maquette « Taux et frais » montre un frais de dépôt, sans paramètre dans la base ; affiché « À définir » en attendant : gratuit, ou nouveau paramètre | Phase 6 |
 | D18 | Conservation des pièces d'identité | Durée légale à fixer par pays, après une décision ou la fermeture du compte ; en attendant, les images d'une demande sont gardées sans limite | Phase 10 |
 | D19 | Niveau de risque d'un client | La fiche client des maquettes affiche un risque (« Faible »), sans règle de calcul connue ; absent de l'API en attendant | Phase 9 |
+| D20 | Relances des messages | Valeurs estimées : nouvel essai après 1, 5, 30 puis 120 minutes ; un code n'est plus renvoyé après 3 minutes, une invitation après 3 heures ; un message abandonné reste relançable 7 jours | Phase 11 |
+| D21 | Catégories de notifications | La maquette mobile propose « Cours des cryptos » et « Lettre d'information », absentes de la base et de la maquette web ; non proposées en attendant | Phase 7 |
 
 ---
 
@@ -923,3 +927,6 @@ Chaque phase indique l'application concernée, ses dépendances et ses critères
 | 02/01/2027 | Web : un ordre se traite après une prise en charge ; le numéro complet du client n'est montré qu'au membre qui en est responsable. |
 | 02/01/2027 | Mobile : une opération en cours est relue toutes les 30 secondes ; la confirmation d'une demande s'affiche une fois, puis laisse place au suivi. |
 | 02/01/2027 | Mobile : « Envoyer » va à un autre client par son email, « Retirer » va vers une adresse crypto ; le transfert vers un compte Mobile Money étranger des maquettes n'est pas proposé. |
+| 02/01/2027 | API : le texte d'un message en attente est gardé chiffré, puis effacé dès l'envoi ; un code arrivé trop tard n'est jamais renvoyé. |
+| 02/01/2027 | API : les annonces d'opérations dans l'application et les alertes de sécurité ne peuvent pas être coupées ; les annonces commerciales sont coupées par défaut. |
+| 02/01/2027 | API : une notification de téléphone part seulement vers un appareil dont la session est ouverte ; un jeton ne sert qu'à un compte. |

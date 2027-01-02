@@ -410,6 +410,8 @@ Choix à confirmer :
 | Double soumission | Un double clic sur « Confirmer » n'envoie qu'une demande et ne crée qu'un ordre ; le bouton reste bloqué jusqu'à l'ouverture du suivi |
 | Interface | Comparée aux maquettes en clair, à 1440, 768 et 390 |
 
+La CI (`.github/workflows/web.yml`) réussit sur GitHub avec Node.js 22 et 24 (commit `05702e7`).
+
 Écrans du client : acheter, vendre, convertir, envoyer, retirer, suivi de chaque opération (paiement à déclarer, preuve, compte à rebours, code d'un retrait, annulation), comptes Mobile Money dans le profil. Dans le back-office : file de validation avec filtres, détail et traitement d'un ordre, retraits et transferts. Le menu compte ce qui attend une action.
 
 Le montant affiché est recalculé par l'API à chaque saisie puis chaque minute ; si le cours change avant la confirmation, l'opération est refusée et le nouveau montant est montré. Après une coupure, le nouvel essai garde la même clé d'idempotence.
@@ -455,6 +457,35 @@ Non vérifié : tout ce qui précède sur un téléphone. Le QR code affiché de
 - Pas de logo au centre du QR code, pas de « Télécharger le reçu » (à faire).
 - Les comptes Mobile Money, le lecteur de QR code et le message de l'équipe n'ont pas de maquette : ils reprennent les composants existants.
 
+La CI (`.github/workflows/mobile.yml`) réussit sur GitHub avec Node.js 24 (commit `e59a892`).
+
+### Notifications et envois, côté API (phase 7)
+
+| Élément | Vérification exécutée le 2 janvier 2027 |
+| --- | --- |
+| `npm run lint`, `npm run typecheck`, `npm run docs:check`, `npm run build` | Réussis |
+| Tests | 356 réussis (139 unitaires, 217 d'intégration) sur MySQL 8.0 : préférences, langues, pagination, panne du courrier, relance, abandon, téléphone désinstallé |
+| Relances | Un email en échec est renvoyé au passage suivant de la tâche ; après 5 essais, il est abandonné et visible dans la file ; un code arrivé trop tard n'est jamais renvoyé |
+| Confidentialité | Le texte d'un message en file est chiffré, puis effacé dès l'envoi ; un client ne voit ni ne modifie les notifications d'un autre |
+| Migration | Structure et données identiques au SQL de référence ; montée, descente et remontée réussies |
+
+Routes du client : `/v1/notifications` (liste, nombre de non lues, lecture, préférences, téléphone relié). Routes de l'équipe : `/v1/files-messages` (état des files et relance des échecs, permissions de supervision). La tâche `messages.relancer` passe chaque minute.
+
+Événements annoncés : achat payé en vérification, achat, vente, envoi et retrait terminés, envoi reçu, opération refusée ou expirée, précision demandée, nouvelle connexion, mot de passe modifié, décision sur l'identité. Chaque texte se modifie dans les modèles de messages, en français et en anglais.
+
+Choix à confirmer :
+
+- Un client ne peut pas couper les notifications de ses opérations dans l'application, ni les alertes de sécurité dans l'application et par email. Les codes partent toujours par email.
+- Attentes entre les essais : 1, 5, 30 puis 120 minutes ; un message abandonné reste relançable 7 jours, puis son texte est effacé (D20).
+- Les notifications des téléphones passent par Expo Push, éteint tant que `EXPO_PUSH_ACTIF` n'est pas réglé (D6) ; aucun envoi réel n'a été essayé.
+
+Écarts avec les maquettes et reste à faire :
+
+- La colonne SMS des préférences reste indisponible, faute de fournisseur (D6).
+- La maquette mobile propose « Cours des cryptos » et « Lettre d'information », qui n'ont pas de catégorie dans la base (D21).
+- La ville d'une nouvelle connexion n'est pas connue, faute de géolocalisation.
+- Expo confirme la prise en charge d'une notification, pas sa réception : ses reçus ne sont pas encore lus.
+
 ### Éléments techniques configurés
 
 - Dépôt Git initialisé, branche `develop`, distant `https://github.com/Akon2020/CongoExchange.git`.
@@ -484,7 +515,7 @@ Les chemins cités dans `docs/design/INDEX.md`, `docs/design/04-ecrans-web/INDEX
 
 ### Problèmes encore présents
 
-- La documentation Word de la base ne décrit pas encore les ajouts des phases 2 à 6 (table `verrous`, colonnes de sécurité, 8 paramètres, colonnes de `modificationsParametres`, de `coursCrypto`, de `cryptomonnaies` et de `verificationsIdentite`) ; le schéma SQL est à jour.
+- La documentation Word de la base ne décrit pas encore les ajouts des phases 2 à 7 (table `verrous`, colonnes de sécurité, 8 paramètres, colonnes de `modificationsParametres`, de `coursCrypto`, de `cryptomonnaies`, de `verificationsIdentite`, de `envoisMessages` et de `notifications`) ; le schéma SQL est à jour.
 - Aucun serveur d'envoi d'emails n'est choisi (D16) : en développement, les emails sont écrits dans `apps/api/tmp/courriels`.
 - Maquettes au format Android uniquement ; adaptations iOS à définir (D9).
 - `npm audit` signale 7 vulnérabilités modérées dans les dépendances de Sequelize 6 et sequelize-cli (`uuid`, `minimatch`) ; la seule correction proposée est un retour à d'anciennes versions.
@@ -497,6 +528,8 @@ Les chemins cités dans `docs/design/INDEX.md`, `docs/design/04-ecrans-web/INDEX
 ---
 
 ## B. Travail en cours
+
+Phase 7 (notifications, support, litiges et rapprochement) : l'API des notifications et des envois est écrite et testée ; restent, côté API, les tickets, les litiges, remboursements et ajustements, puis le rapprochement ; ensuite les écrans web et mobile.
 
 Phase 6 (opérations) : l'API, le web et le mobile sont écrits et testés, sauf les dépôts (D6) ; restent l'essai du mobile sur un téléphone et la validation des écarts avec les maquettes.
 
@@ -569,6 +602,16 @@ API et web en place. Pour terminer le mobile (1.3) :
 | Confirmer le stockage des fichiers (D5) | Retour du propriétaire, informations de l'hébergeur | Dossier privé et sauvegardé, ou stockage objet |
 | Fixer la conservation des pièces (D18) et la règle de risque (D19) | Retour du propriétaire et du service juridique | Valeurs inscrites dans les paramètres |
 
+### Phase 7 : notifications, support, litiges et rapprochement
+
+| Tâche | Prérequis | Résultat attendu |
+| --- | --- | --- |
+| API des tickets d'assistance | Notifications (fait) | Un client ouvre un ticket, l'équipe répond, le client est prévenu |
+| API des litiges, remboursements et ajustements | Tickets | Un remboursement n'est exécuté qu'après validation par Finance |
+| API du rapprochement | Litiges | Une journée ne se clôture qu'avec tous les écarts expliqués |
+| Écrans web et mobile | API de la phase 7 | Écrans conformes aux maquettes |
+| Essayer les notifications des téléphones | Décision D6, nouveau build Android | Notification reçue sur un téléphone |
+
 ### Phase 6 : opérations
 
 | Tâche | Prérequis | Résultat attendu |
@@ -616,3 +659,4 @@ API et web en place. Pour terminer le mobile (1.3) :
 | 28/12/2026 | API de la phase 6 : cotations, comptes Mobile Money, achat, vente, conversion, envoi, retrait, file de validation, double validation des retraits, contrôle des envois. |
 | 02/01/2027 | Web de la phase 6 : achat, vente, conversion, envoi, retrait, suivi et comptes Mobile Money ; file de validation, retraits et transferts du back-office. |
 | 02/01/2027 | Mobile de la phase 6 : achat, vente, conversion, envoi, retrait, suivi, lecture d'adresse par QR code et comptes Mobile Money. |
+| 02/01/2027 | API de la phase 7, première partie : centre de notifications, préférences, notifications des téléphones, file d'envoi chiffrée avec relances. |
