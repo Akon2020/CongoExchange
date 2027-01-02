@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { lirePrecision, listerEtapes } from '@/components/client/operations/etapes';
-import type { DetailOperation } from '@/lib/api/services';
+import { listerEtapesOrdre } from '@/components/admin/operations/etapesOrdre';
+import type { DetailOperation, Ordre } from '@/lib/api/services';
 import { ressembleAdresse } from '@/lib/adresses';
 import { estSuperieur } from '@/lib/format';
 
@@ -8,6 +9,10 @@ type Etape = DetailOperation['etapes'][number];
 const etape = (statut: Etape['statut'], complement: Partial<Etape> = {}): Etape => ({
   ...{ statut, auteur: 'client', commentaire: null, date: '2026-12-28T09:00:00.000Z' },
   ...complement,
+});
+const etapeEquipe = (statut: Etape['statut'], membre: string | null = null): Ordre['etapes'][number] => ({
+  ...etape(statut, { auteur: membre ? 'membre' : 'client' }),
+  membre,
 });
 const lister = (type: DetailOperation['type'], statut: Etape['statut'], ...etapes: Etape[]) =>
   listerEtapes({ type, statut, etapes }).map((e) => `${e.statut}:${e.etat}`);
@@ -59,5 +64,35 @@ describe('saisie', () => {
     expect(ressembleAdresse('TRC20', 'TQn9Y2khEsLJW1ChVWFMSMeRDow5Kx7LpD')).toBe(true);
     expect(ressembleAdresse('TRC20', '0x52908400098527886E0F7030069857D2E4169EE7')).toBe(false);
     expect(ressembleAdresse('BEP20', '0x52908400098527886E0F7030069857D2E4169EE7')).toBe(true);
+  });
+});
+
+describe("historique d'un ordre vu par l'équipe", () => {
+  const responsable = { idMembre: '1', nom: 'Jonas K.' };
+  const base = [etapeEquipe('initie'), etapeEquipe('enAttentePaiement'), etapeEquipe('paiementDeclare')];
+
+  it('nomme le responsable, garde les messages et annonce la suite', () => {
+    const etapes = [
+      ...base,
+      etapeEquipe('enVerification', 'Grâce M.'),
+      { ...etapeEquipe('enVerification', 'Jonas K.'), commentaire: 'Capture floue.' },
+    ];
+    const lignes = listerEtapesOrdre({ statut: 'enVerification', etapes, assigneA: responsable });
+    expect(lignes.map(({ cle, etat }) => `${cle}:${etat}`)).toEqual([
+      'initie:faite',
+      'paiementDeclare:faite',
+      'assigne:faite',
+      'precision:enCours',
+      'validation:aVenir',
+      'fin:aVenir',
+    ]);
+    expect(lignes[2]?.membre).toBe('Jonas K.');
+    expect(lignes[3]?.commentaire).toBe('Capture floue.');
+  });
+
+  it("s'arrête à un rejet", () => {
+    const etapes = [...base, etapeEquipe('enVerification', 'Jonas K.'), etapeEquipe('echoue', 'Jonas K.')];
+    const lignes = listerEtapesOrdre({ statut: 'echoue', etapes, assigneA: responsable });
+    expect(lignes.at(-1)).toMatchObject({ cle: 'echoue', etat: 'echec' });
   });
 });

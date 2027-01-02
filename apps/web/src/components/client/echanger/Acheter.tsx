@@ -138,13 +138,17 @@ export function Acheter() {
           {alerte}
           <Actions>
             <Bouton
-              chargement={creation.isPending}
+              chargement={creation.isPending || creation.isSuccess}
               disabled={!cotation || (externe !== undefined && !adresseVerifiee)}
               onClick={payer}
             >
               {t('acheter.confirmer')}
             </Bouton>
-            <Bouton variante="contour" disabled={creation.isPending} onClick={() => setConfirmation(false)}>
+            <Bouton
+              variante="contour"
+              disabled={creation.isPending || creation.isSuccess}
+              onClick={() => setConfirmation(false)}
+            >
               {t('modifier')}
             </Bouton>
           </Actions>

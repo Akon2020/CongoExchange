@@ -95,6 +95,11 @@ function Formulaire({ choix, parametres }: Props) {
     if (operation.statut === 'initie') setAConfirmer(operation);
     else voir(operation);
   });
+  /** Retrait annulé : le formulaire peut en créer un autre. */
+  const reprendre = () => {
+    setAConfirmer(undefined);
+    creation.reset();
+  };
   const { cotation } = cote;
   const textes = ecrire(cotation);
   const estAdresseRefusee = champRefuse(creation.error, 'adresse');
@@ -163,7 +168,7 @@ function Formulaire({ choix, parametres }: Props) {
           )}
           {autreErreur && <Bandeau ton="erreur">{messageErreur(autreErreur)}</Bandeau>}
           <Bouton
-            chargement={creation.isPending}
+            chargement={creation.isPending || creation.isSuccess}
             disabled={!cotation || depasse || solde === undefined || !ressembleAdresse(reseau.code, adresse)}
             onClick={retirer}
           >
@@ -177,9 +182,7 @@ function Formulaire({ choix, parametres }: Props) {
         surFermeture={() => aConfirmer && voir(aConfirmer)}
         titre={t('retirer.confirmer')}
       >
-        {aConfirmer && (
-          <CodeRetrait operation={aConfirmer} surConfirmation={voir} surAnnulation={() => setAConfirmer(undefined)} />
-        )}
+        {aConfirmer && <CodeRetrait operation={aConfirmer} surConfirmation={voir} surAnnulation={reprendre} />}
       </Feuille>
     </>
   );

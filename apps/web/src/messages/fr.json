@@ -677,7 +677,7 @@
       "etape": "Étape {etape} sur {total}",
       "sens": "Acheter ou vendre",
       "max": "Max",
-      "toutUtiliser": "Utiliser tout le solde disponible",
+      "toutUtiliser": "Max : utiliser tout le solde disponible",
       "montantIllisible": "Saisissez un montant valide.",
       "soldeInsuffisant": "Votre solde disponible est insuffisant.",
       "tropDeDecimales": "Montant invalide : trop de chiffres après la virgule.",
@@ -951,7 +951,10 @@
       "audit": "Journal d'audit",
       "monProfil": "Mon profil",
       "aApprouver": "{nombre, plural, one {# demande à approuver} other {# demandes à approuver}}",
-      "aVerifier": "{nombre, plural, one {# identité à vérifier} other {# identités à vérifier}}"
+      "aVerifier": "{nombre, plural, one {# identité à vérifier} other {# identités à vérifier}}",
+      "ordresATraiter": "{nombre, plural, one {# ordre à traiter} other {# ordres à traiter}}",
+      "retraitsATraiter": "{nombre, plural, one {# retrait à traiter} other {# retraits à traiter}}",
+      "envoisBloques": "{nombre, plural, one {# envoi bloqué} other {# envois bloqués}}"
     },
     "acces": {
       "etiquette": "Back-office",
@@ -1189,8 +1192,6 @@
       "objectif": "Objectif : {heures} h ouvrées",
       "validees": "Validées aujourd'hui",
       "refusees": "Refusées aujourd'hui",
-      "minutes": "{nombre} min",
-      "heures": "{nombre} h",
       "colonnes": {
         "client": "Client",
         "document": "Document",
@@ -1204,7 +1205,6 @@
       "retour": "Retour aux vérifications",
       "voirClient": "Voir la fiche du client",
       "agrandir": "Cliquez sur une image pour l'agrandir.",
-      "agrandirImage": "Agrandir : {nom}",
       "nomDeclare": "Nom déclaré",
       "nomProfil": "Nom du profil",
       "typeDocument": "Type de document",
@@ -1351,6 +1351,307 @@
         "ajouter": "Ajouter une note interne",
         "aide": "Jamais montrée au client.",
         "enregistrer": "Enregistrer la note"
+      }
+    },
+    "durees": {
+      "attente": "Attente",
+      "minutes": "{nombre} min",
+      "heures": "{nombre} h"
+    },
+    "images": {
+      "agrandir": "Agrandir : {nom}"
+    },
+    "operations": {
+      "compte": "{nom} · {nombre}",
+      "retirerRecherche": "Retirer la recherche {recherche}",
+      "rechercheCourte": "Saisissez au moins deux caractères pour chercher.",
+      "effacer": "Effacer les filtres",
+      "frais": "Frais ({pourcentage})",
+      "reseau": "Réseau",
+      "adresse": "Adresse",
+      "transaction": "TXID",
+      "portefeuille": "Portefeuille Congo Exchange",
+      "nouvelOnglet": "(nouvel onglet)",
+      "copierAdresse": "Copier l'adresse",
+      "copierMontant": "Copier le montant",
+      "txidEnvoi": "TXID de l'envoi",
+      "txidInvalide": "Ce TXID n'a pas la forme attendue.",
+      "rejeter": "Rejeter",
+      "refuser": "Refuser",
+      "client": {
+        "titre": "Client",
+        "fiche": "Fiche",
+        "ouvrirFiche": "Fiche de {nom}",
+        "depuis": "Client depuis {date}",
+        "identite": "Identité",
+        "verifiee": "Vérifiée",
+        "nonVerifiee": "Non vérifiée",
+        "identiteVerifiee": "Identité vérifiée",
+        "identiteNonVerifiee": "Identité non vérifiée",
+        "termines": "Ordres terminés",
+        "annules": "Ordres annulés",
+        "volume": "Volume total"
+      },
+      "rejet": {
+        "motif": "Motif",
+        "motifs": {
+          "paiementNonRecu": "Paiement non reçu",
+          "montantDifferent": "Montant différent du montant attendu",
+          "numeroDifferent": "Numéro payeur différent",
+          "preuveIllisible": "Preuve illisible ou falsifiée",
+          "cryptosNonRecues": "Cryptos non reçues",
+          "nomDifferent": "Nom du compte différent du profil",
+          "adresseRefusee": "Adresse refusée",
+          "autre": "Autre motif"
+        },
+        "motifRequis": "Choisissez un motif.",
+        "message": "Message au client",
+        "messageExemple": "Exemple : nous avons reçu 50,00 USD au lieu de 52,50 USD.",
+        "messageRequis": "Expliquez ce motif au client, en 3 caractères au moins.",
+        "messageCourt": "Écrivez 3 caractères au moins, ou laissez vide.",
+        "consequence": "Le client sera prévenu avec le motif choisi. Cette action est enregistrée.",
+        "confirmer": "Confirmer le rejet"
+      },
+      "ordres": {
+        "detail": "Détail d'un ordre",
+        "titre": "Ordre {reference}",
+        "retour": "Retour à la file",
+        "vues": {
+          "aTraiter": "À traiter",
+          "aMoi": "Assignés à moi",
+          "enRetard": "En retard",
+          "traites": "Traités aujourd'hui"
+        },
+        "types": {
+          "achat": "Achat",
+          "vente": "Vente"
+        },
+        "description": {
+          "achat": "Achat de {montant}",
+          "vente": "Vente de {montant}"
+        },
+        "creation": "Ordre {reference} · créé le {date}",
+        "tousTypes": "Tous les types",
+        "tousMoyens": "Tous les moyens",
+        "actualisation": "Actualisation auto",
+        "actualisationArretee": "Actualisation arrêtée",
+        "colonnes": {
+          "ordre": "Ordre",
+          "client": "Client",
+          "type": "Type",
+          "crypto": "Crypto",
+          "montant": "Montant",
+          "moyen": "Moyen",
+          "etape": "Étape",
+          "attente": "Attente",
+          "ouvrir": "Ouvrir"
+        },
+        "delaiCible": "Délai cible : {minutes} min",
+        "delaiMoyen": "Délai moyen",
+        "aucunDelai": "Aucun",
+        "minutes": "{minutes} min",
+        "ecart": "{ecart} min par rapport à hier",
+        "vide": {
+          "titre": "Tout est traité",
+          "texte": "Aucun ordre en attente. Les nouveaux ordres apparaîtront ici automatiquement.",
+          "action": "Voir les ordres traités aujourd'hui"
+        },
+        "aucunTraite": {
+          "titre": "Aucun ordre traité aujourd'hui",
+          "texte": "Les ordres terminés ou rejetés dans la journée apparaissent ici."
+        },
+        "aucun": {
+          "titre": "Aucun ordre trouvé",
+          "texte": "Cherchez une référence, un client, un TXID ou un identifiant de paiement, ou retirez les filtres."
+        },
+        "cryptosRecues": "{symbole} reçus",
+        "cryptosDeclarees": "{symbole} déclarés",
+        "doublons": "Le même paiement est déclaré dans un autre ordre :",
+        "montantARecevoir": "Montant à recevoir",
+        "cours": "Cours appliqué",
+        "cryptoAEnvoyer": "Crypto à envoyer",
+        "origine": "Origine",
+        "nonDeclare": "Non déclaré",
+        "montantRecu": "Montant reçu",
+        "montantAttendu": "Montant attendu",
+        "confirmations": "Confirmations",
+        "confirmationsSur": "{nombre} sur {requises}",
+        "preuve": "Preuve de paiement déclarée",
+        "paiementFait": "Paiement fait au client",
+        "envoyeeLe": "Envoyée le {date}",
+        "sansPreuve": "Aucune capture envoyée",
+        "preuveReservee": "Capture réservée aux agents de validation",
+        "idTransaction": "ID de transaction",
+        "numeroPayeur": "Numéro payeur",
+        "numeroPaye": "Numéro payé",
+        "titulaire": "Titulaire",
+        "compteMarchand": "Compte marchand",
+        "historique": {
+          "titre": "Historique",
+          "creation": {
+            "achat": "Ordre créé",
+            "vente": "Vente créée"
+          },
+          "validation": {
+            "achat": "Validation",
+            "vente": "Paiement Mobile Money"
+          },
+          "assigne": "Assigné à {nom}",
+          "precision": "Précision demandée",
+          "cryptosDeclarees": "{symbole} déclarés",
+          "paiementEnvoye": "Paiement envoyé",
+          "credites": "{symbole} crédités",
+          "envoyes": "{symbole} envoyés",
+          "rejete": "Rejeté",
+          "preuveJointe": "preuve jointe",
+          "par": "par {nom}",
+          "parClient": "par le client"
+        },
+        "controles": "Contrôles",
+        "libre": "Prenez cet ordre en charge pour le contrôler. Un seul membre peut le traiter à la fois.",
+        "traitePar": "Cet ordre est traité par {nom}.",
+        "prendreEnCharge": "Prendre en charge",
+        "reprendre": "Reprendre l'ordre",
+        "repriseTexte": "Vérifiez avec {nom} que rien n'a déjà été payé ou envoyé. L'ordre vous sera assigné et ce changement sera enregistré.",
+        "demanderPrecision": "Demander une précision",
+        "envoyerPrecision": "Envoyer au client",
+        "messageClient": "Message au client",
+        "precisionExemple": "Exemple : la capture est floue, pouvez-vous la renvoyer ?",
+        "precisionTexte": "Le client recevra ce message par email et le verra dans le suivi de son ordre.",
+        "rejeter": "Rejeter",
+        "rejeterTitre": "Rejeter l'ordre {reference}",
+        "marquerPaye": "Marquer comme payé",
+        "marquerEnvoye": "Valider, {symbole} envoyés",
+        "crediter": "Valider et créditer les {symbole}",
+        "paiementAEffectuer": "Paiement à effectuer",
+        "envoiAEffectuer": "Envoi à effectuer",
+        "payerA": "Payer à",
+        "envoyerA": "Adresse de réception ({reseau})",
+        "montantExact": "Montant exact",
+        "copierNumero": "Copier le numéro",
+        "copierMontant": "Copier le montant",
+        "copierAdresse": "Copier l'adresse",
+        "idPaiementRecu": "ID du paiement reçu",
+        "idPaiementEffectue": "ID de la transaction Mobile Money",
+        "idExemple": "Ex. MP2606XXXXXX",
+        "idInvalide": "Cet identifiant n'a pas la forme attendue.",
+        "txidEnvoi": "TXID de l'envoi",
+        "txidReception": "TXID de la réception",
+        "txidInvalide": "Ce TXID n'a pas la forme attendue.",
+        "preuvePaiement": "Preuve du paiement",
+        "ajouterCapture": "Ajouter une capture",
+        "remplacerCapture": "Remplacer la capture",
+        "captureFacultative": "Facultatif"
+      },
+      "retraits": {
+        "regle": "Double validation : chaque retrait doit être approuvé par deux membres différents de l'équipe (Agent de validation puis Finance).",
+        "seuil": "Au-delà de {seuil}, un Super administrateur doit approuver (seuil réglable dans Règles et limites).",
+        "vues": {
+          "aApprouver": "À approuver",
+          "aEnvoyer": "À envoyer",
+          "traites": "Traités aujourd'hui"
+        },
+        "titres": {
+          "aApprouver": "Retraits à approuver",
+          "aEnvoyer": "Retraits à envoyer",
+          "traites": "Retraits traités aujourd'hui",
+          "tous": "Tous les retraits"
+        },
+        "vides": {
+          "aApprouver": {
+            "titre": "Aucun retrait à approuver",
+            "texte": "Les nouvelles demandes apparaissent ici, la plus ancienne en premier."
+          },
+          "aEnvoyer": {
+            "titre": "Aucun retrait à envoyer",
+            "texte": "Un retrait arrive ici après ses deux validations."
+          },
+          "traites": {
+            "titre": "Aucun retrait traité aujourd'hui",
+            "texte": "Les retraits envoyés ou rejetés dans la journée apparaissent ici."
+          },
+          "tous": {
+            "titre": "Aucun retrait",
+            "texte": "Les demandes de retrait apparaissent ici."
+          }
+        },
+        "aucun": {
+          "titre": "Aucun retrait trouvé",
+          "texte": "Cherchez une référence, un client ou un TXID."
+        },
+        "colonnes": {
+          "ordre": "Ordre",
+          "client": "Client",
+          "montant": "Montant",
+          "adresse": "Adresse",
+          "validations": "Validations",
+          "delai": "Attente",
+          "action": "Action"
+        },
+        "validationsSur": "{nombre} sur 2",
+        "actions": {
+          "valider": "Valider",
+          "envoyer": "Envoyer",
+          "voir": "Voir"
+        },
+        "titreDetail": "Retrait {reference}",
+        "valeur": "Valeur",
+        "aEnvoyer": "Montant à envoyer",
+        "demandeLe": "Demandé le",
+        "aucuneValidation": "Aucune",
+        "validationPar": "{nom}, le {date}",
+        "superAdmin": "Ce retrait dépasse le seuil : la seconde validation revient à un Super administrateur.",
+        "secondeRequise": "Vous avez donné la première validation. La seconde revient à une autre personne.",
+        "superAdminRequis": "Seul un Super administrateur peut donner la seconde validation.",
+        "premiereValidation": "Donner la première validation",
+        "secondeValidation": "Donner la seconde validation",
+        "txidAide": "Envoyez les cryptos depuis la réserve, puis collez le TXID.",
+        "confirmerEnvoi": "Confirmer l'envoi",
+        "rejetConsequence": "{montant} retourneront sur le solde du client, qui sera prévenu avec le motif choisi. Cette action est enregistrée."
+      },
+      "transferts": {
+        "volume": "Transferts du jour",
+        "nombre": "Nombre",
+        "frais": "Frais perçus",
+        "bloques": "Bloqués pour contrôle",
+        "auDela": "Au-delà de {seuil}",
+        "titre": "Transferts entre clients",
+        "vues": {
+          "tous": "Tous",
+          "bloques": "Bloqués"
+        },
+        "vides": {
+          "tous": {
+            "titre": "Aucun transfert",
+            "texte": "Les envois entre clients apparaissent ici."
+          },
+          "bloques": {
+            "titre": "Aucun transfert bloqué",
+            "texte": "Les envois au-delà du seuil de contrôle attendent ici une décision."
+          }
+        },
+        "aucun": {
+          "titre": "Aucun transfert trouvé",
+          "texte": "Cherchez une référence ou le nom de l'émetteur."
+        },
+        "colonnes": {
+          "ordre": "Ordre",
+          "emetteur": "Émetteur",
+          "destinataire": "Destinataire",
+          "montant": "Montant",
+          "frais": "Frais",
+          "date": "Date",
+          "statut": "Statut"
+        },
+        "deVers": "{emetteur} vers {destinataire}",
+        "bloque": "Bloqué : contrôle",
+        "seuilReglable": "Le seuil de contrôle des transferts ({seuil}) se règle dans Configuration, Règles et limites.",
+        "titreDetail": "Transfert {reference}",
+        "identiteDestinataire": "Identité du destinataire",
+        "totalDebite": "Total débité",
+        "message": "Message",
+        "debloquer": "Débloquer l'envoi",
+        "refusConsequence": "{montant} retourneront sur le solde de l'émetteur, qui sera prévenu avec votre message. Cette action est enregistrée."
       }
     }
   },

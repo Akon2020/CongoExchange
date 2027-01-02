@@ -16,13 +16,16 @@ interface Props<Image> {
   icone?: Icon;
   /** Image déjà reçue par l'API. */
   recue?: { nom: string; octets: number };
+  /** Une seule ligne, à côté d'un champ. */
+  compact?: boolean;
   envoyer: (image: File) => Promise<Image>;
   /** Appelée sans image quand un nouvel envoi commence. */
   surImage: (image: Image | undefined) => void;
 }
 
 /** Zone où choisir ou glisser une image, envoyée aussitôt à l'API. */
-export function DepotImage<Image>({ libelle, invite, icone = ImageIcon, recue, envoyer, surImage }: Props<Image>) {
+export function DepotImage<Image>(props: Props<Image>) {
+  const { libelle, invite, icone = ImageIcon, recue, compact = false, envoyer, surImage } = props;
   const t = useTranslations('client.identite.depot');
   const langue = useLocale();
   const messageErreur = useMessageErreur();
@@ -52,6 +55,8 @@ export function DepotImage<Image>({ libelle, invite, icone = ImageIcon, recue, e
     ? t('enCours')
     : (erreur ?? (recue ? t('recue', { nom: recue.nom, taille: enMegaoctets(recue.octets, langue) }) : invite));
 
+  const taillePicto = compact ? 'size-5' : 'size-8';
+
   return (
     <label
       onDragOver={(evenement) => {
@@ -61,7 +66,8 @@ export function DepotImage<Image>({ libelle, invite, icone = ImageIcon, recue, e
       onDragLeave={() => setSurvol(false)}
       onDrop={deposer}
       className={clsx(
-        'flex min-h-42 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-lg border-2 border-dashed p-4 text-center transition',
+        'flex cursor-pointer items-center justify-center border-2 border-dashed text-center transition',
+        compact ? 'min-h-14 flex-wrap gap-x-2 rounded-md px-4 py-2' : 'min-h-42 flex-col gap-1.5 rounded-lg p-4',
         'has-focus-visible:outline-2 has-focus-visible:outline-offset-2',
         erreur
           ? 'border-danger bg-danger-soft'
@@ -73,10 +79,10 @@ export function DepotImage<Image>({ libelle, invite, icone = ImageIcon, recue, e
       )}
     >
       {envoi.isPending ? (
-        <CircleNotchIcon className="size-8 animate-spin text-text-2" aria-hidden />
+        <CircleNotchIcon className={clsx(taillePicto, 'animate-spin text-text-2')} aria-hidden />
       ) : (
         <Icone
-          className={clsx('size-8', erreur ? 'text-danger' : recue ? 'text-success' : 'text-text-2')}
+          className={clsx(taillePicto, erreur ? 'text-danger' : recue ? 'text-success' : 'text-text-2')}
           weight={erreur || recue ? 'fill' : 'regular'}
           aria-hidden
         />

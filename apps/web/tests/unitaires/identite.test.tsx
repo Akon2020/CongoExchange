@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { minutesDepuis, tonAttente } from '@/components/admin/kyc/attente';
+import { minutesDepuis, tonAttente } from '@/components/admin/durees';
 import { enMegaoctets, lireEnAdresse } from '@/lib/images';
 
 describe("attente d'une vérification", () => {
   it('se colore selon le délai annoncé', () => {
-    expect(tonAttente(5 * 60, 24)).toBe('success');
-    expect(tonAttente(8 * 60, 24)).toBe('warning');
-    expect(tonAttente(24 * 60, 24)).toBe('warning');
-    expect(tonAttente(24 * 60 + 1, 24)).toBe('danger');
+    expect(tonAttente(5 * 60, 24 * 60)).toBe('success');
+    expect(tonAttente(8 * 60, 24 * 60)).toBe('warning');
+    expect(tonAttente(24 * 60, 24 * 60)).toBe('warning');
+    expect(tonAttente(24 * 60 + 1, 24 * 60)).toBe('danger');
   });
 
   it("n'est jamais négative, même si l'horloge du poste retarde", () => {

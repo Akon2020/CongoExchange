@@ -1,42 +1,19 @@
 import { expect, test, type Page } from '@playwright/test';
 import {
   attendreCourriel,
-  garderCodesSecours,
-  lierApplication,
+  garderApplication,
+  inviter,
+  MOT_DE_PASSE_EQUIPE,
+  rejoindre,
   verifierJetonsInvisibles,
   type ApplicationAuthentification,
 } from './outils';
 
 const URL_API = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000';
-const MOT_DE_PASSE = 'Kivu-Equipe-2026!';
 const emailAgent = `agent-${Date.now()}@exemple.com`;
 const lus = new Set<string>();
 let agent: ApplicationAuthentification;
 let admin: Page;
-
-/** De l'invitation au back-office, application d'authentification comprise. */
-async function rejoindre(page: Page, lien: string) {
-  await page.goto(lien);
-  await expect(page).toHaveURL('/admin/rejoindre');
-  await page.getByRole('textbox', { name: 'Mot de passe', exact: true }).fill(MOT_DE_PASSE);
-  await page.getByLabel('Confirmer le mot de passe').fill(MOT_DE_PASSE);
-  await page.getByRole('button', { name: 'Continuer' }).click();
-  const application = await lierApplication(page);
-  await page.getByRole('button', { name: 'Activer et accéder au back-office' }).click();
-  await garderCodesSecours(page);
-  await page.getByRole('button', { name: 'Accéder au back-office' }).click();
-  await page.waitForURL('/admin');
-  return application;
-}
-
-async function inviter(nom: string, email: string, role: RegExp) {
-  await admin.getByRole('button', { name: 'Inviter' }).click();
-  await admin.getByLabel('Nom complet').fill(nom);
-  await admin.getByLabel('Email professionnel').fill(email);
-  await admin.getByRole('radio', { name: role }).check();
-  await admin.getByRole('button', { name: "Envoyer l'invitation" }).click();
-  await expect(admin.getByText(`Invitation envoyée à ${email}.`)).toBeVisible();
-}
 
 test.describe.configure({ mode: 'serial' });
 
@@ -49,14 +26,14 @@ test('le premier Super administrateur rejoint le back-office', async () => {
   expect(lien, 'LIEN_SUPER_ADMIN : lien affiché par la commande equipe:creer-super-admin').toBeTruthy();
   await admin.goto('/admin/administration/equipe');
   await expect(admin).toHaveURL('/admin/connexion?suite=%2Fadmin%2Fadministration%2Fequipe');
-  await rejoindre(admin, lien ?? '');
+  garderApplication(await rejoindre(admin, lien ?? ''));
   await verifierJetonsInvisibles(admin);
 });
 
 test('il invite un agent, qui ne voit que ce que son rôle permet', async ({ browser }) => {
   await admin.goto('/admin/administration/equipe');
   await expect(admin.getByRole('heading', { name: 'Membres · 1' })).toBeVisible();
-  await inviter('Awa Diallo', emailAgent, /^Agent de validation/);
+  await inviter(admin, 'Awa Diallo', emailAgent, /^Agent de validation/);
   await expect(admin.getByRole('heading', { name: 'Invitations en attente · 1' })).toBeVisible();
 
   const page = await browser.newPage();
@@ -94,7 +71,7 @@ test("il change le rôle de l'agent, puis suspend son compte", async ({ page }) 
 
   await page.goto('/admin/connexion');
   await page.getByLabel('Email professionnel').fill(emailAgent);
-  await page.getByRole('textbox', { name: 'Mot de passe', exact: true }).fill(MOT_DE_PASSE);
+  await page.getByRole('textbox', { name: 'Mot de passe', exact: true }).fill(MOT_DE_PASSE_EQUIPE);
   await page.getByRole('button', { name: 'Continuer' }).click();
   await page.getByLabel('Code à 6 chiffres').fill(await agent.code());
   await page.getByRole('button', { name: 'Vérifier' }).click();
@@ -152,7 +129,7 @@ test("un réglage sensible change après l'approbation d'une autre personne", as
     }, URL_API);
   const email = `finance-${Date.now()}@exemple.com`;
   await admin.goto('/admin/administration/equipe');
-  await inviter('Grace Mbuyi', email, /^Finance/);
+  await inviter(admin, 'Grace Mbuyi', email, /^Finance/);
   const finance = await browser.newPage();
   await rejoindre(finance, await attendreCourriel(email, /(http\S+#jeton=[\w.-]+)/, lus));
   await page.goto('/');

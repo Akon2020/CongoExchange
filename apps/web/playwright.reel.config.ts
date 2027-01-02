@@ -16,6 +16,7 @@ export default defineConfig({
   use: {
     baseURL: `http://localhost:${PORT}`,
     viewport: { width: 1440, height: 960 },
+    actionTimeout: 15_000,
     trace: 'retain-on-failure',
   },
   webServer: {

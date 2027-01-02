@@ -80,7 +80,10 @@ test("les clients se filtrent, et les filtres restent dans l'adresse", async ({ 
 test('la fiche montre les opérations, les soldes, les demandes et les connexions', async ({ page }) => {
   await simulerApi(page);
   await page.goto('/admin/clients/utilisateurs/21');
-  await expect(page.getByText('CE-48213').filter({ visible: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'CE-48213' })).toHaveAttribute(
+    'href',
+    '/admin/operations/file-de-validation/ce-48213',
+  );
   await page.getByRole('tab', { name: 'Opérations' }).press('ArrowRight');
   await expect(page.getByRole('tab', { name: 'Soldes' })).toBeFocused();
   await expect(page.getByRole('cell', { name: '12,40' })).toBeVisible();

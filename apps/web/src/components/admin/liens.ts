@@ -281,3 +281,4 @@ export const GROUPES_ADMIN = [
 ] as const;
 
 export type CleGroupe = (typeof GROUPES_ADMIN)[number]['cle'];
+export type CleLien = (typeof GROUPES_ADMIN)[number]['liens'][number]['cle'];

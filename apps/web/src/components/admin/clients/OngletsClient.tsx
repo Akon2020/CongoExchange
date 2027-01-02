@@ -9,6 +9,7 @@ import { useDecrireOperation } from '@/components/client/operations/textes';
 import { ErreurChargement } from '@/components/commun/ErreurChargement';
 import { SuiteListe } from '@/components/commun/SuiteListe';
 import { lienVerification } from '@/components/admin/kyc/FileVerifications';
+import { lienOrdre } from '@/components/admin/operations/FileValidation';
 import { EtatVide, SqueletteLignes } from '@/components/ui/Etats';
 import { Etiquette, type TonEtiquette } from '@/components/ui/Etiquette';
 import { EtiquetteStatut } from '@/components/ui/EtiquetteStatut';
@@ -55,6 +56,17 @@ export function OperationsClient({ idUtilisateur }: { idUtilisateur: string }) {
   );
 }
 
+/** Référence, avec un lien vers l'ordre quand l'opération passe par la file de validation. */
+function Reference({ reference, type }: Operation) {
+  const { voir } = usePermissions();
+  if ((type !== 'achat' && type !== 'vente') || !voir('ordres.voir')) return reference;
+  return (
+    <Link href={lienOrdre(reference)} className="inline-flex min-h-6 items-center text-primary-text underline">
+      {reference}
+    </Link>
+  );
+}
+
 function TableauOperations({ operations }: { operations: Operation[] }) {
   const t = useTranslations('admin.clients.operations');
   const format = useFormatter();
@@ -72,7 +84,7 @@ function TableauOperations({ operations }: { operations: Operation[] }) {
                 {t(`types.${operation.type}`)} · <span className={classeMontant(operation)}>{montant(operation)}</span>
               </p>
               <p className="text-caption font-normal text-text-3">
-                {operation.reference} · {dater(operation.dateCreation)}
+                <Reference {...operation} /> · {dater(operation.dateCreation)}
               </p>
             </div>
             <EtiquetteStatut statut={operation.statut} />
@@ -92,7 +104,9 @@ function TableauOperations({ operations }: { operations: Operation[] }) {
         <tbody>
           {operations.map((operation) => (
             <tr key={operation.reference} className={LIGNE}>
-              <td className="px-2.5 py-3 whitespace-nowrap">{operation.reference}</td>
+              <td className="px-2.5 py-3 whitespace-nowrap">
+                <Reference {...operation} />
+              </td>
               <td className="px-2.5 py-3">{t(`types.${operation.type}`)}</td>
               <td className="px-2.5 py-3 text-right font-bold">
                 <span className={classeMontant(operation)}>{montant(operation)}</span>

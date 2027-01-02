@@ -119,7 +119,7 @@ export function Vendre() {
         >
           {autreErreur && <Bandeau ton="erreur">{messageErreur(autreErreur)}</Bandeau>}
           <Bouton
-            chargement={creation.isPending}
+            chargement={creation.isPending || creation.isSuccess}
             disabled={!cotation || !compte || depasse || (depuisPortefeuille && solde === undefined)}
             onClick={vendre}
           >

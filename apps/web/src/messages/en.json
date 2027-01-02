@@ -677,7 +677,7 @@
       "etape": "Step {etape} of {total}",
       "sens": "Buy or sell",
       "max": "Max",
-      "toutUtiliser": "Use the whole available balance",
+      "toutUtiliser": "Max: use the whole available balance",
       "montantIllisible": "Enter a valid amount.",
       "soldeInsuffisant": "Your available balance is too low.",
       "tropDeDecimales": "Invalid amount: too many decimal places.",
@@ -951,7 +951,10 @@
       "audit": "Audit log",
       "monProfil": "My profile",
       "aApprouver": "{nombre, plural, one {# request to approve} other {# requests to approve}}",
-      "aVerifier": "{nombre, plural, one {# identity to check} other {# identities to check}}"
+      "aVerifier": "{nombre, plural, one {# identity to check} other {# identities to check}}",
+      "ordresATraiter": "{nombre, plural, one {# order to process} other {# orders to process}}",
+      "retraitsATraiter": "{nombre, plural, one {# withdrawal to process} other {# withdrawals to process}}",
+      "envoisBloques": "{nombre, plural, one {# blocked transfer} other {# blocked transfers}}"
     },
     "acces": {
       "etiquette": "Back office",
@@ -1189,8 +1192,6 @@
       "objectif": "Target: {heures} working hours",
       "validees": "Approved today",
       "refusees": "Declined today",
-      "minutes": "{nombre} min",
-      "heures": "{nombre} h",
       "colonnes": {
         "client": "Client",
         "document": "Document",
@@ -1204,7 +1205,6 @@
       "retour": "Back to checks",
       "voirClient": "View client file",
       "agrandir": "Click an image to enlarge it.",
-      "agrandirImage": "Enlarge: {nom}",
       "nomDeclare": "Declared name",
       "nomProfil": "Profile name",
       "typeDocument": "Document type",
@@ -1351,6 +1351,307 @@
         "ajouter": "Add an internal note",
         "aide": "Never shown to the client.",
         "enregistrer": "Save note"
+      }
+    },
+    "durees": {
+      "attente": "Waiting",
+      "minutes": "{nombre} min",
+      "heures": "{nombre} h"
+    },
+    "images": {
+      "agrandir": "Enlarge: {nom}"
+    },
+    "operations": {
+      "compte": "{nom} · {nombre}",
+      "retirerRecherche": "Remove the search {recherche}",
+      "rechercheCourte": "Type at least two characters to search.",
+      "effacer": "Clear filters",
+      "frais": "Fee ({pourcentage})",
+      "reseau": "Network",
+      "adresse": "Address",
+      "transaction": "TXID",
+      "portefeuille": "Congo Exchange wallet",
+      "nouvelOnglet": "(new tab)",
+      "copierAdresse": "Copy the address",
+      "copierMontant": "Copy the amount",
+      "txidEnvoi": "Transfer TXID",
+      "txidInvalide": "This TXID does not have the expected format.",
+      "rejeter": "Reject",
+      "refuser": "Refuse",
+      "client": {
+        "titre": "Client",
+        "fiche": "Profile",
+        "ouvrirFiche": "Profile of {nom}",
+        "depuis": "Client since {date}",
+        "identite": "Identity",
+        "verifiee": "Verified",
+        "nonVerifiee": "Not verified",
+        "identiteVerifiee": "Identity verified",
+        "identiteNonVerifiee": "Identity not verified",
+        "termines": "Completed orders",
+        "annules": "Cancelled orders",
+        "volume": "Total volume"
+      },
+      "rejet": {
+        "motif": "Reason",
+        "motifs": {
+          "paiementNonRecu": "Payment not received",
+          "montantDifferent": "Amount different from the expected amount",
+          "numeroDifferent": "Different payer number",
+          "preuveIllisible": "Unreadable or altered proof",
+          "cryptosNonRecues": "Cryptos not received",
+          "nomDifferent": "Account name different from the profile",
+          "adresseRefusee": "Address refused",
+          "autre": "Other reason"
+        },
+        "motifRequis": "Choose a reason.",
+        "message": "Message to the client",
+        "messageExemple": "Example: we received 50.00 USD instead of 52.50 USD.",
+        "messageRequis": "Explain this reason to the client, in at least 3 characters.",
+        "messageCourt": "Write at least 3 characters, or leave empty.",
+        "consequence": "The client will be told the chosen reason. This action is recorded.",
+        "confirmer": "Confirm the rejection"
+      },
+      "ordres": {
+        "detail": "Order details",
+        "titre": "Order {reference}",
+        "retour": "Back to the queue",
+        "vues": {
+          "aTraiter": "To process",
+          "aMoi": "Assigned to me",
+          "enRetard": "Late",
+          "traites": "Processed today"
+        },
+        "types": {
+          "achat": "Purchase",
+          "vente": "Sale"
+        },
+        "description": {
+          "achat": "Purchase of {montant}",
+          "vente": "Sale of {montant}"
+        },
+        "creation": "Order {reference} · created on {date}",
+        "tousTypes": "All types",
+        "tousMoyens": "All methods",
+        "actualisation": "Auto refresh",
+        "actualisationArretee": "Refresh paused",
+        "colonnes": {
+          "ordre": "Order",
+          "client": "Client",
+          "type": "Type",
+          "crypto": "Crypto",
+          "montant": "Amount",
+          "moyen": "Method",
+          "etape": "Step",
+          "attente": "Waiting",
+          "ouvrir": "Open"
+        },
+        "delaiCible": "Target time: {minutes} min",
+        "delaiMoyen": "Average time",
+        "aucunDelai": "None",
+        "minutes": "{minutes} min",
+        "ecart": "{ecart} min compared to yesterday",
+        "vide": {
+          "titre": "All done",
+          "texte": "No order waiting. New orders will appear here automatically.",
+          "action": "See orders processed today"
+        },
+        "aucunTraite": {
+          "titre": "No order processed today",
+          "texte": "Orders completed or rejected during the day appear here."
+        },
+        "aucun": {
+          "titre": "No order found",
+          "texte": "Search a reference, a client, a TXID or a payment ID, or remove the filters."
+        },
+        "cryptosRecues": "{symbole} received",
+        "cryptosDeclarees": "{symbole} declared",
+        "doublons": "The same payment is declared in another order:",
+        "montantARecevoir": "Amount to receive",
+        "cours": "Rate applied",
+        "cryptoAEnvoyer": "Crypto to send",
+        "origine": "Source",
+        "nonDeclare": "Not declared",
+        "montantRecu": "Amount received",
+        "montantAttendu": "Expected amount",
+        "confirmations": "Confirmations",
+        "confirmationsSur": "{nombre} of {requises}",
+        "preuve": "Declared proof of payment",
+        "paiementFait": "Payment made to the client",
+        "envoyeeLe": "Sent on {date}",
+        "sansPreuve": "No screenshot sent",
+        "preuveReservee": "Screenshot reserved for validation agents",
+        "idTransaction": "Transaction ID",
+        "numeroPayeur": "Payer number",
+        "numeroPaye": "Paid number",
+        "titulaire": "Account holder",
+        "compteMarchand": "Merchant account",
+        "historique": {
+          "titre": "History",
+          "creation": {
+            "achat": "Order created",
+            "vente": "Sale created"
+          },
+          "validation": {
+            "achat": "Validation",
+            "vente": "Mobile Money payment"
+          },
+          "assigne": "Assigned to {nom}",
+          "precision": "Clarification requested",
+          "cryptosDeclarees": "{symbole} declared",
+          "paiementEnvoye": "Payment sent",
+          "credites": "{symbole} credited",
+          "envoyes": "{symbole} sent",
+          "rejete": "Rejected",
+          "preuveJointe": "proof attached",
+          "par": "by {nom}",
+          "parClient": "by the client"
+        },
+        "controles": "Checks",
+        "libre": "Take charge of this order to check it. Only one member can process it at a time.",
+        "traitePar": "This order is being processed by {nom}.",
+        "prendreEnCharge": "Take charge",
+        "reprendre": "Take over the order",
+        "repriseTexte": "Check with {nom} that nothing has already been paid or sent. The order will be assigned to you and this change will be recorded.",
+        "demanderPrecision": "Request clarification",
+        "envoyerPrecision": "Send to the client",
+        "messageClient": "Message to the client",
+        "precisionExemple": "Example: the screenshot is blurry, can you send it again?",
+        "precisionTexte": "The client will receive this message by email and see it in the order tracking.",
+        "rejeter": "Reject",
+        "rejeterTitre": "Reject order {reference}",
+        "marquerPaye": "Mark as paid",
+        "marquerEnvoye": "Approve, {symbole} sent",
+        "crediter": "Approve and credit the {symbole}",
+        "paiementAEffectuer": "Payment to make",
+        "envoiAEffectuer": "Transfer to make",
+        "payerA": "Pay to",
+        "envoyerA": "Receiving address ({reseau})",
+        "montantExact": "Exact amount",
+        "copierNumero": "Copy the number",
+        "copierMontant": "Copy the amount",
+        "copierAdresse": "Copy the address",
+        "idPaiementRecu": "ID of the payment received",
+        "idPaiementEffectue": "Mobile Money transaction ID",
+        "idExemple": "E.g. MP2606XXXXXX",
+        "idInvalide": "This ID does not have the expected format.",
+        "txidEnvoi": "Transfer TXID",
+        "txidReception": "Receipt TXID",
+        "txidInvalide": "This TXID does not have the expected format.",
+        "preuvePaiement": "Proof of payment",
+        "ajouterCapture": "Add a screenshot",
+        "remplacerCapture": "Replace the screenshot",
+        "captureFacultative": "Optional"
+      },
+      "retraits": {
+        "regle": "Double validation: every withdrawal must be approved by two different team members (Validation agent, then Finance).",
+        "seuil": "Above {seuil}, a Super administrator must approve (threshold set in Rules and limits).",
+        "vues": {
+          "aApprouver": "To approve",
+          "aEnvoyer": "To send",
+          "traites": "Processed today"
+        },
+        "titres": {
+          "aApprouver": "Withdrawals to approve",
+          "aEnvoyer": "Withdrawals to send",
+          "traites": "Withdrawals processed today",
+          "tous": "All withdrawals"
+        },
+        "vides": {
+          "aApprouver": {
+            "titre": "No withdrawal to approve",
+            "texte": "New requests appear here, oldest first."
+          },
+          "aEnvoyer": {
+            "titre": "No withdrawal to send",
+            "texte": "A withdrawal arrives here after its two approvals."
+          },
+          "traites": {
+            "titre": "No withdrawal processed today",
+            "texte": "Withdrawals sent or rejected during the day appear here."
+          },
+          "tous": {
+            "titre": "No withdrawal",
+            "texte": "Withdrawal requests appear here."
+          }
+        },
+        "aucun": {
+          "titre": "No withdrawal found",
+          "texte": "Search a reference, a client or a TXID."
+        },
+        "colonnes": {
+          "ordre": "Order",
+          "client": "Client",
+          "montant": "Amount",
+          "adresse": "Address",
+          "validations": "Approvals",
+          "delai": "Waiting",
+          "action": "Action"
+        },
+        "validationsSur": "{nombre} of 2",
+        "actions": {
+          "valider": "Approve",
+          "envoyer": "Send",
+          "voir": "View"
+        },
+        "titreDetail": "Withdrawal {reference}",
+        "valeur": "Value",
+        "aEnvoyer": "Amount to send",
+        "demandeLe": "Requested on",
+        "aucuneValidation": "None",
+        "validationPar": "{nom}, on {date}",
+        "superAdmin": "This withdrawal is above the threshold: the second approval belongs to a Super administrator.",
+        "secondeRequise": "You gave the first approval. The second belongs to another person.",
+        "superAdminRequis": "Only a Super administrator can give the second approval.",
+        "premiereValidation": "Give the first approval",
+        "secondeValidation": "Give the second approval",
+        "txidAide": "Send the cryptos from the reserve, then paste the TXID.",
+        "confirmerEnvoi": "Confirm the transfer",
+        "rejetConsequence": "{montant} will return to the balance of the client, who will be told the chosen reason. This action is recorded."
+      },
+      "transferts": {
+        "volume": "Transfers today",
+        "nombre": "Count",
+        "frais": "Fees collected",
+        "bloques": "Blocked for review",
+        "auDela": "Above {seuil}",
+        "titre": "Transfers between clients",
+        "vues": {
+          "tous": "All",
+          "bloques": "Blocked"
+        },
+        "vides": {
+          "tous": {
+            "titre": "No transfer",
+            "texte": "Transfers between clients appear here."
+          },
+          "bloques": {
+            "titre": "No blocked transfer",
+            "texte": "Transfers above the review threshold wait here for a decision."
+          }
+        },
+        "aucun": {
+          "titre": "No transfer found",
+          "texte": "Search a reference or the sender's name."
+        },
+        "colonnes": {
+          "ordre": "Order",
+          "emetteur": "Sender",
+          "destinataire": "Recipient",
+          "montant": "Amount",
+          "frais": "Fee",
+          "date": "Date",
+          "statut": "Status"
+        },
+        "deVers": "{emetteur} to {destinataire}",
+        "bloque": "Blocked: review",
+        "seuilReglable": "The transfer review threshold ({seuil}) is set in Configuration, Rules and limits.",
+        "titreDetail": "Transfer {reference}",
+        "identiteDestinataire": "Recipient identity",
+        "totalDebite": "Total debited",
+        "message": "Message",
+        "debloquer": "Release the transfer",
+        "refusConsequence": "{montant} will return to the balance of the sender, who will receive your message. This action is recorded."
       }
     }
   },

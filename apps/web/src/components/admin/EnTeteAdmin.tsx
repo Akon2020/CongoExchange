@@ -6,15 +6,21 @@ import { BoutonTheme } from '@/components/commun/BoutonTheme';
 import { Link } from '@/i18n/navigation';
 import { MenuAdmin } from './MenuAdmin';
 
-const RECHERCHE = '/admin/clients/utilisateurs';
+const CLIENTS = '/admin/clients/utilisateurs';
 
-export function EnTeteAdmin({ titre }: { titre: string }) {
+interface Props {
+  titre: string;
+  /** Page qui affiche les résultats de la recherche. */
+  recherche?: string;
+}
+
+export function EnTeteAdmin({ titre, recherche = CLIENTS }: Props) {
   const t = useTranslations('admin');
   return (
     <BarreHaute titre={titre} avant={<MenuAdmin />}>
-      <FormulaireRecherche action={RECHERCHE} libelle={t('rechercher')} />
+      <FormulaireRecherche action={recherche} libelle={t('rechercher')} />
       <Link
-        href={RECHERCHE}
+        href={recherche}
         aria-label={t('rechercher')}
         className={clsx(classeBoutonRond, 'hidden tablette:grid bureau:hidden')}
       >

@@ -1,5 +1,6 @@
 import { createHmac } from 'node:crypto';
-import { readdirSync, readFileSync } from 'node:fs';
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, type Page } from '@playwright/test';
 
@@ -34,7 +35,7 @@ const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
 export class ApplicationAuthentification {
   private dernierPas = 0;
 
-  constructor(private readonly secret: string) {}
+  constructor(readonly secret: string) {}
 
   async code(): Promise<string> {
     const courant = () => Math.floor(Date.now() / 30_000);
@@ -64,12 +65,43 @@ export async function lierApplication(page: Page): Promise<ApplicationAuthentifi
   return application;
 }
 
+/** Compte du Super administrateur créé par `equipe.spec.ts`, repris par `operations.spec.ts`. */
+const APPLICATION_ADMIN = join(tmpdir(), 'congo-exchange-parcours-admin.txt');
+export const garderApplication = ({ secret }: ApplicationAuthentification) => writeFileSync(APPLICATION_ADMIN, secret);
+export const reprendreApplication = () => new ApplicationAuthentification(readFileSync(APPLICATION_ADMIN, 'utf8'));
+
 export async function garderCodesSecours(page: Page): Promise<string[]> {
   await expect(page.getByText('Ces codes ne seront plus affichés.')).toBeVisible();
   const codes = (await page.locator('main li').allInnerTexts()).filter((t) => /^\w{4}-\w{4}$/.test(t));
   expect(codes).toHaveLength(8);
   await page.getByLabel("J'ai enregistré mes codes de secours").check();
   return codes;
+}
+
+export const MOT_DE_PASSE_EQUIPE = 'Kivu-Equipe-2026!';
+
+/** De l'invitation au back-office, application d'authentification comprise. */
+export async function rejoindre(page: Page, lien: string) {
+  await page.goto(lien);
+  await expect(page).toHaveURL('/admin/rejoindre');
+  await page.getByRole('textbox', { name: 'Mot de passe', exact: true }).fill(MOT_DE_PASSE_EQUIPE);
+  await page.getByLabel('Confirmer le mot de passe').fill(MOT_DE_PASSE_EQUIPE);
+  await page.getByRole('button', { name: 'Continuer' }).click();
+  const application = await lierApplication(page);
+  await page.getByRole('button', { name: 'Activer et accéder au back-office' }).click();
+  await garderCodesSecours(page);
+  await page.getByRole('button', { name: 'Accéder au back-office' }).click();
+  await page.waitForURL('/admin');
+  return application;
+}
+
+export async function inviter(admin: Page, nom: string, email: string, role: RegExp) {
+  await admin.getByRole('button', { name: 'Inviter' }).click();
+  await admin.getByLabel('Nom complet').fill(nom);
+  await admin.getByLabel('Email professionnel').fill(email);
+  await admin.getByRole('radio', { name: role }).check();
+  await admin.getByRole('button', { name: "Envoyer l'invitation" }).click();
+  await expect(admin.getByText(`Invitation envoyée à ${email}.`)).toBeVisible();
 }
 
 /** Aucun jeton n'est lisible par le code de la page. */

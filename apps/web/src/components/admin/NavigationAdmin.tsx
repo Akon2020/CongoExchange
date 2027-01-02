@@ -10,10 +10,11 @@ import { Symbole } from '@/components/marque/Logo';
 import { env } from '@/config/env';
 import { useResumeVerifications } from '@/hooks/useClients';
 import { useModificationsEnAttente, usePermissions } from '@/hooks/useDonnees';
+import { useResumeEnvois, useResumeOrdres, useResumeRetraits } from '@/hooks/useSuivi';
 import { Link, usePathname } from '@/i18n/navigation';
 import { estActif } from '@/lib/navigation';
 import { CarteMembre } from './CarteMembre';
-import { GROUPES_ADMIN, type CleGroupe } from './liens';
+import { GROUPES_ADMIN, type CleGroupe, type CleLien } from './liens';
 
 interface Props {
   /** Réduite aux icônes entre 768 et 1023 px ; toujours complète dans le menu mobile. */
@@ -21,13 +22,32 @@ interface Props {
   surNavigation?: () => void;
 }
 
+/** Demandes qui attendent l'équipe, affichées à côté du lien qui y mène. */
+function useAttentes(): Partial<Record<CleLien, { nombre: number; libelle: string }>> {
+  const t = useTranslations('admin.navigation');
+  const { voir } = usePermissions();
+  const ordres = useResumeOrdres().data?.aTraiter ?? 0;
+  const { data: retraits } = useResumeRetraits();
+  // L'envoi des cryptos demande la seconde permission.
+  const aTraiter = (retraits?.aApprouver ?? 0) + (voir('retraits.validerNiveau2') ? (retraits?.aEnvoyer ?? 0) : 0);
+  const envois = useResumeEnvois().data?.bloques ?? 0;
+  const identites = useResumeVerifications().data?.enAttente ?? 0;
+  const modifications = useModificationsEnAttente().data?.length ?? 0;
+  return {
+    fileValidation: { nombre: ordres, libelle: t('ordresATraiter', { nombre: ordres }) },
+    retraits: { nombre: aTraiter, libelle: t('retraitsATraiter', { nombre: aTraiter }) },
+    transferts: { nombre: envois, libelle: t('envoisBloques', { nombre: envois }) },
+    kyc: { nombre: identites, libelle: t('aVerifier', { nombre: identites }) },
+    modifications: { nombre: modifications, libelle: t('aApprouver', { nombre: modifications }) },
+  };
+}
+
 export function NavigationAdmin({ reductible = false, surNavigation }: Props) {
   const t = useTranslations('admin');
   const commun = useTranslations('commun');
   const chemin = usePathname();
   const { pretes, voir } = usePermissions();
-  const aApprouver = useModificationsEnAttente().data?.length ?? 0;
-  const aVerifier = useResumeVerifications().data?.enAttente ?? 0;
+  const attentes = useAttentes();
   const groupes = GROUPES_ADMIN.map((groupe) => ({
     ...groupe,
     liens: groupe.liens.filter(({ permission }) => voir(permission)),
@@ -43,20 +63,21 @@ export function NavigationAdmin({ reductible = false, surNavigation }: Props) {
     reductible && 'justify-center bureau:justify-start',
   );
 
-  const compter = (nombre: number, libelle: string) => nombre > 0 && (
-    <span
-      className={clsx(
-        'grid h-5 min-w-5 place-items-center rounded-full bg-danger px-1.5 text-overline tracking-normal text-white',
-        reductible && 'absolute top-1 right-1 bureau:static',
-      )}
-    >
-      <span aria-hidden>{nombre}</span>
-      <span className="sr-only">{libelle}</span>
-    </span>
-  );
-  const compteurs = {
-    modifications: compter(aApprouver, t('navigation.aApprouver', { nombre: aApprouver })),
-    kyc: compter(aVerifier, t('navigation.aVerifier', { nombre: aVerifier })),
+  /** Total des demandes en attente derrière un ou plusieurs liens. */
+  const compter = (cles: readonly CleLien[]) => {
+    const presentes = cles.flatMap((cle) => attentes[cle] ?? []).filter(({ nombre }) => nombre > 0);
+    if (presentes.length === 0) return null;
+    return (
+      <span
+        className={clsx(
+          'grid h-5 min-w-5 place-items-center rounded-full bg-wave-red px-1.5 text-overline tracking-normal text-white',
+          reductible && 'absolute top-1 right-1 bureau:static',
+        )}
+      >
+        <span aria-hidden>{presentes.reduce((total, { nombre }) => total + nombre, 0)}</span>
+        <span className="sr-only">{presentes.map(({ libelle }) => libelle).join(', ')}</span>
+      </span>
+    );
   };
   const lien = (href: string, libelle: string, Icone: Icon, actif: boolean, badge?: ReactNode) => (
     <Link
@@ -110,13 +131,7 @@ export function NavigationAdmin({ reductible = false, surNavigation }: Props) {
                 <ul className="flex flex-col gap-0.5">
                   {liens.map((l) => (
                     <li key={l.cle}>
-                      {lien(
-                        l.href,
-                        t(`navigation.${l.cle}`),
-                        l.icone,
-                        estActif(chemin, l.href),
-                        (l.cle === 'modifications' || l.cle === 'kyc') && compteurs[l.cle],
-                      )}
+                      {lien(l.href, t(`navigation.${l.cle}`), l.icone, estActif(chemin, l.href), compter([l.cle]))}
                     </li>
                   ))}
                 </ul>
@@ -132,12 +147,8 @@ export function NavigationAdmin({ reductible = false, surNavigation }: Props) {
                 >
                   <Icone className="size-5 shrink-0" aria-hidden />
                   <span className={clsx('flex-1', classeLibelle)}>{t(`navigation.${cle}`)}</span>
-                  {cle === 'configuration' && compteurs.modifications}
-                  {cle === 'clients' && compteurs.kyc}
-                  <CaretRightIcon
-                    className={clsx('size-4', reductible && 'hidden bureau:block')}
-                    aria-hidden
-                  />
+                  {compter(liens.map((l) => l.cle))}
+                  <CaretRightIcon className={clsx('size-4', reductible && 'hidden bureau:block')} aria-hidden />
                 </button>
               </li>
             ),

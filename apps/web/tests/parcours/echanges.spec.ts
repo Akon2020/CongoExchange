@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { etape, portefeuille } from './actifsSimules';
+import { etape, ilYA, portefeuille } from './actifsSimules';
 import { compte, ouvrirSession, refus, simulerApi, type Reponses } from './apiSimulee';
 import { compteMobileMoney, COMPTES, coter, EN_COURS, type Operation } from './echangesSimules';
 
@@ -31,7 +31,8 @@ const montant = (page: Page, libelle: string) => page.getByRole('textbox', { nam
 
 test('un achat va du montant au paiement déclaré', async ({ page }) => {
   const creations: { corps: unknown; cle: string | null }[] = [];
-  const { reponses, envois } = suivre(EN_COURS.achat, {
+  const achat = { ...EN_COURS.achat, dateExpiration: ilYA(-14.7) };
+  const { reponses, envois } = suivre(achat, {
     preuve: () => ({ paiement: { ...EN_COURS.achat.paiement!, preuveEnvoyee: true } }),
     paiement: () => ({
       statut: 'paiementDeclare',
@@ -42,7 +43,7 @@ test('un achat va du montant au paiement déclaré', async ({ page }) => {
     ...reponses,
     'POST /v1/operations/achats': ({ corps, cle }) => {
       creations.push({ corps, cle });
-      return { statut: 201, corps: EN_COURS.achat };
+      return { statut: 201, corps: achat };
     },
   });
   await page.goto('/acheter?crypto=USDT');
@@ -100,6 +101,38 @@ test('après une coupure, la même demande garde sa clé', async ({ page }) => {
   await expect(page).toHaveURL(/ce-48300$/);
   expect(cles).toHaveLength(2);
   expect(cles[0]).toBe(cles[1]);
+});
+
+test("la commande créée ne s'envoie plus pendant l'ouverture de sa page", async ({ page }) => {
+  let creations = 0;
+  const { reponses } = suivre({ ...EN_COURS.achat, dateExpiration: ilYA(-14.7) }, {});
+  await simulerApi(page, {
+    ...reponses,
+    'POST /v1/operations/achats': () => {
+      creations += 1;
+      return { statut: 201, corps: EN_COURS.achat };
+    },
+  });
+  // La page de suivi ne répond que lorsque le test le demande.
+  let ouvrir = () => {};
+  const attente = new Promise<void>((suite) => (ouvrir = suite));
+  await page.route(/\/activite\/ce-48300/, async (route) => {
+    await attente;
+    await route.continue();
+  });
+  await page.goto('/acheter?crypto=USDT');
+  await montant(page, 'Vous payez').fill('50');
+  await page.getByRole('button', { name: 'Continuer' }).click();
+  const creee = page.waitForResponse((reponse) => reponse.url().endsWith('/v1/operations/achats'));
+  const confirmer = page.getByRole('button', { name: 'Confirmer et payer' });
+  await confirmer.click();
+  await (await creee).finished();
+  await page.waitForTimeout(500);
+  await confirmer.click({ force: true });
+  await expect(confirmer).toBeDisabled();
+  ouvrir();
+  await expect(page).toHaveURL(/\/activite\/ce-48300$/);
+  expect(creations).toBe(1);
 });
 
 test('un cours qui a changé demande de confirmer les nouveaux montants', async ({ page }) => {
@@ -297,19 +330,20 @@ test("un envoi vérifie d'abord le destinataire", async ({ page }) => {
 
 test('un retrait se confirme avec un code', async ({ page }) => {
   let essais = 0;
-  const { reponses } = suivre(EN_COURS.retrait, {});
+  const retrait = { ...EN_COURS.retrait, dateCreation: ilYA(0.1), etapes: [etape('initie', 0.1)] };
+  const { reponses } = suivre(retrait, {});
   const confirme = {
     ...EN_COURS.retrait,
     ...{ statut: 'enVerification', etapes: [etape('initie', 1), etape('enVerification', 0)] },
   };
   await simulerApi(page, {
     ...reponses,
-    'POST /v1/operations/retraits': { statut: 201, corps: EN_COURS.retrait },
+    'POST /v1/operations/retraits': { statut: 201, corps: retrait },
     'POST /v1/operations/CE-48302/confirmation': () => {
       essais += 1;
       return essais === 1 ? refus(422, 'CODE_INVALIDE', { essaisRestants: 4 }) : { corps: confirme };
     },
-    'GET /v1/operations/CE-48302': () => ({ corps: essais > 1 ? confirme : EN_COURS.retrait }),
+    'GET /v1/operations/CE-48302': () => ({ corps: essais > 1 ? confirme : retrait }),
   });
   await page.goto('/retirer');
   await page.getByRole('textbox', { name: 'Adresse de destination' }).fill(ADRESSE);
@@ -322,7 +356,7 @@ test('un retrait se confirme avec un code', async ({ page }) => {
   await feuille.getByRole('textbox').fill('111111');
   await feuille.getByRole('button', { name: 'Confirmer le retrait' }).click();
   await expect(feuille.getByText('Il vous reste 4 essais.', { exact: false })).toBeVisible();
-  await feuille.getByRole('textbox').fill('123456');
+  await feuille.getByRole('textbox', { name: 'Code à 6 chiffres' }).fill('123456');
   await feuille.getByRole('button', { name: 'Confirmer le retrait' }).click();
   await expect(page).toHaveURL(/ce-48302$/);
   await expect(page.getByRole('heading', { name: 'Retrait en cours de traitement' })).toBeVisible();
@@ -389,7 +423,7 @@ test('un numéro Mobile Money en remplace un autre', async ({ page }) => {
   const feuille = page.getByRole('dialog', { name: 'Changer le numéro' });
   await feuille.getByRole('textbox', { name: 'Nouveau numéro' }).fill('970 000 777');
   await feuille.getByRole('button', { name: 'Recevoir le code' }).click();
-  await feuille.getByRole('textbox').fill('123456');
+  await feuille.getByRole('textbox', { name: 'Code à 6 chiffres' }).fill('123456');
   await feuille.getByRole('button', { name: 'Confirmer le numéro' }).click();
   await expect(page.getByText('+243 •••• 777 · Par défaut')).toBeVisible();
   await expect(page.getByText('+243 •••• 412')).toHaveCount(0);

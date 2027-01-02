@@ -5,6 +5,7 @@ import { ACTIFS } from './actifsSimules';
 import { CLIENTS } from './clientsSimules';
 import { CONFIGURATION } from './configurationSimulee';
 import { ECHANGES, OPERATEURS } from './echangesSimules';
+import { SUIVI } from './suiviSimule';
 
 type Schemas = components['schemas'];
 export type Reponse = { statut?: number; corps?: unknown; image?: Buffer };
@@ -56,6 +57,12 @@ const sessions = (plateforme: 'web' | 'backoffice'): Schemas['Sessions'] => ({
 const PERMISSIONS: Schemas['Roles']['permissions'] = [
   { code: 'ordres.voir', module: 'ordres', libelle: 'Voir les ordres' },
   { code: 'ordres.valider', module: 'ordres', libelle: "Valider ou rejeter un ordre d'achat ou de vente" },
+  { code: 'retraits.voir', module: 'retraits', libelle: 'Voir les retraits' },
+  { code: 'retraits.validerNiveau1', module: 'retraits', libelle: "Première validation d'un retrait" },
+  { code: 'retraits.validerNiveau2', module: 'retraits', libelle: "Seconde validation d'un retrait" },
+  { code: 'retraits.validerSeuil', module: 'retraits', libelle: 'Valider un retrait au-dessus du seuil' },
+  { code: 'envois.voir', module: 'envois', libelle: 'Voir les envois entre clients' },
+  { code: 'envois.controler', module: 'envois', libelle: 'Débloquer ou refuser un envoi bloqué' },
   { code: 'clients.voir', module: 'clients', libelle: 'Voir les clients et leur fiche' },
   { code: 'clients.suspendre', module: 'clients', libelle: 'Suspendre ou réactiver un client' },
   { code: 'kyc.voir', module: 'kyc', libelle: "Voir les vérifications d'identité" },
@@ -323,6 +330,7 @@ const PAR_DEFAUT: Reponses = {
   'GET /v1/audit/104': { corps: evenement },
   ...ACTIFS,
   ...ECHANGES,
+  ...SUIVI,
   ...CLIENTS,
   ...CONFIGURATION,
 };

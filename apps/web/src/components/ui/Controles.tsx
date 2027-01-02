@@ -24,13 +24,16 @@ export function CaseACocher({ children, ton = 'marque', ...props }: PropsControl
   );
 }
 
-export function BoutonRadio({ children, ...props }: PropsControle) {
+export function BoutonRadio({ children, ton = 'marque', ...props }: PropsControle & { ton?: 'marque' | 'danger' }) {
   return (
     <label className={ETIQUETTE}>
       <input
         {...props}
         type="radio"
-        className="size-5 shrink-0 appearance-none rounded-full border-2 border-text-3 transition checked:border-6 checked:border-primary"
+        className={clsx(
+          'size-5 shrink-0 appearance-none rounded-full border-2 border-text-3 transition checked:border-6',
+          ton === 'danger' ? 'checked:border-danger' : 'checked:border-primary',
+        )}
       />
       <span>{children}</span>
     </label>

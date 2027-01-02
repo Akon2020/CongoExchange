@@ -1,6 +1,7 @@
 import { defineConfig } from '@playwright/test';
 
-const PORT = 3100;
+/** `PORT_PARCOURS` évite un conflit avec un autre projet qui utilise déjà le port. */
+const PORT = Number(process.env.PORT_PARCOURS ?? 3100);
 
 const formats = {
   mobile: { width: 390, height: 844 },
@@ -24,7 +25,7 @@ export default defineConfig({
     (['light', 'dark'] as const).map((colorScheme) => ({
       name: `${format}-${colorScheme === 'light' ? 'clair' : 'sombre'}`,
       // Ces parcours ne dépendent pas du thème : ils sont vérifiés en clair seulement.
-      testIgnore: colorScheme === 'dark' ? /(navigation|configuration|actifs|identite|clients|echanges)\.spec/ : [],
+      testIgnore: colorScheme === 'dark' ? /(navigation|configuration|actifs|identite|clients|echanges|suivi)\.spec/ : [],
       use: { viewport, colorScheme },
     })),
   ),

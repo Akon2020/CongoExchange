@@ -101,6 +101,36 @@ export const servicesOperation = {
   renvoyerCode: (reference: string) => lire(client.POST('/v1/operations/{reference}/code', cible(reference))),
 };
 
+/** Actions de l'équipe sur un ordre, un retrait ou un envoi. Chacune rend l'opération à jour. */
+export const servicesOrdre = {
+  prendreEnCharge: (reference: string, reprendre: boolean) =>
+    lire(equipe.POST('/v1/ordres/{reference}/prise-en-charge', { ...cible(reference), body: { reprendre } })),
+  cocher: (reference: string, controles: Schemas['ControlesOrdre']['controles']) =>
+    lire(equipe.POST('/v1/ordres/{reference}/controles', { ...cible(reference), body: { controles } })),
+  demanderPrecision: (reference: string, message: string) =>
+    lire(equipe.POST('/v1/ordres/{reference}/precision', { ...cible(reference), body: { message } })),
+  joindrePreuve: (reference: string, image: File) =>
+    lire(equipe.POST('/v1/ordres/{reference}/preuve', { ...cible(reference), ...corpsImage(image) })),
+  valider: (reference: string, body: Schemas['ValidationOrdre']) =>
+    lire(equipe.POST('/v1/ordres/{reference}/validation', { ...cible(reference), body })),
+  rejeter: (reference: string, body: Rejet) =>
+    lire(equipe.POST('/v1/ordres/{reference}/rejet', { ...cible(reference), body })),
+};
+
+export const servicesRetrait = {
+  valider: (reference: string) => lire(equipe.POST('/v1/retraits/{reference}/validation', cible(reference))),
+  confirmerEnvoi: (reference: string, txid: string) =>
+    lire(equipe.POST('/v1/retraits/{reference}/diffusion', { ...cible(reference), body: { txid } })),
+  rejeter: (reference: string, body: Rejet) =>
+    lire(equipe.POST('/v1/retraits/{reference}/rejet', { ...cible(reference), body })),
+};
+
+export const servicesEnvoi = {
+  debloquer: (reference: string) => lire(equipe.POST('/v1/envois/{reference}/deblocage', cible(reference))),
+  refuser: (reference: string, body: Rejet) =>
+    lire(equipe.POST('/v1/envois/{reference}/refus', { ...cible(reference), body })),
+};
+
 const cibleCompte = (idCompteMobileMoney: string) => ({ params: { path: { idCompteMobileMoney } } });
 
 export const servicesMobileMoney = {

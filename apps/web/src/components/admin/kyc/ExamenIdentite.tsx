@@ -3,10 +3,10 @@
 import { CheckCircleIcon, MagnifyingGlassPlusIcon, XCircleIcon } from '@phosphor-icons/react/ssr';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useFormatter, useTranslations } from 'next-intl';
-import Image from 'next/image';
 import { useState } from 'react';
 import { AccesPermission } from '@/components/admin/AccesPermission';
 import { EnTeteAdmin } from '@/components/admin/EnTeteAdmin';
+import { ImagePiece } from '@/components/admin/ImagePiece';
 import { LienRetour } from '@/components/admin/LienRetour';
 import { ErreurChargement } from '@/components/commun/ErreurChargement';
 import { ID_CONTENU } from '@/components/commun/EvitementContenu';
@@ -15,7 +15,7 @@ import { Bandeau } from '@/components/ui/Bandeau';
 import { Bouton } from '@/components/ui/Bouton';
 import { Carte } from '@/components/ui/Carte';
 import { CaseACocher } from '@/components/ui/Controles';
-import { Squelette, SqueletteLignes } from '@/components/ui/Etats';
+import { SqueletteLignes } from '@/components/ui/Etats';
 import { Feuille } from '@/components/ui/Feuille';
 import { LigneDetail } from '@/components/ui/LigneDetail';
 import { CLE_CLIENTS, cleVerification, useImageIdentite, useVerification } from '@/hooks/useClients';
@@ -62,7 +62,7 @@ function Examen({ verification }: { verification: Verification }) {
       <Carte>
         <div className="grid gap-5 tablette:grid-cols-3">
           {faces.map((face) => (
-            <ImagePiece key={face} idVerification={idVerificationIdentite} face={face} />
+            <PieceIdentite key={face} idVerification={idVerificationIdentite} face={face} />
           ))}
         </div>
         <p className="mt-3 flex items-center gap-2.5 text-caption text-text-3">
@@ -97,38 +97,13 @@ function Resultat({ verification: { statut, examinateur, dateDecision, motif } }
   );
 }
 
-function ImagePiece({ idVerification, face }: { idVerification: string; face: FaceDocument }) {
-  const t = useTranslations('admin.kyc');
-  const faces = useTranslations('identite.faces');
-  const [agrandie, setAgrandie] = useState(false);
-  const { data: adresse, error, refetch } = useImageIdentite(idVerification, face);
-  const nom = faces(face);
+function PieceIdentite({ idVerification, face }: { idVerification: string; face: FaceDocument }) {
+  const nom = useTranslations('identite.faces')(face);
+  const image = useImageIdentite(idVerification, face);
   return (
     <div>
       <p className="mb-2 text-label text-text-2">{nom}</p>
-      {error ? (
-        <div className="rounded-lg bg-surface-2">
-          <ErreurChargement erreur={error} surNouvelEssai={refetch} />
-        </div>
-      ) : adresse ? (
-        <button
-          type="button"
-          onClick={() => setAgrandie(true)}
-          aria-label={t('agrandirImage', { nom })}
-          className="relative block h-50 w-full cursor-zoom-in overflow-hidden rounded-lg bg-surface-2"
-        >
-          <Image src={adresse} alt="" fill unoptimized className="object-contain p-3" />
-        </button>
-      ) : (
-        <Squelette className="h-50 rounded-lg" />
-      )}
-      <Feuille ouverte={agrandie} surFermeture={() => setAgrandie(false)} titre={nom} large>
-        {agrandie && adresse && (
-          <div className="relative h-[70dvh]">
-            <Image src={adresse} alt={nom} fill unoptimized className="object-contain" />
-          </div>
-        )}
-      </Feuille>
+      <ImagePiece nom={nom} image={image} />
     </div>
   );
 }

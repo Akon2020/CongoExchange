@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
+import type { Espace } from '@/config/espaces';
 import { ErreurApi } from '@/lib/api/erreurs';
 import { api, lire } from '@/lib/api/navigateur';
 import type { paths } from '@/lib/api/schema';
@@ -19,7 +20,7 @@ export const DUREE_COTATION_MS = 60_000;
 const PRESENCE_MS = 2 * 60_000;
 
 /** Un relevé automatique ne doit pas prolonger la session d'un poste abandonné. */
-export const estPresent = () => Date.now() - activite.lire('client') < PRESENCE_MS;
+export const estPresent = (espace: Espace = 'client') => Date.now() - activite.lire(espace) < PRESENCE_MS;
 
 function useValeurPosee<T>(valeur: T, delai: number): T {
   const [posee, setPosee] = useState(valeur);
