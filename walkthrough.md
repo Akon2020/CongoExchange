@@ -541,6 +541,27 @@ Reste à faire :
 - Les frais de l'opérateur sur un remboursement sont attribués à Congo Exchange ou au client, mais leur montant n'est pas enregistré.
 - Le justificatif d'un ajustement est prévu dans la base, absent de la maquette : il ne peut pas encore être joint.
 
+La CI de cette livraison réussit sur Node.js 22 et 24.
+
+### Rapprochement des relevés, côté API (phase 7)
+
+| Élément | Vérification exécutée le 2 janvier 2027 |
+| --- | --- |
+| `npm run lint`, `npm run typecheck`, `npm run docs:check`, `npm run build` | Réussis |
+| Tests | 406 réussis (163 unitaires, 243 d'intégration) sur MySQL 8.0, dans un fuseau différent d'UTC |
+| Clôture | Refusée tant qu'un écart reste sans explication ou que la journée continue ; une journée clôturée ne change plus |
+| Écarts reconnus | Paiement sans ordre, montant différent, ordre validé absent du relevé |
+| Migration | Structure et données identiques au SQL de référence ; montée, descente et remontée réussies |
+
+Routes de Finance : `/v1/rapprochements` (relevés, compteurs, import, lignes, export CSV, nouvelle comparaison, explication d'un écart, ouverture d'un litige, clôture). Un ordre validé après l'import est retrouvé par une nouvelle comparaison, faite aussi à la clôture.
+
+Choix à confirmer :
+
+- Le fichier importé suit un modèle CSV, faute d'exemple de relevé d'un opérateur (D24). Une seule ligne fausse refuse tout le fichier, avec son numéro.
+- Seules les entrées d'argent sont rapprochées ; les paiements faits aux clients (ventes, remboursements) ne le sont pas (D24).
+- Un nouvel import remplace le précédent, sauf si un écart est déjà traité.
+- Un écart suivi par un litige reste à expliquer avant la clôture, comme sur la maquette.
+
 ### Éléments techniques configurés
 
 - Dépôt Git initialisé, branche `develop`, distant `https://github.com/Akon2020/CongoExchange.git`.
@@ -565,12 +586,13 @@ Les chemins cités dans `docs/design/INDEX.md`, `docs/design/04-ecrans-web/INDEX
 
 ### Corrigé
 
+- 2 janvier 2027, API : sur un serveur qui n'est pas en UTC, les filtres et les chiffres par date (ordres du jour, retards, activité, historique des cours) étaient décalés de quelques heures. Les dates partent maintenant toujours en UTC, et les tests tournent dans un autre fuseau pour le vérifier.
 - Tableau des paramètres (`CLAUDE.md`) et annexe A du document de la base : le point était remplacé par une virgule dans les adresses, les numéros de version et les textes (« support@congo-exchange,com », « 1,0,0 »). Seuls les nombres utilisent désormais la virgule décimale.
 - La CI de l'API a échoué sur le commit `c48ab44` : selon le fuseau horaire du serveur, le taux de change en vigueur était mal choisi. Corrigé dans `480dd67` ; la CI réussit depuis `7809e90`.
 
 ### Problèmes encore présents
 
-- La documentation Word de la base ne décrit pas encore les ajouts des phases 2 à 7 (table `verrous`, colonnes de sécurité, 8 paramètres, colonnes de `modificationsParametres`, de `coursCrypto`, de `cryptomonnaies`, de `verificationsIdentite`, de `envoisMessages`, de `notifications`, de `litiges` et de `remboursements`) ; le schéma SQL est à jour.
+- La documentation Word de la base ne décrit pas encore les ajouts des phases 2 à 7 (table `verrous`, colonnes de sécurité, 8 paramètres, colonnes de `modificationsParametres`, de `coursCrypto`, de `cryptomonnaies`, de `verificationsIdentite`, de `envoisMessages`, de `notifications`, de `litiges`, de `remboursements` et de `relevesOperateurs`) ; le schéma SQL est à jour.
 - Aucun serveur d'envoi d'emails n'est choisi (D16) : en développement, les emails sont écrits dans `apps/api/tmp/courriels`.
 - Maquettes au format Android uniquement ; adaptations iOS à définir (D9).
 - `npm audit` signale 7 vulnérabilités modérées dans les dépendances de Sequelize 6 et sequelize-cli (`uuid`, `minimatch`) ; la seule correction proposée est un retour à d'anciennes versions.
@@ -584,7 +606,7 @@ Les chemins cités dans `docs/design/INDEX.md`, `docs/design/04-ecrans-web/INDEX
 
 ## B. Travail en cours
 
-Phase 7 (notifications, support, litiges et rapprochement) : l'API des notifications, des envois, de l'assistance, des litiges, des remboursements et des ajustements est écrite et testée ; restent, côté API, le rapprochement et les rapports ; ensuite les écrans web et mobile.
+Phase 7 (notifications, support, litiges et rapprochement) : l'API des notifications, des envois, de l'assistance, des litiges, des remboursements, des ajustements et du rapprochement est écrite et testée ; restent, côté API, les rapports ; ensuite les écrans web et mobile.
 
 Phase 6 (opérations) : l'API, le web et le mobile sont écrits et testés, sauf les dépôts (D6) ; restent l'essai du mobile sur un téléphone et la validation des écarts avec les maquettes.
 
@@ -661,7 +683,7 @@ API et web en place. Pour terminer le mobile (1.3) :
 
 | Tâche | Prérequis | Résultat attendu |
 | --- | --- | --- |
-| API du rapprochement et des rapports | Litiges (fait) | Une journée ne se clôture qu'avec tous les écarts expliqués |
+| API des rapports et de leurs exports | Rapprochement (fait) | Volumes, revenus et exports conformes au registre |
 | Écrans web et mobile | API de la phase 7 | Écrans conformes aux maquettes |
 | Essayer les notifications des téléphones | Décision D6, nouveau build Android | Notification reçue sur un téléphone |
 
@@ -715,3 +737,4 @@ API et web en place. Pour terminer le mobile (1.3) :
 | 02/01/2027 | API de la phase 7, première partie : centre de notifications, préférences, notifications des téléphones, file d'envoi chiffrée avec relances. |
 | 02/01/2027 | API de la phase 7, deuxième partie : demandes d'assistance, réponses de l'équipe, notes internes, images jointes. |
 | 02/01/2027 | API de la phase 7, troisième partie : litiges, preuves, remboursements validés par Finance, ajustements de solde à deux personnes. |
+| 02/01/2027 | API de la phase 7, quatrième partie : import et rapprochement des relevés Mobile Money, clôture des journées ; dates corrigées hors UTC. |

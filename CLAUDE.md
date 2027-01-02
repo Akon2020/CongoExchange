@@ -341,7 +341,7 @@ Français par défaut, anglais disponible. Aucun texte en dur dans les composant
 
 - Schéma : `docs/base-de-donnees/congo-exchange-base-de-donnees.sql` (MySQL 8, InnoDB, `utf8mb4_unicode_ci`, base `congoExchange`).
 - Description table par table : `docs/base-de-donnees/congo-exchange-base-de-donnees.docx`.
-- Contenu : 83 tables, 17 domaines, 801 colonnes, 153 clés étrangères, 6 déclencheurs d'ajout seul, 2 vues, données de référence.
+- Contenu : 83 tables, 17 domaines, 802 colonnes, 153 clés étrangères, 6 déclencheurs d'ajout seul, 2 vues, données de référence.
 - La première migration Sequelize doit reproduire exactement ce schéma ; les évolutions suivantes passent par des migrations réversibles, et ce document SQL est mis à jour en même temps.
 
 ### 8.2 Domaines
@@ -632,7 +632,7 @@ docs: met à jour la feuille de route
 
 ## 17. État actuel du développement
 
-Au 2 janvier 2027, la conception est terminée, les socles de l'API, du web et du mobile sont en place, et la phase 2 (comptes, équipe, permissions, audit) est écrite pour l'API, le web et le mobile. La phase 3 (configuration et référentiels) est écrite pour les trois applications, de même que la phase 4 (cours, marchés, registre et portefeuille), sauf les adresses de dépôt. La phase 5 (vérification d'identité et fichiers) est écrite pour les trois applications. La phase 6 (opérations) est écrite pour les trois applications, sauf les dépôts. La phase 7 est commencée : l'API des notifications, des envois, de l'assistance, des litiges, des remboursements et des ajustements est écrite. Le mobile a été essayé sur un téléphone Android, pas encore sur iOS.
+Au 2 janvier 2027, la conception est terminée, les socles de l'API, du web et du mobile sont en place, et la phase 2 (comptes, équipe, permissions, audit) est écrite pour l'API, le web et le mobile. La phase 3 (configuration et référentiels) est écrite pour les trois applications, de même que la phase 4 (cours, marchés, registre et portefeuille), sauf les adresses de dépôt. La phase 5 (vérification d'identité et fichiers) est écrite pour les trois applications. La phase 6 (opérations) est écrite pour les trois applications, sauf les dépôts. La phase 7 est commencée : l'API des notifications, des envois, de l'assistance, des litiges, des remboursements, des ajustements et du rapprochement est écrite. Le mobile a été essayé sur un téléphone Android, pas encore sur iOS.
 
 | Élément | État | Emplacement |
 | --- | --- | --- |
@@ -642,7 +642,7 @@ Au 2 janvier 2027, la conception est terminée, les socles de l'API, du web et d
 | Maquettes mobiles | 107 écrans, clair et sombre | `docs/design/03-ecrans-mobile` |
 | Maquettes web | 116 écrans, 3 formats, 2 thèmes | `docs/design/04-ecrans-web` |
 | Base de données v1.0 | Schéma chargé et testé sur MySQL 8.0 dans un environnement de test, pas encore en production | `docs/base-de-donnees` |
-| `apps/api` | Socle de la phase 1.1, phase 2 (CI réussie sur Node.js 22 et 24), phase 3, phase 4 (sans les adresses de dépôt, D6), phase 5, phase 6 (sans les dépôts, D6), notifications, assistance, litiges et ajustements de la phase 7 | `apps/api` |
+| `apps/api` | Socle de la phase 1.1, phase 2 (CI réussie sur Node.js 22 et 24), phase 3, phase 4 (sans les adresses de dépôt, D6), phase 5, phase 6 (sans les dépôts, D6), notifications, assistance, litiges, ajustements et rapprochement de la phase 7 | `apps/api` |
 | `apps/web` | Socle de la phase 1.2, écrans de la phase 2 (CI réussie sur Node.js 22 et 24), de la phase 3, de la phase 4, de la phase 5 et de la phase 6 (sans les dépôts, D6) | `apps/web` |
 | `apps/mobile` | Socle de la phase 1.3, écrans de la phase 2 (CI réussie sur Node.js 24, essayés sur un téléphone Android), de la phase 3, de la phase 4, de la phase 5 et de la phase 6 (sans les dépôts, D6) ; restent le build et l'essai iOS | `apps/mobile` |
 | Déploiement, configuration cPanel | Non commencés | |
@@ -669,7 +669,7 @@ La phase 5 de l'API est implémentée et testée : fichiers chiffrés dans un do
 
 La phase 6 de l'API est implémentée et testée, sauf les dépôts : cotations, comptes Mobile Money, achat, vente, conversion, envoi entre clients et retrait avec code ; clé d'idempotence, plafonds, expiration, écritures du registre ; pour l'équipe, file de validation avec contrôles et preuves, double validation des retraits, contrôle des envois bloqués. Sans fournisseur du réseau Tron (D6), l'équipe vérifie les confirmations et saisit le TXID.
 
-La phase 7 de l'API est commencée : centre de notifications et préférences du client, annonces de chaque étape dans sa langue, notifications des téléphones par Expo Push (éteintes tant que `EXPO_PUSH_ACTIF` n'est pas réglé), file d'envoi chiffrée, relancée par cron et visible par l'équipe. Une nouvelle annonce s'ajoute dans `apps/api/src/modules/notifications/evenements.ts`, avec ses modèles de messages. Les demandes d'assistance sont en place : messages, images jointes, notes internes, prise en charge et résolution. Les litiges aussi : ouverture par l'équipe, preuves, vérifications, question au client, refus ou remboursement validé puis payé par une autre personne ; de même pour l'ajustement d'un solde.
+La phase 7 de l'API est commencée : centre de notifications et préférences du client, annonces de chaque étape dans sa langue, notifications des téléphones par Expo Push (éteintes tant que `EXPO_PUSH_ACTIF` n'est pas réglé), file d'envoi chiffrée, relancée par cron et visible par l'équipe. Une nouvelle annonce s'ajoute dans `apps/api/src/modules/notifications/evenements.ts`, avec ses modèles de messages. Les demandes d'assistance sont en place : messages, images jointes, notes internes, prise en charge et résolution. Les litiges aussi : ouverture par l'équipe, preuves, vérifications, question au client, refus ou remboursement validé puis payé par une autre personne ; de même pour l'ajustement d'un solde. Le rapprochement compare le relevé d'un compte marchand, importé en CSV, avec les achats validés ; la journée se clôture quand tous les écarts sont expliqués.
 
 Côté web, les écrans de la phase 2 utilisent cette API : inscription, connexion, mot de passe oublié, profil et sécurité du client (mot de passe, appareils, application d'authentification, codes de secours) ; connexion et invitation de l'équipe, menu selon les permissions, équipe et rôles, « Mon profil », journal d'audit et son détail.
 
@@ -724,7 +724,7 @@ Le détail, l'ordre et les dépendances sont dans la section 20.
 | Notifications | Fait (SMS à faire, D6) | À faire | À faire | À faire |
 | Parrainage | À faire | À faire | À faire | À faire |
 | Support, litiges, remboursements | Fait | À faire | À faire | À faire |
-| Rapprochement et rapports | À faire | | À faire | |
+| Rapprochement et rapports | Rapprochement fait, rapports à faire | | À faire | |
 | Contenus, annonces, site public | À faire | À faire | À faire | À faire |
 | Supervision | À faire | | À faire | |
 | Données personnelles | À faire | À faire | À faire | À faire |
@@ -862,6 +862,7 @@ Chaque phase indique l'application concernée, ses dépendances et ses critères
 | D21 | Catégories de notifications | La maquette mobile propose « Cours des cryptos » et « Lettre d'information », absentes de la base et de la maquette web ; non proposées en attendant | Phase 7 |
 | D22 | Réponses types de l'assistance | La maquette du support les propose, mais aucun écran ne permet de les écrire ; textes et écran à définir | Phase 7 |
 | D23 | Traitement des litiges | La maquette affiche un objectif de 48 h, sans paramètre dans la base ; non fourni par l'API en attendant. Confirmer les trois vérifications exigées avant un remboursement : paiement présent au relevé, livraison vérifiée, titulaire du compte vérifié | Phase 7 |
+| D24 | Format des relevés Mobile Money | Aucun relevé réel n'est disponible : l'API lit un modèle CSV (colonnes `idTransaction`, `date`, `montant`, `numeroPayeur`). Fournir un relevé de chaque opérateur pour lire directement leurs fichiers, et dire si les sorties (paiement des ventes) doivent être rapprochées | Phase 7 |
 
 ---
 
@@ -935,3 +936,5 @@ Chaque phase indique l'application concernée, ses dépendances et ses critères
 | 02/01/2027 | API : dans une demande d'assistance, le client ne voit ni le nom du membre ni les notes internes ; un nouveau message rouvre une demande résolue. |
 | 02/01/2027 | API : un remboursement est proposé par un membre, puis validé et payé par une autre personne ; un ajustement de solde s'applique dès son approbation, sans jamais rendre un solde négatif. |
 | 02/01/2027 | API : un remboursement Mobile Money se fait en USD, sur un compte enregistré par le client ; l'argent reçu en trop entre au registre puis en ressort. |
+| 02/01/2027 | API : une journée de rapprochement est celle du compte marchand, à son heure locale ; un litige ouvert depuis un écart ne dispense pas de l'expliquer avant la clôture. |
+| 02/01/2027 | API : les tests tournent dans un autre fuseau qu'UTC, pour révéler une date mal convertie. |
