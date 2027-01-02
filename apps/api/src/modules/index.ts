@@ -16,6 +16,7 @@ import { creerRouteurAuthEquipe } from './equipe/equipeAuth.routes';
 import { creerRouteurProfil } from './equipe/profil.routes';
 import { creerRouteurIdentite, creerRouteurVerifications } from './identite/identite.routes';
 import { creerRouteurAjustements, creerRouteurLitiges } from './litiges/litiges.routes';
+import { creerRouteurRapprochements } from './rapprochement/rapprochement.routes';
 import { creerRouteurFiles, creerRouteurNotifications } from './notifications/notifications.routes';
 import { creerRouteurCotations, creerRouteurOperations } from './operations/operations.routes';
 import { creerRouteurEnvois, creerRouteurOrdres, creerRouteurRetraits } from './operations/suivi.routes';
@@ -54,6 +55,7 @@ export function creerModules(contexte: Contexte): ModuleApi[] {
     { prefixe: '/v1/support', routeur: creerRouteurSupport(contexte, gardes) },
     { prefixe: '/v1/litiges', routeur: creerRouteurLitiges(contexte, gardes) },
     { prefixe: '/v1/ajustements', routeur: creerRouteurAjustements(contexte, gardes) },
+    { prefixe: '/v1/rapprochements', routeur: creerRouteurRapprochements(contexte, gardes) },
     { prefixe: '/v1/files-messages', routeur: creerRouteurFiles(contexte, gardes) },
     { prefixe: '/v1/identite', routeur: creerRouteurIdentite(contexte, gardes) },
     { prefixe: '/v1/verifications-identite', routeur: creerRouteurVerifications(contexte, gardes) },

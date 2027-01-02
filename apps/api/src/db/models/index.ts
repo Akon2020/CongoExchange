@@ -41,6 +41,8 @@ import { initialiserLitige } from './litige';
 import { initialiserPieceLitige } from './pieceLitige';
 import { initialiserRemboursement } from './remboursement';
 import { initialiserAjustementSolde } from './ajustementSolde';
+import { initialiserReleveOperateur } from './releveOperateur';
+import { initialiserLigneReleve } from './ligneReleve';
 import { initialiserNotification } from './notification';
 import { initialiserOperateurMobileMoney } from './operateurMobileMoney';
 import { initialiserOperateurPays } from './operateurPays';
@@ -109,6 +111,8 @@ export { Litige, MOTIFS_LITIGE, ORIGINES_LITIGE, STATUTS_LITIGE } from './litige
 export { PieceLitige } from './pieceLitige';
 export { PAYEURS_FRAIS, Remboursement, STATUTS_REMBOURSEMENT } from './remboursement';
 export { AjustementSolde, MOTIFS_AJUSTEMENT, STATUTS_AJUSTEMENT } from './ajustementSolde';
+export { ReleveOperateur, STATUTS_RELEVE } from './releveOperateur';
+export { ETATS_LIGNE_RELEVE, LigneReleve } from './ligneReleve';
 export { CATEGORIES_NOTIFICATION, Notification, type CategorieNotification } from './notification';
 export { OperateurMobileMoney } from './operateurMobileMoney';
 export { OperateurPays } from './operateurPays';
@@ -191,6 +195,8 @@ export function initialiserModeles(sequelize: Sequelize): void {
   initialiserPieceLitige(sequelize);
   initialiserRemboursement(sequelize);
   initialiserAjustementSolde(sequelize);
+  initialiserReleveOperateur(sequelize);
+  initialiserLigneReleve(sequelize);
   initialiserNotification(sequelize);
   initialiserOperateurMobileMoney(sequelize);
   initialiserOperateurPays(sequelize);

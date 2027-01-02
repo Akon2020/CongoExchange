@@ -798,6 +798,7 @@ CREATE TABLE `relevesOperateurs` (
   `idReleve` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT 'Identifiant interne, auto-incrémenté.',
   `idCompteMarchand` BIGINT UNSIGNED NOT NULL COMMENT 'Compte marchand.',
   `dateJournee` DATE NOT NULL COMMENT 'Journée couverte.',
+  `dateDebut` DATETIME(3) NOT NULL COMMENT 'Début de la journée, à l''heure locale du compte marchand (UTC).',
   `idFichier` BIGINT UNSIGNED NOT NULL COMMENT 'Fichier importé.',
   `totalReleve` DECIMAL(18,2) NOT NULL COMMENT 'Total des entrées du relevé.',
   `nombreTransactions` INT UNSIGNED NOT NULL COMMENT 'Nombre de lignes.',
@@ -826,7 +827,8 @@ CREATE TABLE `lignesReleves` (
   `idLitige` BIGINT UNSIGNED NULL COMMENT 'Litige ouvert pour l''écart.',
   `dateCreation` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT 'Date de création de la ligne (UTC).',
   PRIMARY KEY (`idLigneReleve`),
-  KEY `idxLignesRelevesIdReleveEtat` (`idReleve`, `etat`)
+  KEY `idxLignesRelevesIdReleveEtat` (`idReleve`, `etat`),
+  KEY `idxLignesRelevesIdTransactionOperateur` (`idTransactionOperateur`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
   COMMENT='Lignes d''un relevé et leur rapprochement. Une ligne sans transaction opérateur représente un ordre validé absent du relevé.';
 

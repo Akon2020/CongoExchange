@@ -13,6 +13,7 @@ import { documenterIdentite } from '../modules/identite/identite.docs';
 import { documenterSuiviOperations } from '../modules/operations/suivi.docs';
 import { documenterOperations } from '../modules/operations/operations.docs';
 import { documenterLitiges } from '../modules/litiges/litiges.docs';
+import { documenterRapprochement } from '../modules/rapprochement/rapprochement.docs';
 import { documenterNotifications } from '../modules/notifications/notifications.docs';
 import { documenterPortefeuille } from '../modules/portefeuille/portefeuille.docs';
 import { documenterSante } from '../modules/sante/sante.docs';
@@ -33,6 +34,7 @@ const documentations = [
   documenterNotifications,
   documenterSupport,
   documenterLitiges,
+  documenterRapprochement,
   documenterIdentite,
   documenterEquipe,
   documenterClients,

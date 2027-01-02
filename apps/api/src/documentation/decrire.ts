@@ -26,6 +26,8 @@ interface Route {
   corps?: z.ZodType;
   /** Le corps ou la réponse est une image, et non du JSON. */
   image?: 'corps' | 'reponse';
+  /** Même principe, pour un fichier CSV. */
+  csv?: 'corps' | 'reponse';
   parametres?: z.ZodObject;
   entetes?: z.ZodObject;
   requete?: z.ZodObject;
@@ -37,10 +39,12 @@ const contenuImage = Object.fromEntries(
   TYPES_IMAGE.map((type) => [type, { schema: z.string().openapi({ format: 'binary' }) }]),
 );
 
+const contenuCsv = { 'text/csv': { schema: z.string() } };
+
 /** Décrit une route sous un préfixe et une étiquette, avec ses erreurs au format commun. */
 export function creerDescripteur(registre: OpenAPIRegistry, prefixe: string, etiquette: string) {
   return (route: Route): void => {
-    const { acces, permission, corps, image, parametres, entetes, requete, succes } = route;
+    const { acces, permission, corps, image, csv, parametres, entetes, requete, succes } = route;
     const erreurs = new Set<keyof typeof ERREURS>([429, ...(route.erreurs ?? [])]);
     if (acces) erreurs.add(401);
     if (permission) erreurs.add(403);
@@ -48,7 +52,11 @@ export function creerDescripteur(registre: OpenAPIRegistry, prefixe: string, eti
     const responses: Record<number, ResponseConfig> = {
       [succes.statut ?? 200]: succes.schema
         ? reponseJson(succes.description, succes.schema)
-        : { description: succes.description, ...(image === 'reponse' ? { content: contenuImage } : {}) },
+        : {
+            description: succes.description,
+            ...(image === 'reponse' ? { content: contenuImage } : {}),
+            ...(csv === 'reponse' ? { content: contenuCsv } : {}),
+          },
     };
     for (const statut of erreurs) responses[statut] = reponseJson(ERREURS[statut], schemaErreur);
 
@@ -65,6 +73,7 @@ export function creerDescripteur(registre: OpenAPIRegistry, prefixe: string, eti
       request: {
         ...(corps ? { body: { required: true, content: { 'application/json': { schema: corps } } } } : {}),
         ...(image === 'corps' ? { body: { required: true, content: contenuImage } } : {}),
+        ...(csv === 'corps' ? { body: { required: true, content: contenuCsv } } : {}),
         ...(parametres ? { params: parametres } : {}),
         ...(entetes ? { headers: entetes } : {}),
         ...(requete ? { query: requete } : {}),

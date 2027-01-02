@@ -52,6 +52,8 @@ import { ServiceTraitementOrdres } from './modules/operations/traitementOrdres.s
 import { ServiceValidationRetraits } from './modules/operations/validationRetraits.service';
 import { ServicePortefeuille } from './modules/portefeuille/portefeuille.service';
 import { controlerRegistre } from './modules/registre/controlerRegistre';
+import { ServiceLectureReleves } from './modules/rapprochement/lectureReleves.service';
+import { ServiceRapprochement } from './modules/rapprochement/rapprochement.service';
 import { ServiceRegistre } from './modules/registre/registre.service';
 import { ServiceSupport } from './modules/support/support.service';
 import { ServiceTickets } from './modules/support/tickets.service';
@@ -139,6 +141,8 @@ export function creerContexte(env: Env, journal: Journal, remplacements: Remplac
     tickets,
     support: new ServiceSupport(sequelize, tickets, fichiers, notifications, audit),
     litiges,
+    rapprochement: new ServiceRapprochement(sequelize, fichiers, litiges, audit),
+    lectureReleves: new ServiceLectureReleves(sequelize),
     lectureLitiges: new ServiceLectureLitiges(sequelize),
     remboursements: new ServiceRemboursements(sequelize, litiges, registre, notifications),
     ajustements: new ServiceAjustements(sequelize, registre, notifications, audit),

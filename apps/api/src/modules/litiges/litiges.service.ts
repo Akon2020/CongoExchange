@@ -33,28 +33,33 @@ export class ServiceLitiges {
   ) {}
 
   async ouvrir(demande: NouveauLitige, auteur: Auteur): Promise<string> {
-    const { motif, description, origine, montantEnJeu, uniteMontant, operation, idUtilisateur } = demande;
     return this.sequelize.transaction(async (transaction) => {
-      const lien = await this.trouverLien({ operation, idUtilisateur }, transaction);
-      const litige = await Litige.create(
-        {
-          reference: await tirerReference(
-            'L',
-            4,
-            async (reference) => (await Litige.count({ where: { reference }, transaction })) > 0,
-          ),
-          motif,
-          description,
-          origine,
-          montantEnJeu,
-          uniteMontant,
-          ...lien,
-        },
-        { transaction },
-      );
-      await this.tracer('litige.ouvert', litige, auteur, { apres: { motif, origine, operation } }, transaction);
-      return litige.reference;
+      const { reference } = await this.creer(demande, auteur, transaction);
+      return reference;
     });
+  }
+
+  async creer(demande: NouveauLitige, auteur: Auteur, transaction: Transaction): Promise<Litige> {
+    const { motif, description, origine, montantEnJeu, uniteMontant, operation, idUtilisateur } = demande;
+    const lien = await this.trouverLien({ operation, idUtilisateur }, transaction);
+    const litige = await Litige.create(
+      {
+        reference: await tirerReference(
+          'L',
+          4,
+          async (reference) => (await Litige.count({ where: { reference }, transaction })) > 0,
+        ),
+        motif,
+        description,
+        origine,
+        montantEnJeu,
+        uniteMontant,
+        ...lien,
+      },
+      { transaction },
+    );
+    await this.tracer('litige.ouvert', litige, auteur, { apres: { motif, origine, operation } }, transaction);
+    return litige;
   }
 
   /** Relie le litige à une opération ou à un client retrouvé pendant l'analyse. */
