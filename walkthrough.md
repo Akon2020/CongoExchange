@@ -406,7 +406,7 @@ Choix à confirmer :
 | Lint, types, tokens, build | Réussis |
 | Tests unitaires | 80 réussis |
 | Parcours dans un navigateur, API simulée | 539 réussis aux formats 390, 768 et 1440, dans les deux thèmes, et 1 sans objet sur mobile ; accessibilité et débordements contrôlés |
-| Parcours contre la véritable API et une base MySQL vide (28 décembre 2026) | 22 réussis : achat, vente, conversion, envoi bloqué puis refusé, retrait avec code et deux validations |
+| Parcours contre la véritable API et une base MySQL vide | 22 réussis : achat, vente, conversion, envoi bloqué puis refusé, retrait avec code et deux validations |
 | Double soumission | Un double clic sur « Confirmer » n'envoie qu'une demande et ne crée qu'un ordre ; le bouton reste bloqué jusqu'à l'ouverture du suivi |
 | Interface | Comparée aux maquettes en clair, à 1440, 768 et 390 |
 
@@ -428,6 +428,32 @@ Le montant affiché est recalculé par l'API à chaque saisie puis chaque minute
 - Le TXID d'un achat externe ou d'un retrait est saisi par l'équipe (D6).
 - Le détail d'un retrait ou d'un transfert s'ouvre dans une feuille : il n'a pas de maquette.
 - « Signaler un problème » est remplacé par une demande de précision ou un rejet, en attendant les litiges (phase 7) ; pas d'export (phase 7).
+
+### Opérations, côté mobile (phase 6)
+
+| Élément | Vérification exécutée le 2 janvier 2027 |
+| --- | --- |
+| Lint, types, tokens | Réussis |
+| Tests | 166 réussis, dont 34 pour cette phase : chaque parcours, adresse collée ou lue dans un QR code, clé d'idempotence, refus, hors connexion, paiement, annulation, code de retrait, comptes Mobile Money |
+| JavaScript d'Android et d'iOS | Compilé (`npm run bundle`) |
+| Interface | Comparée aux maquettes en clair et contrôlée en sombre, sur la version web de l'application, à 412 x 915 |
+| Parcours contre la véritable API | 8 réussis sur la version web de l'application : connexion, achat avec double appui (un seul ordre créé), achat annulé, vente, conversion, envoi, retrait avec code, ajout d'un numéro Mobile Money |
+
+Écrans : acheter et vendre (montant, adresse ou réception, confirmation), convertir avec aperçu, envoyer à un client, retirer avec code, suivi de chaque opération (paiement, envoi des cryptos avec QR code, compte à rebours, capture, annulation, message de l'équipe), comptes Mobile Money dans le profil. « Déposer » reste en construction (D6).
+
+Une adresse se colle ou se lit dans un QR code avec la caméra. Une opération en cours est relue toutes les 30 secondes. Une demande créée ne peut plus être renvoyée pendant l'ouverture de son suivi. Après une coupure, le nouvel essai garde la même clé d'idempotence.
+
+Non vérifié : tout ce qui précède sur un téléphone. Le QR code affiché demande un module déjà présent (`react-native-svg`), mais la lecture d'un QR code change la configuration native de la caméra : il faut un nouveau build.
+
+Écarts avec les maquettes, à valider :
+
+- « Envoyer » va à un autre client, trouvé par son email : la maquette montre un bénéficiaire Mobile Money dans un autre pays, que l'API ne propose pas. Les textes de la feuille « Échanger » sont corrigés en conséquence, comme celui de « Retirer », qui ne va que vers une adresse crypto.
+- Les délais écrits dans les maquettes ne sont pas affichés ; celui d'un retrait vient du back-office (`retraits.delaiAnnonce`).
+- Les codes arrivent par email, faute de SMS (D6).
+- Vente depuis le solde : deux étapes, sans adresse d'envoi ; les maquettes ne montrent que l'envoi depuis un autre portefeuille.
+- Une adresse externe doit être vérifiée en cochant une case avant de payer.
+- Pas de logo au centre du QR code, pas de « Télécharger le reçu » (à faire).
+- Les comptes Mobile Money, le lecteur de QR code et le message de l'équipe n'ont pas de maquette : ils reprennent les composants existants.
 
 ### Éléments techniques configurés
 
@@ -472,7 +498,7 @@ Les chemins cités dans `docs/design/INDEX.md`, `docs/design/04-ecrans-web/INDEX
 
 ## B. Travail en cours
 
-Phase 6 (opérations) : l'API et le web sont écrits et testés, sauf les dépôts (D6) ; le mobile reste à faire.
+Phase 6 (opérations) : l'API, le web et le mobile sont écrits et testés, sauf les dépôts (D6) ; restent l'essai du mobile sur un téléphone et la validation des écarts avec les maquettes.
 
 Phase 5 (vérification d'identité et fichiers) : l'API, le web et le mobile sont écrits et testés ; restent l'essai de la caméra sur un téléphone, la validation des écarts avec les maquettes et les décisions D5, D18 et D19.
 
@@ -548,7 +574,8 @@ API et web en place. Pour terminer le mobile (1.3) :
 | Tâche | Prérequis | Résultat attendu |
 | --- | --- | --- |
 | Valider les écarts du web avec les maquettes | Retour du propriétaire | Écarts acceptés ou corrigés |
-| Écrans du mobile : Échanger et Portefeuille | API en place | Parcours complets joués contre la véritable API |
+| Essayer le mobile sur un téléphone | Nouveau build Android | Caméra, QR code et parcours essayés |
+| Valider les écarts du mobile avec les maquettes | Retour du propriétaire | Écarts acceptés ou corrigés |
 | Ouvrir les opérations | Taux, comptes marchands et adresse de réserve réels, fournisseur de cours (D6) | Premier achat et première vente d'essai |
 | Écrire les dépôts | Décision D6 (adresses et clés privées) | Dépôt détecté et crédité |
 
@@ -588,3 +615,4 @@ API et web en place. Pour terminer le mobile (1.3) :
 | 28/12/2026 | Mobile de la phase 5 : vérification d'identité avec la caméra (document et selfie), relecture, envoi et suivi de la demande. |
 | 28/12/2026 | API de la phase 6 : cotations, comptes Mobile Money, achat, vente, conversion, envoi, retrait, file de validation, double validation des retraits, contrôle des envois. |
 | 02/01/2027 | Web de la phase 6 : achat, vente, conversion, envoi, retrait, suivi et comptes Mobile Money ; file de validation, retraits et transferts du back-office. |
+| 02/01/2027 | Mobile de la phase 6 : achat, vente, conversion, envoi, retrait, suivi, lecture d'adresse par QR code et comptes Mobile Money. |

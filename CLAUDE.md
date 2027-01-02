@@ -632,7 +632,7 @@ docs: met à jour la feuille de route
 
 ## 17. État actuel du développement
 
-Au 2 janvier 2027, la conception est terminée, les socles de l'API, du web et du mobile sont en place, et la phase 2 (comptes, équipe, permissions, audit) est écrite pour l'API, le web et le mobile. La phase 3 (configuration et référentiels) est écrite pour les trois applications, de même que la phase 4 (cours, marchés, registre et portefeuille), sauf les adresses de dépôt. La phase 5 (vérification d'identité et fichiers) est écrite pour les trois applications. La phase 6 (opérations) est écrite pour l'API et le web, sauf les dépôts. Le mobile a été essayé sur un téléphone Android, pas encore sur iOS.
+Au 2 janvier 2027, la conception est terminée, les socles de l'API, du web et du mobile sont en place, et la phase 2 (comptes, équipe, permissions, audit) est écrite pour l'API, le web et le mobile. La phase 3 (configuration et référentiels) est écrite pour les trois applications, de même que la phase 4 (cours, marchés, registre et portefeuille), sauf les adresses de dépôt. La phase 5 (vérification d'identité et fichiers) est écrite pour les trois applications. La phase 6 (opérations) est écrite pour les trois applications, sauf les dépôts. Le mobile a été essayé sur un téléphone Android, pas encore sur iOS.
 
 | Élément | État | Emplacement |
 | --- | --- | --- |
@@ -644,7 +644,7 @@ Au 2 janvier 2027, la conception est terminée, les socles de l'API, du web et d
 | Base de données v1.0 | Schéma chargé et testé sur MySQL 8.0 dans un environnement de test, pas encore en production | `docs/base-de-donnees` |
 | `apps/api` | Socle de la phase 1.1, phase 2 (CI réussie sur Node.js 22 et 24), phase 3, phase 4 (sans les adresses de dépôt, D6), phase 5 et phase 6 (sans les dépôts, D6) | `apps/api` |
 | `apps/web` | Socle de la phase 1.2, écrans de la phase 2 (CI réussie sur Node.js 22 et 24), de la phase 3, de la phase 4, de la phase 5 et de la phase 6 (sans les dépôts, D6) | `apps/web` |
-| `apps/mobile` | Socle de la phase 1.3, écrans de la phase 2 (CI réussie sur Node.js 24, essayés sur un téléphone Android), de la phase 3, de la phase 4 et de la phase 5 ; restent le build et l'essai iOS | `apps/mobile` |
+| `apps/mobile` | Socle de la phase 1.3, écrans de la phase 2 (CI réussie sur Node.js 24, essayés sur un téléphone Android), de la phase 3, de la phase 4, de la phase 5 et de la phase 6 (sans les dépôts, D6) ; restent le build et l'essai iOS | `apps/mobile` |
 | Déploiement, configuration cPanel | Non commencés | |
 
 Incohérences repérées, à traiter en phase 0 :
@@ -667,7 +667,7 @@ La phase 4 de l'API est implémentée et testée, sauf les adresses de dépôt :
 
 La phase 5 de l'API est implémentée et testée : fichiers chiffrés dans un dossier privé, envoi des photos, demande de vérification, file et examen par l'équipe, décision qui change le niveau et prévient le client par email ; liste et fiche des clients, suspension, notes internes. La relance des vérifications incomplètes, l'export des clients et le message envoyé depuis la fiche viennent avec la phase 7.
 
-La phase 6 de l'API est implémentée et testée, sauf les dépôts : cotations, comptes Mobile Money, achat, vente, conversion, envoi entre clients et retrait avec code ; clé d'idempotence, plafonds, expiration, écritures du registre ; pour l'équipe, file de validation avec contrôles et preuves, double validation des retraits, contrôle des envois bloqués. Sans fournisseur du réseau Tron (D6), l'équipe vérifie les confirmations et saisit le TXID. Les écrans du mobile restent à faire.
+La phase 6 de l'API est implémentée et testée, sauf les dépôts : cotations, comptes Mobile Money, achat, vente, conversion, envoi entre clients et retrait avec code ; clé d'idempotence, plafonds, expiration, écritures du registre ; pour l'équipe, file de validation avec contrôles et preuves, double validation des retraits, contrôle des envois bloqués. Sans fournisseur du réseau Tron (D6), l'équipe vérifie les confirmations et saisit le TXID.
 
 Côté web, les écrans de la phase 2 utilisent cette API : inscription, connexion, mot de passe oublié, profil et sécurité du client (mot de passe, appareils, application d'authentification, codes de secours) ; connexion et invitation de l'équipe, menu selon les permissions, équipe et rôles, « Mon profil », journal d'audit et son détail.
 
@@ -686,6 +686,8 @@ Ceux de la phase 3 aussi : la configuration est lue au lancement et suivie penda
 Ceux de la phase 4 aussi : accueil, marchés avec recherche et favoris, détail d'une crypto, portefeuille, détail d'un actif, activité avec filtres, détail d'une opération, états hors connexion.
 
 Ceux de la phase 5 aussi : vérification d'identité avec la caméra (document et selfie), relecture et suivi de la demande.
+
+Ceux de la phase 6 aussi, sauf les dépôts : achat, vente, conversion, envoi, retrait, suivi d'une opération, lecture d'une adresse par QR code et comptes Mobile Money.
 
 Le socle de l'API comprend : configuration validée au démarrage, connexion MySQL, migration et données de référence identiques au SQL de référence, erreurs, journaux masqués, CORS, limitation, `/health/live`, `/health/ready`, contrat OpenAPI et Swagger UI (réservés à l'équipe connectée en production).
 
@@ -714,9 +716,9 @@ Le détail, l'ordre et les dépendances sont dans la section 20.
 | Cours et marchés | Fait (fournisseur à valider, D6) | Fait | | Fait, à essayer sur un téléphone |
 | Registre et portefeuille | Fait (adresses de dépôt à faire) | Fait (reçu et export à faire) | À faire | Fait, à essayer sur un téléphone |
 | KYC, fichiers et fiche client | Fait | Fait | Fait | Fait, à essayer sur un téléphone |
-| Achat et vente | Fait | Fait | Fait | À faire |
-| Conversion et envoi | Fait | Fait | Fait | À faire |
-| Dépôt et retrait | Retrait fait, dépôt à faire (D6) | Retrait fait, dépôt à faire (D6) | Retrait fait, dépôt à faire (D6) | À faire |
+| Achat et vente | Fait | Fait | Fait | Fait, à essayer sur un téléphone |
+| Conversion et envoi | Fait | Fait | Fait | Fait, à essayer sur un téléphone |
+| Dépôt et retrait | Retrait fait, dépôt à faire (D6) | Retrait fait, dépôt à faire (D6) | Retrait fait, dépôt à faire (D6) | Retrait fait, à essayer sur un téléphone ; dépôt à faire (D6) |
 | Notifications | À faire | À faire | À faire | À faire |
 | Parrainage | À faire | À faire | À faire | À faire |
 | Support, litiges, remboursements | À faire | À faire | À faire | À faire |
@@ -919,3 +921,5 @@ Chaque phase indique l'application concernée, ses dépendances et ses critères
 | 02/01/2027 | Web : les montants d'une opération sont relus chaque minute tant que la personne est présente ; un relevé automatique ne prolonge pas la session d'un poste abandonné. |
 | 02/01/2027 | Web : après une coupure, un nouvel essai garde la même clé d'idempotence, même si le cours a changé entre-temps. |
 | 02/01/2027 | Web : un ordre se traite après une prise en charge ; le numéro complet du client n'est montré qu'au membre qui en est responsable. |
+| 02/01/2027 | Mobile : une opération en cours est relue toutes les 30 secondes ; la confirmation d'une demande s'affiche une fois, puis laisse place au suivi. |
+| 02/01/2027 | Mobile : « Envoyer » va à un autre client par son email, « Retirer » va vers une adresse crypto ; le transfert vers un compte Mobile Money étranger des maquettes n'est pas proposé. |
