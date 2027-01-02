@@ -632,7 +632,7 @@ docs: met à jour la feuille de route
 
 ## 17. État actuel du développement
 
-Au 2 janvier 2027, la conception est terminée, les socles de l'API, du web et du mobile sont en place, et la phase 2 (comptes, équipe, permissions, audit) est écrite pour l'API, le web et le mobile. La phase 3 (configuration et référentiels) est écrite pour les trois applications, de même que la phase 4 (cours, marchés, registre et portefeuille), sauf les adresses de dépôt. La phase 5 (vérification d'identité et fichiers) est écrite pour les trois applications. La phase 6 (opérations) est écrite pour les trois applications, sauf les dépôts. La phase 7 est commencée : l'API des notifications et des envois est écrite. Le mobile a été essayé sur un téléphone Android, pas encore sur iOS.
+Au 2 janvier 2027, la conception est terminée, les socles de l'API, du web et du mobile sont en place, et la phase 2 (comptes, équipe, permissions, audit) est écrite pour l'API, le web et le mobile. La phase 3 (configuration et référentiels) est écrite pour les trois applications, de même que la phase 4 (cours, marchés, registre et portefeuille), sauf les adresses de dépôt. La phase 5 (vérification d'identité et fichiers) est écrite pour les trois applications. La phase 6 (opérations) est écrite pour les trois applications, sauf les dépôts. La phase 7 est commencée : l'API des notifications, des envois et de l'assistance est écrite. Le mobile a été essayé sur un téléphone Android, pas encore sur iOS.
 
 | Élément | État | Emplacement |
 | --- | --- | --- |
@@ -642,7 +642,7 @@ Au 2 janvier 2027, la conception est terminée, les socles de l'API, du web et d
 | Maquettes mobiles | 107 écrans, clair et sombre | `docs/design/03-ecrans-mobile` |
 | Maquettes web | 116 écrans, 3 formats, 2 thèmes | `docs/design/04-ecrans-web` |
 | Base de données v1.0 | Schéma chargé et testé sur MySQL 8.0 dans un environnement de test, pas encore en production | `docs/base-de-donnees` |
-| `apps/api` | Socle de la phase 1.1, phase 2 (CI réussie sur Node.js 22 et 24), phase 3, phase 4 (sans les adresses de dépôt, D6), phase 5, phase 6 (sans les dépôts, D6) et notifications de la phase 7 | `apps/api` |
+| `apps/api` | Socle de la phase 1.1, phase 2 (CI réussie sur Node.js 22 et 24), phase 3, phase 4 (sans les adresses de dépôt, D6), phase 5, phase 6 (sans les dépôts, D6), notifications et assistance de la phase 7 | `apps/api` |
 | `apps/web` | Socle de la phase 1.2, écrans de la phase 2 (CI réussie sur Node.js 22 et 24), de la phase 3, de la phase 4, de la phase 5 et de la phase 6 (sans les dépôts, D6) | `apps/web` |
 | `apps/mobile` | Socle de la phase 1.3, écrans de la phase 2 (CI réussie sur Node.js 24, essayés sur un téléphone Android), de la phase 3, de la phase 4, de la phase 5 et de la phase 6 (sans les dépôts, D6) ; restent le build et l'essai iOS | `apps/mobile` |
 | Déploiement, configuration cPanel | Non commencés | |
@@ -669,7 +669,7 @@ La phase 5 de l'API est implémentée et testée : fichiers chiffrés dans un do
 
 La phase 6 de l'API est implémentée et testée, sauf les dépôts : cotations, comptes Mobile Money, achat, vente, conversion, envoi entre clients et retrait avec code ; clé d'idempotence, plafonds, expiration, écritures du registre ; pour l'équipe, file de validation avec contrôles et preuves, double validation des retraits, contrôle des envois bloqués. Sans fournisseur du réseau Tron (D6), l'équipe vérifie les confirmations et saisit le TXID.
 
-La phase 7 de l'API est commencée : centre de notifications et préférences du client, annonces de chaque étape dans sa langue, notifications des téléphones par Expo Push (éteintes tant que `EXPO_PUSH_ACTIF` n'est pas réglé), file d'envoi chiffrée, relancée par cron et visible par l'équipe. Une nouvelle annonce s'ajoute dans `apps/api/src/modules/notifications/evenements.ts`, avec ses modèles de messages.
+La phase 7 de l'API est commencée : centre de notifications et préférences du client, annonces de chaque étape dans sa langue, notifications des téléphones par Expo Push (éteintes tant que `EXPO_PUSH_ACTIF` n'est pas réglé), file d'envoi chiffrée, relancée par cron et visible par l'équipe. Une nouvelle annonce s'ajoute dans `apps/api/src/modules/notifications/evenements.ts`, avec ses modèles de messages. Les demandes d'assistance sont en place : messages, images jointes, notes internes, prise en charge et résolution.
 
 Côté web, les écrans de la phase 2 utilisent cette API : inscription, connexion, mot de passe oublié, profil et sécurité du client (mot de passe, appareils, application d'authentification, codes de secours) ; connexion et invitation de l'équipe, menu selon les permissions, équipe et rôles, « Mon profil », journal d'audit et son détail.
 
@@ -723,7 +723,7 @@ Le détail, l'ordre et les dépendances sont dans la section 20.
 | Dépôt et retrait | Retrait fait, dépôt à faire (D6) | Retrait fait, dépôt à faire (D6) | Retrait fait, dépôt à faire (D6) | Retrait fait, à essayer sur un téléphone ; dépôt à faire (D6) |
 | Notifications | Fait (SMS à faire, D6) | À faire | À faire | À faire |
 | Parrainage | À faire | À faire | À faire | À faire |
-| Support, litiges, remboursements | À faire | À faire | À faire | À faire |
+| Support, litiges, remboursements | Support fait, litiges et remboursements à faire | À faire | À faire | À faire |
 | Rapprochement et rapports | À faire | | À faire | |
 | Contenus, annonces, site public | À faire | À faire | À faire | À faire |
 | Supervision | À faire | | À faire | |
@@ -860,6 +860,7 @@ Chaque phase indique l'application concernée, ses dépendances et ses critères
 | D19 | Niveau de risque d'un client | La fiche client des maquettes affiche un risque (« Faible »), sans règle de calcul connue ; absent de l'API en attendant | Phase 9 |
 | D20 | Relances des messages | Valeurs estimées : nouvel essai après 1, 5, 30 puis 120 minutes ; un code n'est plus renvoyé après 3 minutes, une invitation après 3 heures ; un message abandonné reste relançable 7 jours | Phase 11 |
 | D21 | Catégories de notifications | La maquette mobile propose « Cours des cryptos » et « Lettre d'information », absentes de la base et de la maquette web ; non proposées en attendant | Phase 7 |
+| D22 | Réponses types de l'assistance | La maquette du support les propose, mais aucun écran ne permet de les écrire ; textes et écran à définir | Phase 7 |
 
 ---
 
@@ -930,3 +931,4 @@ Chaque phase indique l'application concernée, ses dépendances et ses critères
 | 02/01/2027 | API : le texte d'un message en attente est gardé chiffré, puis effacé dès l'envoi ; un code arrivé trop tard n'est jamais renvoyé. |
 | 02/01/2027 | API : les annonces d'opérations dans l'application et les alertes de sécurité ne peuvent pas être coupées ; les annonces commerciales sont coupées par défaut. |
 | 02/01/2027 | API : une notification de téléphone part seulement vers un appareil dont la session est ouverte ; un jeton ne sert qu'à un compte. |
+| 02/01/2027 | API : dans une demande d'assistance, le client ne voit ni le nom du membre ni les notes internes ; un nouveau message rouvre une demande résolue. |

@@ -486,6 +486,30 @@ Choix à confirmer :
 - La ville d'une nouvelle connexion n'est pas connue, faute de géolocalisation.
 - Expo confirme la prise en charge d'une notification, pas sa réception : ses reçus ne sont pas encore lus.
 
+### Assistance, côté API (phase 7)
+
+| Élément | Vérification exécutée le 2 janvier 2027 |
+| --- | --- |
+| `npm run lint`, `npm run typecheck`, `npm run docs:check`, `npm run build` | Réussis |
+| `npm test` | 367 réussis (142 unitaires, 225 d'intégration) sur MySQL 8.0 |
+| Accès | Une demande, une image ou une opération d'un autre client est introuvable ; sans permission, réponse 403 |
+| Notes internes | Absentes des réponses au client, images comprises ; elles ne le préviennent pas |
+| Données de référence | Identiques au SQL de référence |
+
+Routes du client : `/v1/tickets` (liste, ouverture, messages, images). Routes de l'équipe : `/v1/support` (file, compteurs, prise en charge, réponse ou note interne, résolution, réponses types). La réponse de l'équipe prévient le client dans l'application et par email ; un message du client rouvre une demande résolue.
+
+Choix à confirmer :
+
+- La première réponse prend la demande en charge ; un collègue peut la reprendre, et la reprise est inscrite dans le journal d'audit.
+- Le client voit « équipe » à la place du nom du membre.
+- Trois images au plus par message, de la taille maximale des photos d'identité (`fichiers.tailleMaxKycMo`).
+
+Reste à faire :
+
+- Les réponses types se lisent, mais aucun écran ne permet de les écrire : les maquettes n'en prévoient pas (D22).
+- Les demandes reçues par WhatsApp ou par email ne créent pas de ticket.
+- Aucune règle ne ferme une demande résolue depuis longtemps : elle reste ouverte aux réponses.
+
 ### Éléments techniques configurés
 
 - Dépôt Git initialisé, branche `develop`, distant `https://github.com/Akon2020/CongoExchange.git`.
@@ -529,7 +553,7 @@ Les chemins cités dans `docs/design/INDEX.md`, `docs/design/04-ecrans-web/INDEX
 
 ## B. Travail en cours
 
-Phase 7 (notifications, support, litiges et rapprochement) : l'API des notifications et des envois est écrite et testée ; restent, côté API, les tickets, les litiges, remboursements et ajustements, puis le rapprochement ; ensuite les écrans web et mobile.
+Phase 7 (notifications, support, litiges et rapprochement) : l'API des notifications, des envois et de l'assistance est écrite et testée ; restent, côté API, les litiges, remboursements et ajustements, puis le rapprochement ; ensuite les écrans web et mobile.
 
 Phase 6 (opérations) : l'API, le web et le mobile sont écrits et testés, sauf les dépôts (D6) ; restent l'essai du mobile sur un téléphone et la validation des écarts avec les maquettes.
 
@@ -606,8 +630,7 @@ API et web en place. Pour terminer le mobile (1.3) :
 
 | Tâche | Prérequis | Résultat attendu |
 | --- | --- | --- |
-| API des tickets d'assistance | Notifications (fait) | Un client ouvre un ticket, l'équipe répond, le client est prévenu |
-| API des litiges, remboursements et ajustements | Tickets | Un remboursement n'est exécuté qu'après validation par Finance |
+| API des litiges, remboursements et ajustements | Assistance (fait) | Un remboursement n'est exécuté qu'après validation par Finance |
 | API du rapprochement | Litiges | Une journée ne se clôture qu'avec tous les écarts expliqués |
 | Écrans web et mobile | API de la phase 7 | Écrans conformes aux maquettes |
 | Essayer les notifications des téléphones | Décision D6, nouveau build Android | Notification reçue sur un téléphone |
@@ -660,3 +683,4 @@ API et web en place. Pour terminer le mobile (1.3) :
 | 02/01/2027 | Web de la phase 6 : achat, vente, conversion, envoi, retrait, suivi et comptes Mobile Money ; file de validation, retraits et transferts du back-office. |
 | 02/01/2027 | Mobile de la phase 6 : achat, vente, conversion, envoi, retrait, suivi, lecture d'adresse par QR code et comptes Mobile Money. |
 | 02/01/2027 | API de la phase 7, première partie : centre de notifications, préférences, notifications des téléphones, file d'envoi chiffrée avec relances. |
+| 02/01/2027 | API de la phase 7, deuxième partie : demandes d'assistance, réponses de l'équipe, notes internes, images jointes. |
