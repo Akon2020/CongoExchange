@@ -33,9 +33,15 @@ const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
 
 /** Joue le rôle de l'application d'authentification. Chaque code ne sert qu'une fois, comme l'exige l'API. */
 export class ApplicationAuthentification {
-  private dernierPas = 0;
+  constructor(
+    readonly secret: string,
+    private dernierPas = 0,
+  ) {}
 
-  constructor(readonly secret: string) {}
+  /** Secret et dernier code donné, pour qu'une reprise ne redonne pas le même code. */
+  toString(): string {
+    return `${this.secret} ${this.dernierPas}`;
+  }
 
   async code(): Promise<string> {
     const courant = () => Math.floor(Date.now() / 30_000);
@@ -67,8 +73,12 @@ export async function lierApplication(page: Page): Promise<ApplicationAuthentifi
 
 /** Compte du Super administrateur créé par `equipe.spec.ts`, repris par `operations.spec.ts`. */
 const APPLICATION_ADMIN = join(tmpdir(), 'congo-exchange-parcours-admin.txt');
-export const garderApplication = ({ secret }: ApplicationAuthentification) => writeFileSync(APPLICATION_ADMIN, secret);
-export const reprendreApplication = () => new ApplicationAuthentification(readFileSync(APPLICATION_ADMIN, 'utf8'));
+export const garderApplication = (application: ApplicationAuthentification) =>
+  writeFileSync(APPLICATION_ADMIN, application.toString());
+export function reprendreApplication() {
+  const [secret = '', pas] = readFileSync(APPLICATION_ADMIN, 'utf8').split(' ');
+  return new ApplicationAuthentification(secret, Number(pas));
+}
 
 export async function garderCodesSecours(page: Page): Promise<string[]> {
   await expect(page.getByText('Ces codes ne seront plus affichés.')).toBeVisible();

@@ -117,6 +117,8 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium-headless-shell
       - run: npm run build
+      - name: Cours, compte marchand et réserve des parcours
+        run: mysql -h 127.0.0.1 -u root --default-character-set=utf8mb4 congoexchange_web < tests/bout-en-bout/operations.sql
       - run: npm run test:bout-en-bout
       - name: Journal de l'API
         if: failure()
